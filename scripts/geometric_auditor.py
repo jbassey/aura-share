@@ -72,6 +72,7 @@ from landmark_validator import (
     BIOLOGICAL_FEASIBILITY_TABLE,
     MM_PER_METRE,
 )
+from geometry_utils import to_arrays, mean_y
 
 
 # ---------------------------------------------------------------------------
@@ -86,6 +87,7 @@ MIN_SCANS_FOR_STATS  = 10    # Check 3 auto-skips below this
 OUTLIER_HARD_REJECT  = 4.0   # z-score threshold for HARD_REJECT
 OUTLIER_SOFT_FLAG    = 2.5   # z-score threshold for SOFT_FLAG
 VIZ_MAX_FACES        = 6_000 # face limit for visualisation rendering
+HIGH_BUST_OFFSET_M   = 0.025 # 25mm above nipple plane
 
 
 # ---------------------------------------------------------------------------
@@ -443,14 +445,145 @@ def check_statistical_outliers(
     return results
 
 
-def compute_measurements_for_stats(
+# ---------------------------------------------------------------------------
+# Stage 2 Gate 3 preview: circumferential extraction
+# ---------------------------------------------------------------------------
+
+def _polyline_length(points: np.ndarray) -> float:
+    """
+    Returns length of a polyline in planar coordinates.
+    If the line is open, this closes it before length calculation.
+    """
+    if points is None or len(points) < 2:
+        return 0.0
+
+    pts = np.asarray(points, dtype=float)
+    if not np.allclose(pts[0], pts[-1]):
+        pts = np.vstack([pts, pts[0]])
+    deltas = np.diff(pts, axis=0)
+    return float(np.linalg.norm(deltas, axis=1).sum())
+
+
+def extract_plane_circumference(
+    mesh: trimesh.Trimesh,
+    y_plane_m: float
+) -> dict:
+    """
+    Intersects the mesh with a horizontal plane (Y-up), then estimates
+    circumference from the largest contour loop.
+
+    Returns a dict with:
+        status            : PASS / SKIPPED
+        y_plane_m         : slicing plane Y in metres
+        circumference_mm  : largest contour perimeter in mm (if available)
+        n_loops           : number of loops found
+        reason            : skip reason when no contour exists
+    """
+    section = mesh.section(
+        plane_origin=np.array([0.0, float(y_plane_m), 0.0]),
+        plane_normal=np.array([0.0, 1.0, 0.0]),
+    )
+
+    if section is None:
+        return {
+            "status": "SKIPPED",
+            "y_plane_m": float(y_plane_m),
+            "circumference_mm": None,
+            "n_loops": 0,
+            "reason": "No mesh intersection at this Y-plane.",
+        }
+
+    # trimesh is deprecating to_planar in favor of to_2D; keep fallback for compatibility.
+    if hasattr(section, "to_2D"):
+        planar, _ = section.to_2D()
+    else:
+        planar, _ = section.to_planar()
+    loops = [np.asarray(loop, dtype=float) for loop in planar.discrete if len(loop) >= 3]
+    if not loops:
+        return {
+            "status": "SKIPPED",
+            "y_plane_m": float(y_plane_m),
+            "circumference_mm": None,
+            "n_loops": 0,
+            "reason": "Section produced no closed contour loops.",
+        }
+
+    lengths_m = [_polyline_length(loop) for loop in loops]
+    max_len_m = max(lengths_m) if lengths_m else 0.0
+    if max_len_m <= 0.0:
+        return {
+            "status": "SKIPPED",
+            "y_plane_m": float(y_plane_m),
+            "circumference_mm": None,
+            "n_loops": len(loops),
+            "reason": "Contour length evaluated to zero.",
+        }
+
+    return {
+        "status": "PASS",
+        "y_plane_m": float(y_plane_m),
+        "circumference_mm": round(max_len_m * MM_PER_METRE, 1),
+        "n_loops": len(loops),
+        "reason": None,
+    }
+
+
+def compute_circumferential_preview(
+    mesh: trimesh.Trimesh,
     landmarks: Dict[str, List[float]]
-) -> Dict[str, float]:
+) -> Dict[str, dict]:
+    """
+    Computes Gate 3 circumferential preview values for the first three
+    Fit Graph circumference points:
+      - A1 underbust_circ_mm at IMF plane
+      - A2 bust_circ_mm at nipple plane
+      - A3 high_bust_circ_mm at nipple plane + 25mm
+    """
+    lm = to_arrays(landmarks)
+    imf_y = mean_y(lm, "imf_left", "imf_right", "imf_midpoint")
+    nipple_y = mean_y(lm, "nipple_left", "nipple_right", "nipple_midpoint")
+
+    preview: Dict[str, dict] = {}
+
+    if imf_y is None:
+        preview["underbust_circ_mm"] = {
+            "status": "SKIPPED",
+            "circumference_mm": None,
+            "reason": "Missing IMF landmarks (imf_left/imf_right or imf_midpoint).",
+        }
+    else:
+        preview["underbust_circ_mm"] = extract_plane_circumference(mesh, imf_y)
+
+    if nipple_y is None:
+        preview["bust_circ_mm"] = {
+            "status": "SKIPPED",
+            "circumference_mm": None,
+            "reason": "Missing nipple landmarks (nipple_left/nipple_right or nipple_midpoint).",
+        }
+        preview["high_bust_circ_mm"] = {
+            "status": "SKIPPED",
+            "circumference_mm": None,
+            "reason": "Missing nipple landmarks; cannot place high-bust plane.",
+        }
+    else:
+        preview["bust_circ_mm"] = extract_plane_circumference(mesh, nipple_y)
+        preview["high_bust_circ_mm"] = extract_plane_circumference(mesh, nipple_y + HIGH_BUST_OFFSET_M)
+
+    return preview
+
+
+def compute_measurements_for_stats(
+    mesh: trimesh.Trimesh,
+    landmarks: Dict[str, List[float]]
+) -> Tuple[Dict[str, float], Dict[str, dict]]:
     """
     Computes inter-landmark measurements (in mm) that will be stored in the
     reference stats database and checked for outliers.
+
+    Also computes a Stage 2 Gate 3 circumferential preview for A1/A2/A3.
+    Returns (measurements_mm, circumferential_preview).
     """
-    lm = {k: np.array(v, dtype=float) for k, v in landmarks.items()}
+    lm = to_arrays(landmarks)
     m  = {}
 
     def ydist(a, b):
@@ -470,7 +603,13 @@ def compute_measurements_for_stats(
     if "imf_left" in lm and "imf_right" in lm:
         m["imf_span_mm"]            = xabs("imf_left", "imf_right")
 
-    return m
+    circum_preview = compute_circumferential_preview(mesh, landmarks)
+    for key in ("underbust_circ_mm", "bust_circ_mm", "high_bust_circ_mm"):
+        entry = circum_preview.get(key, {})
+        if entry.get("status") == "PASS" and entry.get("circumference_mm") is not None:
+            m[key] = float(entry["circumference_mm"])
+
+    return m, circum_preview
 
 
 def update_reference_database(measurements_mm: Dict[str, float]) -> None:
@@ -518,9 +657,30 @@ def run_full_audit(
     scan_id: str = "unknown"
 ) -> dict:
     """
-    Runs all three audit checks and returns a unified result dictionary.
+    Orchestrates all three audit checks for a single scan and returns a
+    unified result dictionary.
+
+    Execution order:
+        1. compute_measurements_for_stats()  - extract inter-landmark distances
+        2. check_surface_normals()           - Check 1: geometry analysis
+        3. validate_landmarks()              - Check 2: Biological Feasibility Table
+        4. check_statistical_outliers()      - Check 3: z-score population comparison
+
+    The overall verdict is the worst outcome across all three checks.
+    Both HARD_REJECT and SOFT_FLAG propagate upward immediately.
+
+    Parameters
+    ----------
+    mesh      : trimesh.Trimesh  - loaded 3D mesh in metres, Y-up
+    landmarks : dict             - {landmark_name: [x, y, z]} in metres
+    scan_id   : str              - identifier for reporting
+
+    Returns
+    -------
+    dict with keys: scan_id, overall, n_hard_reject, n_soft_flag, n_pass,
+                    check1, check2, check3, measurements
     """
-    measurements_mm = compute_measurements_for_stats(landmarks)
+    measurements_mm, circum_preview = compute_measurements_for_stats(mesh, landmarks)
 
     # Check 1: Surface normal analysis
     check1 = check_surface_normals(mesh, landmarks)
@@ -533,7 +693,8 @@ def run_full_audit(
     check3 = check_statistical_outliers(measurements_mm, reference)
 
     # Overall verdict
-    # Collect all result values across all three checks
+    # Collect all individual result strings across all three checks
+    # so we can determine the single worst outcome for the overall verdict.
     all_results = []
 
     for entry in check1.values():
@@ -545,7 +706,7 @@ def run_full_audit(
     for entry in check3.values():
         all_results.append(entry.get("result", "SKIPPED"))
 
-    # Determine worst overall
+    # Determine worst overall: HARD_REJECT > SOFT_FLAG > PASS > INCOMPLETE
     if "HARD_REJECT" in all_results:
         overall = "HARD_REJECT"
     elif "SOFT_FLAG" in all_results:
@@ -570,6 +731,7 @@ def run_full_audit(
         "check2":        check2_report,
         "check3":        check3,
         "measurements":  measurements_mm,
+        "circumference_preview": circum_preview,
     }
 
 
@@ -586,6 +748,24 @@ RESULT_SYMBOLS = {
 
 
 def format_audit_report(audit: dict) -> str:
+    """
+    Formats the full three-check audit result dict into a human-readable report.
+
+    Sections:
+        CHECK 1 - Surface normal analysis (one row per landmark)
+        CHECK 2 - Biomechanical heuristics (one row per Feasibility Table rule)
+        CHECK 3 - Statistical outlier detection (one row per measurement)
+        VERDICT - Final pipeline decision with action instruction
+
+    Parameters
+    ----------
+    audit : dict
+        Return value of run_full_audit().
+
+    Returns
+    -------
+    str : multi-line formatted string
+    """
     lines = []
     lines.append("=" * 72)
     lines.append("AURA PROJECT - Geometric Auditor Report")
@@ -668,6 +848,41 @@ def format_audit_report(audit: dict) -> str:
         lines.append(f"  [{sym}]  {val_str}  {range_str}  {rule_name}")
         if entry.get("diagnostic"):
             lines.append(f"           *** {entry['diagnostic']}")
+
+    # ── Stage 2 Gate 3 preview: circumferential extraction ──────────────────
+    lines.append("")
+    lines.append("STAGE 2 GATE 3 PREVIEW: CIRCUMFERENTIAL EXTRACTION")
+    lines.append("-" * 72)
+    lines.append(
+        f"  {'STATUS':8}  {'MEASUREMENT':<24}  {'VALUE (mm)':>10}  {'Y-PLANE (mm)':>12}  {'LOOPS':>5}"
+    )
+    lines.append(
+        f"  {'-'*8}  {'-'*24}  {'-'*10}  {'-'*12}  {'-'*5}"
+    )
+
+    preview = audit.get("circumference_preview", {})
+    order = [
+        ("underbust_circ_mm", "A1 Underbust Circ"),
+        ("bust_circ_mm", "A2 Bust Circ"),
+        ("high_bust_circ_mm", "A3 High Bust Circ"),
+    ]
+
+    for key, label in order:
+        entry = preview.get(key, {})
+        status = entry.get("status", "SKIPPED")
+        sym = RESULT_SYMBOLS.get("PASS" if status == "PASS" else "SKIPPED", "  --  ")
+        val = entry.get("circumference_mm")
+        y_plane = entry.get("y_plane_m")
+        loops = entry.get("n_loops")
+
+        val_str = f"{val:>10.1f}" if isinstance(val, (int, float)) else f"{'N/A':>10}"
+        y_str = f"{y_plane * MM_PER_METRE:>12.1f}" if isinstance(y_plane, (int, float)) else f"{'N/A':>12}"
+        loops_str = f"{int(loops):>5}" if isinstance(loops, int) else f"{'N/A':>5}"
+        lines.append(f"  [{sym}]  {label:<24}  {val_str}  {y_str}  {loops_str}")
+
+        reason = entry.get("reason")
+        if reason:
+            lines.append(f"           -- {reason}")
 
     # ── CHECK 3: Statistical Outlier Detection ───────────────────────────────
     lines.append("")
@@ -853,6 +1068,24 @@ def render_audit_visualization(
 # ---------------------------------------------------------------------------
 
 def main():
+    """
+    CLI entry point for the Geometric Auditor.
+
+    Loads the mesh and landmarks, runs the three-layer audit, prints and saves
+    the report, optionally saves the landmark overlay PNG, and optionally
+    adds this scan's measurements to the reference stats database.
+
+    Required arguments:
+        --mesh <path>        OBJ file to audit
+
+    One of these two also required:
+        --demo               Use built-in FitWomanHOH demo landmarks
+        --landmarks <path>   JSON file with real landmark positions in metres
+
+    Optional:
+        --update-reference   Add scan to reference_stats.json (builds Check 3 data)
+        --no-images          Skip saving the landmark overlay PNG
+    """
     parser = argparse.ArgumentParser(description="Aura Geometric Auditor")
     parser.add_argument(
         "--mesh", type=str, required=True,

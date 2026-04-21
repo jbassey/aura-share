@@ -1,0 +1,100 @@
+{
+  "scan_id": "T-pose_DEMO",
+  "pipeline_version": "0.4.0",
+  "circumferential": {
+    "underbust_circ_mm": 2466.0,
+    "bust_circ_mm": 2406.8,
+    "high_bust_circ_mm": 1065.0,
+    "back_band_arc_mm": null
+  },
+  "vertical_distances": {
+    "sn_to_imf_vertical_mm": 250.0,
+    "sn_to_nipple_vertical_mm": 200.0,
+    "nipple_to_imf_vertical_mm": 50.0,
+    "base_height_mm": null,
+    "sn_height_mm": null
+  },
+  "horizontal_distances": {
+    "nipple_span_mm": 180.0,
+    "mal_span_mm": 280.0,
+    "imf_span_mm": 180.0,
+    "mal_to_nipple_left_mm": 50.0,
+    "mal_to_nipple_right_mm": 50.0
+  },
+  "breast_geometry": {
+    "projection_depth_mm": 233.2,
+    "base_width_mm": 278.8,
+    "imf_arc_left_mm": 92.5,
+    "imf_arc_right_mm": 78.9,
+    "upper_pole_arc_mm": null,
+    "lateral_arc_left_mm": null,
+    "lateral_arc_right_mm": null,
+    "volume_proxy_left_ml": null,
+    "volume_proxy_right_ml": null
+  },
+  "derived": {
+    "torso_taper_ratio": 1.025,
+    "volume_asymmetry_index": null,
+    "positional_asymmetry_index_mm": 0.0,
+    "ptosis_grade": "Grade2",
+    "shoulder_slope_deg": 77.5,
+    "band_tension_target_n": null,
+    "cup_band_ratio": null
+  },
+  "quality": {
+    "overall_verdict": "PASS",
+    "flags": [],
+    "missing_landmarks": [],
+    "gate_diagnostics": {
+      "gate1_apex": {
+        "status": "FALLBACK",
+        "failure_code": "REGION_TOO_SMALL",
+        "method": "landmark_fallback",
+        "confidence": 0.35,
+        "apex": {
+          "x_m": 0.0,
+          "y_m": 0.48,
+          "z_m": 0.12,
+          "curvature": null
+        }
+      },
+      "gate2_imf_arc": {
+        "status": "PASS",
+        "failure_code": "NONE",
+        "method": "imf_section_loop",
+        "confidence": 0.69,
+        "y_plane_m": 0.43,
+        "loop_vertices": 814
+      },
+      "gate4_shoulder": {
+        "status": "FALLBACK",
+        "failure_code": "NO_CANDIDATES_RIGHT",
+        "method": "top_y_lateral_region",
+        "confidence": 0.25,
+        "left_anchor": [
+          -0.098586,
+          0.686876,
+          -0.003417
+        ],
+        "right_anchor": [
+          0.098586,
+          0.686876,
+          -0.003417
+        ]
+      }
+    }
+  },
+  "missing_fields": [
+    "back_band_arc_mm",
+    "base_height_mm",
+    "sn_height_mm",
+    "upper_pole_arc_mm",
+    "lateral_arc_left_mm",
+    "lateral_arc_right_mm",
+    "volume_proxy_left_ml",
+    "volume_proxy_right_ml",
+    "volume_asymmetry_index",
+    "band_tension_target_n",
+    "cup_band_ratio"
+  ]
+}

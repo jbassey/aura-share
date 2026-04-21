@@ -107,6 +107,9 @@ def audit_mesh(file_path: Path) -> dict:
 
     # --- Scale inference ---
     height = results["tallest_axis_extent"]
+    # Test the tallest axis extent against three sets of human-height ranges.
+    # The first range that matches determines the inferred unit.
+    # Pipeline constant: our sample meshes are confirmed in METRES.
     if HUMAN_HEIGHT_RANGE_MM[0] <= height <= HUMAN_HEIGHT_RANGE_MM[1]:
         inferred_unit = "mm  (millimetres) - LIKELY CORRECT for bra manufacturing"
     elif HUMAN_HEIGHT_RANGE_CM[0] <= height <= HUMAN_HEIGHT_RANGE_CM[1]:
@@ -163,9 +166,14 @@ def render_mesh_views(mesh: trimesh.Trimesh, name: str, output_dir: Path) -> str
         # Build triangle array
         triangles = verts[faces]  # (N, 3, 3)
 
-        # Our meshes are Y-up but matplotlib 3D is Z-up.
-        # Swap Y and Z so the body stands upright in all views.
-        # After swap: X=body-width, Y=body-depth, Z=body-height (up)
+        # Coordinate system realignment for matplotlib's Z-up 3D axes:
+        # Our meshes are Y-up (FitMatch native format: Y = vertical axis).
+        # matplotlib's 3D projection treats Z as the vertical axis.
+        # Re-index columns [0, 2, 1] to swap Y and Z:
+        #   Original: col0=X (lateral), col1=Y (up), col2=Z (depth)
+        #   After:    col0=X (lateral), col1=Z (depth), col2=Y becomes Z (up)
+        # This makes the body stand upright in matplotlib's view without
+        # needing any rotation transform.
         triangles = triangles[:, :, [0, 2, 1]]
         verts_disp = verts[:, [0, 2, 1]]
 
@@ -256,6 +264,20 @@ def open_interactive_viewer(mesh: trimesh.Trimesh) -> None:
 # ---------------------------------------------------------------------------
 
 def format_report(all_results: list) -> str:
+    """
+    Formats a list of audit result dicts into a human-readable text report.
+
+    Parameters
+    ----------
+    all_results : list of dicts
+        Each dict is the return value of audit_mesh() for one OBJ file.
+        May include a 'viz_path' key if visualization was generated.
+
+    Returns
+    -------
+    str
+        Multi-line string ready to print to console or write to a file.
+    """
     lines = []
     lines.append("=" * 72)
     lines.append("AURA PROJECT - Mesh Audit Report")
@@ -320,6 +342,11 @@ def format_report(all_results: list) -> str:
 # ---------------------------------------------------------------------------
 
 def main():
+    """
+    CLI entry point. Parses arguments, runs audits on all matching OBJ files,
+    renders visualizations if requested, prints the report to console, and
+    saves it to scripts/audit_report.txt.
+    """
     parser = argparse.ArgumentParser(description="Aura Mesh Audit Tool")
     parser.add_argument(
         "--file", type=str, default=None,

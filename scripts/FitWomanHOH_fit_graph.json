@@ -1,0 +1,54 @@
+{
+  "version": "0.3.2",
+  "mesh_filename": "FitWomanHOH.obj",
+  "measurements": {
+    "base_height_mm": 367.8,
+    "projection_depth_mm": 192.9,
+    "cup_band_ratio": 0.524,
+    "imf_arc_left_mm": 79.1,
+    "imf_arc_right_mm": 157.9,
+    "imf_span_mm": null,
+    "shoulder_slope_deg": null
+  },
+  "quality": {
+    "overall_verdict": "PASS",
+    "gate_diagnostics": {
+      "gate1_apex": {
+        "status": "PASS",
+        "failure_code": null,
+        "method": "local_curvature_maximum",
+        "confidence": 0.84,
+        "details": {
+          "apex_coords_mm": [
+            -66.809,
+            797.782,
+            106.109
+          ],
+          "apex_curvature": 0.005685090117139704,
+          "fallback_used": false
+        }
+      },
+      "gate2_imf_arc": {
+        "status": "PASS",
+        "failure_code": "NONE",
+        "method": "imf_section_loop",
+        "confidence": 0.615,
+        "details": {
+          "left_arc_vertices": null,
+          "right_arc_vertices": null
+        }
+      },
+      "gate4_shoulder": {
+        "status": "DEFERRED",
+        "failure_code": "GATE_IV_DEFERRED_TO_SPRINT_7",
+        "method": null,
+        "confidence": 0.0,
+        "details": {
+          "left_anchor": null,
+          "right_anchor": null,
+          "reason": "Requires real FitMatch landmark calibration"
+        }
+      }
+    }
+  }
+}

@@ -289,6 +289,17 @@ def compute_check_value(
 
 
 def classify(value: float, rule: RangeRule) -> ValidationResult:
+    """
+    Classifies a measured value against a RangeRule's four-threshold band.
+
+    Priority: HARD_REJECT is checked first (includes both tails).
+    If not rejected, check SOFT_FLAG tails.
+    If neither, the value is within the PASS band.
+
+    The outer hard-reject thresholds bound the entire range, so a value
+    below hard_reject_below OR above hard_reject_above is a HARD_REJECT
+    regardless of which side of the PASS range it sits on.
+    """
     if value < rule.hard_reject_below or value > rule.hard_reject_above:
         return ValidationResult.HARD_REJECT
     if value < rule.soft_flag_below or value > rule.soft_flag_above:
@@ -327,7 +338,8 @@ def validate_landmarks(
     lm = {k: np.array(v, dtype=float) for k, v in landmarks.items()}
 
     for rule in BIOLOGICAL_FEASIBILITY_TABLE:
-        # Skip rule if either landmark is missing
+        # Skip the entire rule if either of the two required landmarks is absent.
+        # Missing landmarks are listed separately at the top of the report.
         if rule.landmark_a not in lm or rule.landmark_b not in lm:
             report.results.append({
                 "rule": rule.name,
@@ -338,6 +350,8 @@ def validate_landmarks(
             })
             continue
 
+        # Compute the check value (signed distance, absolute distance, or axis delta).
+        # The meaning of this value is defined by the rule's axis and direction fields.
         value = compute_check_value(
             lm[rule.landmark_a],
             lm[rule.landmark_b],
@@ -345,7 +359,7 @@ def validate_landmarks(
             rule.direction
         )
         result = classify(value, rule)
-        value_mm = value * MM_PER_METRE
+        value_mm = value * MM_PER_METRE   # convert metres to mm for display
 
         entry = {
             "rule": rule.name,
@@ -367,7 +381,8 @@ def validate_landmarks(
 
         report.results.append(entry)
 
-    # Overall verdict
+    # Overall verdict: worst individual result determines the scan verdict.
+    # HARD_REJECT > SOFT_FLAG > PASS > INCOMPLETE (some rules skipped).
     result_values = [r["result"] for r in report.results if r["result"] != "SKIPPED"]
     if "HARD_REJECT" in result_values:
         report.overall = "HARD_REJECT"
@@ -393,6 +408,21 @@ RESULT_SYMBOLS = {
 }
 
 def format_report(report: LandmarkValidationReport) -> str:
+    """
+    Formats a LandmarkValidationReport into a human-readable text table.
+
+    Columns printed:
+        RESULT     - PASS / SOFT_FLAG / HARD_REJECT / SKIPPED (symbol)
+        VALUE(mm)  - the measured inter-landmark distance in millimetres
+        PASS RANGE - the acceptable range from the RangeRule
+        RULE       - the name of the rule being reported
+
+    Appends notes on what SOFT_FLAG and HARD_REJECT mean for the pipeline.
+
+    Returns
+    -------
+    str : multi-line formatted string
+    """
     lines = []
     lines.append("=" * 72)
     lines.append("AURA PROJECT - Landmark Biological Feasibility Report")
@@ -472,6 +502,21 @@ DEMO_LANDMARKS = {
 # ---------------------------------------------------------------------------
 
 def main():
+    """
+    CLI entry point. Accepts a JSON landmarks file or runs the built-in demo.
+    Validates the landmarks, prints the report to console, and saves to
+    scripts/landmark_validation_report.txt.
+
+    Landmark JSON format::
+
+        {
+            "suprasternal_notch": [x, y, z],
+            "imf_midpoint": [x, y, z],
+            ...
+        }
+
+    All coordinates in METRES (Y-up, centroid near origin).
+    """
     parser = argparse.ArgumentParser(
         description="Aura Landmark Biological Feasibility Validator"
     )

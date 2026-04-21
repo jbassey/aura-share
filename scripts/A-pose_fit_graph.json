@@ -1,0 +1,64 @@
+{
+  "scan_id": "A-pose_DEMO",
+  "pipeline_version": "0.3",
+  "circumferential": {
+    "underbust_circ_mm": 436.2,
+    "bust_circ_mm": 473.1,
+    "high_bust_circ_mm": 503.9,
+    "back_band_arc_mm": null
+  },
+  "vertical_distances": {
+    "sn_to_imf_vertical_mm": 250.0,
+    "sn_to_nipple_vertical_mm": 200.0,
+    "nipple_to_imf_vertical_mm": 50.0,
+    "base_height_mm": 565.5,
+    "sn_height_mm": null
+  },
+  "horizontal_distances": {
+    "nipple_span_mm": 180.0,
+    "mal_span_mm": 280.0,
+    "imf_span_mm": 180.0,
+    "mal_to_nipple_left_mm": 50.0,
+    "mal_to_nipple_right_mm": 50.0
+  },
+  "breast_geometry": {
+    "projection_depth_mm": 198.1,
+    "base_width_mm": null,
+    "imf_arc_left_mm": null,
+    "imf_arc_right_mm": null,
+    "upper_pole_arc_mm": null,
+    "lateral_arc_left_mm": null,
+    "lateral_arc_right_mm": null,
+    "volume_proxy_left_ml": null,
+    "volume_proxy_right_ml": null
+  },
+  "derived": {
+    "torso_taper_ratio": 0.922,
+    "volume_asymmetry_index": null,
+    "positional_asymmetry_index_mm": 0.0,
+    "ptosis_grade": "Grade2",
+    "shoulder_slope_deg": null,
+    "band_tension_target_n": null,
+    "cup_band_ratio": 0.35
+  },
+  "quality": {
+    "overall_verdict": "PASS",
+    "flags": [],
+    "missing_landmarks": []
+  },
+  "missing_fields": [
+    "back_band_arc_mm",
+    "sn_height_mm",
+    "base_width_mm",
+    "imf_arc_left_mm",
+    "imf_arc_right_mm",
+    "upper_pole_arc_mm",
+    "lateral_arc_left_mm",
+    "lateral_arc_right_mm",
+    "volume_proxy_left_ml",
+    "volume_proxy_right_ml",
+    "volume_asymmetry_index",
+    "shoulder_slope_deg",
+    "band_tension_target_n"
+  ]
+}
