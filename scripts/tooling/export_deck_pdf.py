@@ -5,11 +5,11 @@ One page per slide. Manifold 1 (content) on top, Manifold 2 (script) in
 a light grey box below.
 
 Usage:
-    python scripts/export_deck_pdf.py                          # exports status update deck
-    python scripts/export_deck_pdf.py --deck statusupdate
-    python scripts/export_deck_pdf.py --deck engineering
-    python scripts/export_deck_pdf.py --deck cto
-    python scripts/export_deck_pdf.py --file "path/to/file.txt"
+    python scripts/tooling/export_deck_pdf.py                          # exports status update deck
+    python scripts/tooling/export_deck_pdf.py --deck statusupdate
+    python scripts/tooling/export_deck_pdf.py --deck engineering
+    python scripts/tooling/export_deck_pdf.py --deck cto
+    python scripts/tooling/export_deck_pdf.py --file "path/to/file.txt"
 """
 
 import argparse
@@ -343,10 +343,10 @@ def main():
 
     Usage::
 
-        python scripts/export_deck_pdf.py                   # default: statusupdate
-        python scripts/export_deck_pdf.py --deck engineering
-        python scripts/export_deck_pdf.py --deck cto
-        python scripts/export_deck_pdf.py --file path/to/deck.txt
+        python scripts/tooling/export_deck_pdf.py                   # default: statusupdate
+        python scripts/tooling/export_deck_pdf.py --deck engineering
+        python scripts/tooling/export_deck_pdf.py --deck cto
+        python scripts/tooling/export_deck_pdf.py --file path/to/deck.txt
 
     Output is saved to my docs/pdf exports/aura_<deck_key>.pdf.
     Images referenced in IMAGE INSERT lines must exist at their paths for

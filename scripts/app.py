@@ -17,10 +17,11 @@ from services import FitGraphService
 from gates.gate1_apex import Gate1Apex
 from gates.gate2_imf_arc import Gate2IMFArc
 from gates.gate4_shoulder import Gate4Shoulder
-from landmark_validator import DEMO_LANDMARKS, validate_landmarks
+from validators.landmark_validator import DEMO_LANDMARKS, validate_landmarks
 
 
 def main():
+    """Run CLI flow: parse args, load landmarks, execute gates, persist payload."""
     parser = argparse.ArgumentParser(
         description="Extract Stage 2 Fit Graph measurements from torso mesh.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -49,11 +50,11 @@ Examples:
     parser.add_argument(
         "--demo",
         action="store_true",
-        help="Use built-in demo landmarks from landmark_validator.py",
+        help="Use built-in demo landmarks from validators.landmark_validator",
     )
     parser.add_argument(
         "--output",
-        help="Path to output JSON file (default: <mesh_base>_fit_graph.json)",
+        help="Path to output JSON file (default: scripts/outputs/fit_graph/<mesh_base>_fit_graph.json)",
     )
     parser.add_argument(
         "--verbose",
@@ -63,12 +64,12 @@ Examples:
 
     args = parser.parse_args()
 
-    # Validate inputs
+    # Validate mesh input early so downstream errors remain domain-specific.
     if not Path(args.mesh).exists():
         print(f"Error: Mesh file not found: {args.mesh}", file=sys.stderr)
         sys.exit(1)
 
-    # Load landmarks
+    # Landmarks can come from curated demo set or external JSON payload.
     if args.demo:
         landmarks = DEMO_LANDMARKS
         if args.verbose:
@@ -87,32 +88,32 @@ Examples:
         print("Error: Must provide --landmarks or --demo flag", file=sys.stderr)
         sys.exit(1)
 
-    # Validate landmark structure
+    # Structural validation catches missing/invalid keys before gate execution.
     try:
         validate_landmarks(landmarks)
     except ValueError as e:
         print(f"Error: Invalid landmarks - {e}", file=sys.stderr)
         sys.exit(1)
 
-    # Initialize service
+    # Service orchestrates gate execution and payload normalization.
     service = FitGraphService(version="0.3.2")
 
-    # Register gates
+    # Register gates in deterministic order for stable diagnostics.
     service.executor.register(Gate1Apex())
     service.executor.register(Gate2IMFArc())
     service.executor.register(Gate4Shoulder())
 
     try:
-        # Extract payload
+        # Execute extraction pipeline.
         if args.verbose:
             print(f"Extracting Fit Graph from {args.mesh}...")
         payload = service.extract(args.mesh, landmarks)
 
-        # Save output
+        # Persist output JSON using explicit path or default naming scheme.
         output_path = service.save_payload(payload, args.output)
         print(f"Fit Graph JSON written: {output_path}")
 
-        # Print summary
+        # Verbose summary is intended for QA runs and sprint demos.
         if args.verbose:
             print(f"\nPayload Summary:")
             print(f"  Version: {payload.version}")

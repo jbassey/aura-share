@@ -32,13 +32,13 @@ Purpose:
     Coordinate system: Y-up, units METRES (native FitMatch format).
 
 Usage:
-    python scripts/geometric_auditor.py --mesh "sample objs/FitWomanHOH.obj" --demo
-    python scripts/geometric_auditor.py --mesh <path> --landmarks <file.json>
-    python scripts/geometric_auditor.py --mesh <path> --demo --update-reference
-    python scripts/geometric_auditor.py --mesh <path> --demo --no-images
+    python scripts/auditors/geometric_auditor.py --mesh "sample objs/FitWomanHOH.obj" --demo
+    python scripts/auditors/geometric_auditor.py --mesh <path> --landmarks <file.json>
+    python scripts/auditors/geometric_auditor.py --mesh <path> --demo --update-reference
+    python scripts/auditors/geometric_auditor.py --mesh <path> --demo --no-images
 
 Output:
-    scripts/geometric_audit_report.txt
+    scripts/outputs/reports/geometric_audit_report.txt
     scripts/viz/<meshname>_audit.png   (landmark overlay on mesh, colour-coded by result)
 
 GPU Notes:
@@ -63,25 +63,37 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 
 # ── Import our landmark validator for Check 2 ──────────────────────────────
-sys.path.insert(0, str(Path(__file__).parent))
-from landmark_validator import (
-    validate_landmarks,
-    DEMO_LANDMARKS,
-    ValidationResult,
-    LandmarkValidationReport,
-    BIOLOGICAL_FEASIBILITY_TABLE,
-    MM_PER_METRE,
-)
-from geometry_utils import to_arrays, mean_y
+if __package__ in (None, ""):
+    # Allow direct execution: python scripts/auditors/geometric_auditor.py
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from validators.landmark_validator import (
+        validate_landmarks,
+        DEMO_LANDMARKS,
+        ValidationResult,
+        LandmarkValidationReport,
+        BIOLOGICAL_FEASIBILITY_TABLE,
+        MM_PER_METRE,
+    )
+    from utils.geometry_utils import to_arrays, mean_y
+else:
+    from ..validators.landmark_validator import (
+        validate_landmarks,
+        DEMO_LANDMARKS,
+        ValidationResult,
+        LandmarkValidationReport,
+        BIOLOGICAL_FEASIBILITY_TABLE,
+        MM_PER_METRE,
+    )
+    from ..utils.geometry_utils import to_arrays, mean_y
 
 
 # ---------------------------------------------------------------------------
 # Paths & constants
 # ---------------------------------------------------------------------------
 
-REPORT_PATH          = Path(__file__).parent / "geometric_audit_report.txt"
-REFERENCE_STATS_PATH = Path(__file__).parent / "reference_stats.json"
-VIZ_DIR              = Path(__file__).parent / "viz"
+REPORT_PATH          = Path(__file__).parent.parent / "outputs" / "reports" / "geometric_audit_report.txt"
+REFERENCE_STATS_PATH = Path(__file__).parent.parent / "reference_stats.json"
+VIZ_DIR              = Path(__file__).parent.parent / "viz"
 
 MIN_SCANS_FOR_STATS  = 10    # Check 3 auto-skips below this
 OUTLIER_HARD_REJECT  = 4.0   # z-score threshold for HARD_REJECT

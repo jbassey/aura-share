@@ -23,8 +23,8 @@ Purpose:
     responsibility of the Geometric Auditor surface normal module (Item 4).
 
 Usage:
-    python scripts/landmark_validator.py --landmarks scripts/test_landmarks.json
-    python scripts/landmark_validator.py --demo
+    python scripts/validators/landmark_validator.py --landmarks scripts/test_landmarks.json
+    python scripts/validators/landmark_validator.py --demo
 
     The --demo flag runs the validator against a set of manually approximated
     landmark positions derived from the FitWomanHOH sample mesh.
@@ -52,7 +52,7 @@ import numpy as np
 # Constants
 # ---------------------------------------------------------------------------
 
-REPORT_PATH = Path(__file__).parent / "landmark_validation_report.txt"
+REPORT_PATH = Path(__file__).parent.parent / "outputs" / "reports" / "landmark_validation_report.txt"
 
 # Unit conversion for display only - meshes and all input coords are in metres
 MM_PER_METRE = 1000.0
@@ -542,7 +542,7 @@ def main():
         scan_id = Path(args.landmarks).stem
     else:
         print("Provide --landmarks <path> or use --demo to run the built-in test.")
-        print("Example: python scripts/landmark_validator.py --demo")
+        print("Example: python scripts/validators/landmark_validator.py --demo")
         return
 
     report = validate_landmarks(landmarks, scan_id=scan_id)

@@ -44,7 +44,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import trimesh
 
-from geometry_utils import MM_PER_METRE
+from utils.geometry_utils import MM_PER_METRE
 
 
 # ── Gate 1 Status / Failure Codes ───────────────────────────────────────────

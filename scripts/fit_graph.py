@@ -16,7 +16,7 @@ Usage:
     python fit_graph.py --mesh <path> --demo --output scripts/out.json
 
 Output:
-    scripts/<meshname>_fit_graph.json  (default)
+    scripts/outputs/fit_graph/<meshname>_fit_graph.json  (default)
 
 NOTE: For new CLI usage, use app.py instead:
     python app.py --mesh "mesh.obj" --demo
@@ -30,18 +30,18 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import trimesh
 
-from geometric_auditor import compute_circumferential_preview
-from utils import (
+from .auditors.geometric_auditor import compute_circumferential_preview
+from .utils.geometry_utils import (
     to_arrays,
     mean_y,
     axis_abs_delta_mm,
     mirror_point_across_yz,
     MM_PER_METRE,
 )
-from landmark_validator import DEMO_LANDMARKS, validate_landmarks
-from gate1_apex_detector import extract_gate1_measurements
-from gate2_imf_arc import extract_gate2_measurements
-from gate4_shoulder_anchor import extract_gate4_measurements
+from .validators.landmark_validator import DEMO_LANDMARKS, validate_landmarks
+from extractors.gate1_apex_detector import extract_gate1_measurements
+from extractors.gate2_imf_arc import extract_gate2_measurements
+from extractors.gate4_shoulder_anchor import extract_gate4_measurements
 
 
 FIT_GRAPH_VERSION = "0.3.2"  # Deferred E5 (Gate 4) to Sprint 7
@@ -96,6 +96,12 @@ def compute_core_measurements(
 
 
 def classify_ptosis_grade(nipple_to_imf_vertical_mm: Optional[float]) -> Optional[str]:
+    """Return discrete ptosis grade from nipple-to-IMF vertical offset in mm.
+
+    Convention used here:
+    - Negative values mean nipple is above IMF plane.
+    - Increasing positive values indicate increasing descent below IMF.
+    """
     if nipple_to_imf_vertical_mm is None:
         return None
     if nipple_to_imf_vertical_mm <= -5.0:
@@ -108,6 +114,11 @@ def classify_ptosis_grade(nipple_to_imf_vertical_mm: Optional[float]) -> Optiona
 
 
 def compute_derived_fields(measurements: Dict[str, Optional[float]]) -> Dict[str, Optional[float]]:
+    """Compute derived fields that depend on previously extracted base measurements.
+
+    This function intentionally avoids deriving values from missing inputs and
+    returns ``None`` when prerequisites are unavailable.
+    """
     underbust = measurements.get("underbust_circ_mm")
     bust = measurements.get("bust_circ_mm")
     nipple_to_imf = measurements.get("nipple_to_imf_vertical_mm")
@@ -141,6 +152,7 @@ def compute_positional_asymmetry_index_mm(
 
 
 def extract_quality_flags(validation_report) -> List[str]:
+    """Flatten validator rule outcomes into user-readable quality flag strings."""
     flags: List[str] = []
     for entry in validation_report.results:
         if entry.get("result") in ("SOFT_FLAG", "HARD_REJECT"):
@@ -157,7 +169,13 @@ def build_fit_graph_payload(
     landmarks: Dict[str, List[float]],
     scan_id: str,
 ) -> dict:
+    """Build the full Stage 2 payload, including diagnostics and missing fields.
+
+    The payload is organized by measurement families so downstream consumers can
+    safely read only the subsets they need.
+    """
     validation_report = validate_landmarks(landmarks, scan_id=scan_id)
+    # Core + derived extraction is split so each stage is testable in isolation.
     core = compute_core_measurements(mesh, landmarks)
     derived = compute_derived_fields(core)
     derived["positional_asymmetry_index_mm"] = compute_positional_asymmetry_index_mm(landmarks)
@@ -196,7 +214,8 @@ def build_fit_graph_payload(
         "loop_vertices": gate2_results.get("gate2_loop_vertices"),
     }
 
-    # Gate 4: Deferred to Sprint 7 (requires real FitMatch landmark calibration)
+    # Gate 4 is intentionally emitted as deferred so schema stays stable while
+    # the extraction logic remains blocked on real-world calibration data.
     gate4_results = None
     shoulder_slope_deg = None
 
@@ -265,6 +284,7 @@ def build_fit_graph_payload(
         "missing_fields": [],
     }
 
+    # Record all unresolved values explicitly for dashboards and QA reporting.
     missing_fields: List[str] = []
     for section_name in ("circumferential", "vertical_distances", "horizontal_distances", "breast_geometry", "derived"):
         section = payload[section_name]
@@ -276,6 +296,7 @@ def build_fit_graph_payload(
 
 
 def main():
+    """CLI entry point for standalone extraction from mesh + landmarks input."""
     parser = argparse.ArgumentParser(description="Aura Fit Graph extractor")
     parser.add_argument("--mesh", type=str, required=True, help="Path to OBJ mesh file.")
     parser.add_argument("--landmarks", type=str, default=None, help="Path to JSON landmarks file.")
@@ -284,6 +305,7 @@ def main():
     args = parser.parse_args()
 
     if args.demo:
+        # Demo mode guarantees a reproducible path for smoke tests.
         landmarks = DEMO_LANDMARKS
         scan_id = Path(args.mesh).stem + "_DEMO"
     elif args.landmarks:
@@ -294,10 +316,15 @@ def main():
         print("Provide --landmarks <path> or use --demo.")
         raise SystemExit(1)
 
+    # Trimesh load uses force="mesh" to avoid path scenes for single OBJ inputs.
     mesh = trimesh.load(str(args.mesh), force="mesh")
     payload = build_fit_graph_payload(mesh, landmarks, scan_id=scan_id)
 
-    output_path = Path(args.output) if args.output else Path(__file__).parent / f"{Path(args.mesh).stem}_fit_graph.json"
+    output_path = (
+        Path(args.output)
+        if args.output
+        else Path(__file__).parent / "outputs" / "fit_graph" / f"{Path(args.mesh).stem}_fit_graph.json"
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2)

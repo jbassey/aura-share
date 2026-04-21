@@ -25,7 +25,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import trimesh
 
-from geometry_utils import to_arrays
+from utils.geometry_utils import to_arrays
 
 
 GATE4_STATUS_PASS = "PASS"
@@ -42,6 +42,11 @@ GATE4_FAIL_UNEXPECTED = "UNEXPECTED_ERROR"
 
 
 def _select_anchor(vertices: np.ndarray, mask: np.ndarray) -> Optional[np.ndarray]:
+    """Select a stable shoulder anchor from a masked vertex region.
+
+    Strategy: select highest-Y candidates, then choose the most anterior point
+    within the top band to reduce lateral noise.
+    """
     idx = np.where(mask)[0]
     if len(idx) == 0:
         return None
@@ -60,6 +65,7 @@ def _select_anchor(vertices: np.ndarray, mask: np.ndarray) -> Optional[np.ndarra
 
 
 def _slope_deg(mal: np.ndarray, shoulder: np.ndarray) -> Optional[float]:
+    """Compute shoulder slope angle from MAL-to-shoulder vector in X/Y plane."""
     dx = abs(float(shoulder[0]) - float(mal[0]))
     dy = abs(float(shoulder[1]) - float(mal[1]))
     if dx <= 1e-8:
@@ -68,6 +74,7 @@ def _slope_deg(mal: np.ndarray, shoulder: np.ndarray) -> Optional[float]:
 
 
 def _confidence(n_left: int, n_right: int, watertight: bool) -> float:
+    """Estimate confidence from candidate density and mesh integrity."""
     dens = min((n_left + n_right) / 5000.0, 1.0)
     c = 0.45 + 0.45 * dens
     if not watertight:
@@ -76,6 +83,11 @@ def _confidence(n_left: int, n_right: int, watertight: bool) -> float:
 
 
 def extract_gate4_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[float]]) -> Dict[str, Any]:
+    """Extract shoulder anchors and average shoulder slope with diagnostics.
+
+    This gate supports unilateral fallback via mirrored anchor when one side is
+    unavailable, and marks such outputs as FALLBACK.
+    """
     result: Dict[str, Any] = {
         "shoulder_slope_deg": None,
         "gate4_status": GATE4_STATUS_FAIL,
@@ -86,6 +98,7 @@ def extract_gate4_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
         "right_anchor": None,
     }
 
+    # Landmark arrays are normalized up front for geometry operations.
     lm = to_arrays(landmarks)
     if "suprasternal_notch" not in lm:
         result["gate4_failure_code"] = GATE4_FAIL_MISSING_SN
@@ -104,7 +117,7 @@ def extract_gate4_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
     y_thresh = float(sn[1] * 0.95)
     lateral_thresh = max(abs(float(mal_l[0])), abs(float(mal_r[0]))) * 0.7
 
-    # Region masks with mild anterior preference.
+    # Region masks with mild anterior preference to avoid posterior shoulder picks.
     left_mask = (verts[:, 1] > y_thresh) & (verts[:, 0] < -lateral_thresh) & (verts[:, 2] > -0.05)
     right_mask = (verts[:, 1] > y_thresh) & (verts[:, 0] > lateral_thresh) & (verts[:, 2] > -0.05)
 
@@ -114,7 +127,7 @@ def extract_gate4_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
     left_anchor = _select_anchor(verts, left_mask)
     right_anchor = _select_anchor(verts, right_mask)
 
-    # Unilateral fallback: if one side is missing, mirror the other side.
+    # Unilateral fallback: mirror available anchor to keep pipeline continuity.
     fallback_used = False
     if left_anchor is None and right_anchor is None:
         result["gate4_failure_code"] = GATE4_FAIL_NO_CANDIDATES_LEFT
@@ -131,6 +144,7 @@ def extract_gate4_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
     slope_l = _slope_deg(mal_l, left_anchor)
     slope_r = _slope_deg(mal_r, right_anchor)
 
+    # If one side failed but fallback succeeded, average still remains meaningful.
     slopes = [s for s in (slope_l, slope_r) if isinstance(s, float)]
     if len(slopes) == 0:
         result["gate4_failure_code"] = GATE4_FAIL_UNEXPECTED
@@ -144,7 +158,7 @@ def extract_gate4_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
     if fallback_used:
         result["gate4_confidence"] = round(max(0.25, result["gate4_confidence"] - 0.25), 3)
 
-    # Plausibility guardrail from spec: typical shoulder_slope_deg is 0-30.
+    # Plausibility guardrail keeps extreme outliers from propagating downstream.
     slope = result.get("shoulder_slope_deg")
     if isinstance(slope, (int, float)) and not (0.0 <= float(slope) <= 45.0):
         result["shoulder_slope_deg"] = None

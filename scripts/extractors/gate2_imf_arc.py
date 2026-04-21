@@ -27,7 +27,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import trimesh
 
-from geometry_utils import MM_PER_METRE, mean_y, to_arrays
+from utils.geometry_utils import MM_PER_METRE, mean_y, to_arrays
 
 
 GATE2_STATUS_PASS = "PASS"
@@ -42,6 +42,7 @@ GATE2_FAIL_UNEXPECTED = "UNEXPECTED_ERROR"
 
 
 def _polyline_length(points: np.ndarray) -> float:
+    """Return open polyline length in metres for a 3D point sequence."""
     if points is None or len(points) < 2:
         return 0.0
     seg = np.diff(points, axis=0)
@@ -49,17 +50,20 @@ def _polyline_length(points: np.ndarray) -> float:
 
 
 def _nearest_index(points: np.ndarray, target: np.ndarray) -> int:
+    """Return index of point with minimum Euclidean distance to target."""
     d = np.linalg.norm(points - target.reshape(1, 3), axis=1)
     return int(np.argmin(d))
 
 
 def _closed_loop_length(points: np.ndarray) -> float:
+    """Return perimeter of a closed loop by connecting final point to first."""
     if len(points) < 3:
         return 0.0
     return _polyline_length(np.vstack([points, points[0]]))
 
 
 def _slice_imf_loop(mesh: trimesh.Trimesh, imf_y: float) -> Optional[np.ndarray]:
+    """Slice mesh at IMF plane and return the dominant contour loop in 3D."""
     section = mesh.section(
         plane_origin=np.array([0.0, float(imf_y), 0.0]),
         plane_normal=np.array([0.0, 1.0, 0.0]),
@@ -141,6 +145,7 @@ def _arc_distance(
 
 
 def _estimate_confidence(loop_count: int, loop_vertices: int, is_watertight: bool) -> float:
+    """Heuristic confidence score for Gate 2 extraction quality."""
     base = 0.5
     base += min(loop_vertices / 1500.0, 1.0) * 0.35
     if loop_count > 1:
@@ -151,6 +156,10 @@ def _estimate_confidence(loop_count: int, loop_vertices: int, is_watertight: boo
 
 
 def extract_gate2_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[float]]) -> Dict[str, Any]:
+    """Extract base width and bilateral IMF arc lengths with diagnostics.
+
+    Returns PASS only when slicing, snapping, and arc computation all succeed.
+    """
     result: Dict[str, Any] = {
         "base_width_mm": None,
         "imf_arc_left_mm": None,
@@ -163,6 +172,7 @@ def extract_gate2_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
         "gate2_loop_vertices": 0,
     }
 
+    # Convert user landmark payload into numpy arrays for vector math.
     lm = to_arrays(landmarks)
     imf_y = mean_y(lm, "imf_left", "imf_right", "imf_midpoint")
     if imf_y is None:
@@ -170,6 +180,7 @@ def extract_gate2_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
         return result
     result["gate2_y_plane_m"] = float(imf_y)
 
+    # Both side anchors are required because arc outputs are side-specific.
     if "imf_left" not in lm or "imf_right" not in lm:
         result["gate2_failure_code"] = GATE2_FAIL_MISSING_IMF
         return result
@@ -201,7 +212,7 @@ def extract_gate2_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
 
     result["base_width_mm"] = round(base_width * MM_PER_METRE, 1)
 
-    # Snap endpoints and center to loop
+    # Snap anatomical landmarks to the extracted loop to avoid off-loop drift.
     try:
         i_left = _nearest_index(loop, lm["imf_left"])
         i_right = _nearest_index(loop, lm["imf_right"])
@@ -218,6 +229,7 @@ def extract_gate2_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
         result["gate2_failure_code"] = GATE2_FAIL_SNAP_FAILED
         return result
 
+    # Arcs are measured from each side IMF toward an IMF center anchor.
     center_x = float(loop[i_center][0])
     loop_length_m = _closed_loop_length(loop)
     left_arc_m = _arc_distance(

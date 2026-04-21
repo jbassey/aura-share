@@ -1,3 +1,9 @@
+﻿"""Update sprint workbook rows with latest Fit Graph implementation status.
+
+This script writes status, dependencies, and comments for selected roadmap rows
+in both the full plan sheet and Sprint 6 sheet.
+"""
+
 import openpyxl
 from openpyxl.styles import PatternFill, Font
 
@@ -15,6 +21,7 @@ FILLS = {
 FONT_WHITE = Font(color='FFFFFFFF', bold=True)
 
 def fill(ws, row, status, dep, comment):
+    """Apply status color + dependency/comment fields for a target spreadsheet row."""
     c_j = ws.cell(row=row, column=10)
     c_j.value = status
     c_j.fill = FILLS[status]
@@ -23,6 +30,9 @@ def fill(ws, row, status, dep, comment):
     if comment is not None: ws.cell(row=row, column=11).value = comment
 
 ws = wb['Full Plan to build Sprints']
+
+# The row updates below are intentionally explicit so each changed roadmap item
+# remains auditable against implementation milestones.
 
 # R193: Was "At Risk" blocked on Fit Graph not being defined.
 # Fit Graph Draft v1 is now complete (Apr 20 2026). De-risked -> On Track.
@@ -123,4 +133,5 @@ fill(ws6, 39, 'On Track',
 
 wb.save(XLSX)
 print('Done. Updated Full Plan rows 129, 193, 200, 204, 209, 210, 217, 218, 223, 305, 320 and Sprint 6 rows 15, 25, 26, 33, 34, 39')
+
 

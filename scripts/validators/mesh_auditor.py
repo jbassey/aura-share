@@ -1,6 +1,6 @@
 """
 AURA PROJECT - Stage 1: Raw Data Audit
-mesh_audit.py
+mesh_auditor.py
 
 Purpose:
     Performs a geometric health inspection on incoming OBJ scan files.
@@ -12,22 +12,22 @@ Purpose:
 
 Usage:
     conda activate aura
-    python scripts/mesh_audit.py
+    python scripts/validators/mesh_auditor.py
 
     OR to inspect a single file:
-    python scripts/mesh_audit.py --file "sample objs/A-pose.obj"
+    python scripts/validators/mesh_auditor.py --file "sample objs/A-pose.obj"
 
     To skip saving images:
-    python scripts/mesh_audit.py --no-images
+    python scripts/validators/mesh_auditor.py --no-images
 
     To open an interactive 3D viewer window per mesh:
-    python scripts/mesh_audit.py --interactive
+    python scripts/validators/mesh_auditor.py --interactive
 
 Notes:
     - All mesh work runs on CPU at this stage (no GPU needed for inspection).
     - When this project moves to a GPU platform, PyTorch3D will slot in as the
       primary geometry backend. trimesh stays for lightweight auditing tasks.
-    - Output is printed to console and saved to scripts/audit_report.txt.
+    - Output is printed to console and saved to scripts/outputs/reports/audit_report.txt.
     - Images are saved to scripts/viz/<meshname>_views.png
 """
 
@@ -49,9 +49,9 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 # Configuration
 # ---------------------------------------------------------------------------
 
-SAMPLE_DIR = Path(__file__).parent.parent / "sample objs"
-REPORT_PATH = Path(__file__).parent / "audit_report.txt"
-VIZ_DIR = Path(__file__).parent / "viz"
+SAMPLE_DIR = Path(__file__).parent.parent.parent / "sample objs"
+REPORT_PATH = Path(__file__).parent.parent / "outputs" / "reports" / "audit_report.txt"
+VIZ_DIR = Path(__file__).parent.parent / "viz"
 
 # Maximum faces for visualization rendering (downsampled for performance)
 VIZ_MAX_FACES = 8_000

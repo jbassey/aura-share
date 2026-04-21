@@ -16,8 +16,8 @@ import trimesh
 from gates.base_gate import BaseGate
 from models import MeasurementResult
 
-# Import logic from original module (legacy compatibility)
-from gate2_imf_arc import extract_gate2_measurements as legacy_extract
+# Import logic from extractor module (legacy compatibility wrapper)
+from extractors.gate2_imf_arc import extract_gate2_measurements as legacy_extract
 
 
 class Gate2IMFArc(BaseGate):

@@ -146,10 +146,15 @@ aura/
 │       └── SESSION_HANDOFF.txt                 # Session handoff notes
 │
 ├── scripts/
-│   ├── geometric_auditor.py        # Stage 1: Validate OBJ mesh + landmarks (COMPLETE)
-│   ├── stage2_fit_graph.py         # Stage 2: Extract measurements (Gates 1-3 COMPLETE)
-│   ├── reference_statistics.py     # Build reference dataset statistics
-│   └── (stage3, stage4, stage5 coming)
+│   ├── app.py                      # Canonical CLI entrypoint for fit graph extraction
+│   ├── fit_graph.py                # Stage 2 payload builder (legacy integrator)
+│   ├── auditors/                   # Stage 1 geometric audit modules
+│   ├── validators/                 # Landmark and mesh validation modules
+│   ├── gates/                      # Class-based gate implementations
+│   ├── extractors/                 # Functional gate extractor modules
+│   ├── services/                   # Orchestration and payload persistence
+│   ├── tooling/                    # Sprint and PDF helper scripts
+│   └── outputs/                    # Generated JSON payloads and reports
 │
 ├── tests/
 │   ├── test_stage1.py              # Geometric auditor tests
@@ -162,6 +167,37 @@ aura/
 ├── reference_scans/                # Baseline body scans
 │
 └── sample_objs/                    # Sample geometries for reference
+```
+
+---
+
+## Canonical Command Quick Reference
+
+Use these commands from the repository root (`aura/`).
+
+```powershell
+# (Optional) use the project environment
+conda activate aura
+
+# Stage 1 mesh audit
+python scripts/validators/mesh_auditor.py --no-images
+
+# Stage 1 geometric auditor (demo landmarks)
+python scripts/auditors/geometric_auditor.py --mesh "sample objs/FitWomanHOH.obj" --demo --no-images
+
+# Stage 2 fit graph extraction via canonical app entrypoint
+python scripts/app.py --mesh "sample objs/FitWomanHOH.obj" --demo --verbose
+
+# Sprint workbook status checks and updates
+python scripts/tooling/check_sprint_fitgraph.py
+python scripts/tooling/update_sprint.py
+
+# Documentation exports
+python scripts/tooling/export_deck_pdf.py --deck statusupdate
+python scripts/tooling/export_status_pdf.py
+
+# Local manifold backup
+powershell -ExecutionPolicy Bypass -File scripts/tooling/backup_my_docs.ps1
 ```
 
 ---
@@ -330,8 +366,8 @@ When you're uncertain, go to the relevant manifold.
 | [my docs/copilot/manifold1_informal.txt](my%20docs/copilot/manifold1_informal.txt) | Project story, current status | Everyone |
 | [my docs/copilot/manifold2_technical.txt](my%20docs/copilot/manifold2_technical.txt) | Implementation patterns, procedures | Engineers, QA |
 | [my docs/copilot/manifold3_decisions.txt](my%20docs/copilot/manifold3_decisions.txt) | Design rationale, trade-offs | Leadership, architects |
-| `scripts/geometric_auditor.py` | Stage 1 validation code | ML engineers |
-| `scripts/stage2_fit_graph.py` | Stage 2 measurement extraction | ML engineers |
+| `scripts/auditors/geometric_auditor.py` | Stage 1 validation code | ML engineers |
+| `scripts/app.py` | Stage 2 measurement extraction entrypoint | ML engineers |
 | `tests/test_stage1.py` | Geometric auditor tests | QA, developers |
 | `tests/test_stage2.py` | Measurement extraction tests | QA, developers |
 

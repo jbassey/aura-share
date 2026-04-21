@@ -64,14 +64,16 @@ class FitGraphService:
         
         Args:
             payload: FitGraphPayload object
-            output_path: Output file path (default: <meshname>_fit_graph.json)
+            output_path: Output file path (default: scripts/outputs/fit_graph/<meshname>_fit_graph.json)
         
         Returns:
             Path to saved file
         """
         if output_path is None:
             mesh_base = Path(payload.mesh_filename).stem
-            output_path = f"scripts/{mesh_base}_fit_graph.json"
+            output_path = f"scripts/outputs/fit_graph/{mesh_base}_fit_graph.json"
+
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
 
         with open(output_path, "w") as f:
             json.dump(payload.to_dict(), f, indent=2)

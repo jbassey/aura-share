@@ -30,7 +30,7 @@ Excel Column Reference (1-based index used by openpyxl):
 
 Usage:
     1. Close the Excel file first - openpyxl cannot write to an open file.
-    2. python scripts/update_sprint.py
+      2. python scripts/tooling/update_sprint.py
     3. Re-open the Excel file to review changes.
 
 Status Colour Legend (taken directly from spreadsheet rows J3-J6):
@@ -217,7 +217,7 @@ SHEETS_AND_ROWS = {
         218: ('On Track', None,
               'Torso taper index: ratio of underbust to bust circumference. Derived feature using 5.4.1 and 5.4.2 outputs.'),
         219: ('On Track', None,
-              'All outputs normalised to mm. x1000 conversion from metres is a locked pipeline constant confirmed in mesh_audit.py.'),
+              'All outputs normalised to mm. x1000 conversion from metres is a locked pipeline constant confirmed in validators.mesh_auditor.'),
         220: ('On Track', 'Baseline manual fitter dataset required (Baseline Displacement Study, Blocker 2, not yet started).',
               'Validation against manual fitter baseline pending. Displacement Study recruitment not started. At risk of delaying Sprint 6 validation.'),
         221: ('On Track', None,

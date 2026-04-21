@@ -26,7 +26,7 @@ Output:
     Portrait A4, 15mm margins on all sides, auto page break at 15mm from bottom.
 
 Usage:
-    python scripts/export_status_pdf.py
+    python scripts/tooling/export_status_pdf.py
 
 Dependencies:
     fpdf2 (pip install fpdf2 -q --index-url https://pypi.org/simple/)
@@ -34,6 +34,7 @@ Dependencies:
 
 from fpdf import FPDF
 import os
+from datetime import datetime
 
 # ---------------------------------------------------------------------------
 # File paths
@@ -155,5 +156,14 @@ for line in lines:
 # Write PDF to disk
 # ---------------------------------------------------------------------------
 
-pdf.output(OUTPUT)
-print('Exported:', OUTPUT)
+try:
+    pdf.output(OUTPUT)
+    print('Exported:', OUTPUT)
+except PermissionError:
+    # If the target PDF is currently open (e.g., in Acrobat), write a timestamped
+    # fallback file instead of failing the whole export operation.
+    base, ext = os.path.splitext(OUTPUT)
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    fallback = f"{base}_{timestamp}{ext}"
+    pdf.output(fallback)
+    print('Primary output is locked; exported fallback:', fallback)
