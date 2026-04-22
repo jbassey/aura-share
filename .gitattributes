@@ -2,4 +2,4 @@
 # Run: git archive HEAD --worktree-attributes -o aura-public.zip
 
 # Internal strategy / IP documents - never ship
-my docs/copilot/ export-ignore
+"my docs/copilot/" export-ignore
