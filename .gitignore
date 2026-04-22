@@ -1,5 +1,8 @@
-# Documentation - never committed unless explicitly requested
-my docs/
+# Documentation - my docs/copilot/ manifolds ARE tracked (versioned knowledge base)
+# All other my docs/ subdirectories excluded (PDFs, exports, etc.)
+my docs/pdf exports/
+my docs/plaintext versions/
+my docs/victoria secrecet tech pack/
 aura drive documents/
 
 # Working folders
