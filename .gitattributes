@@ -1,0 +1,5 @@
+# Files excluded from git archive / export (e.g. when sharing repo publicly)
+# Run: git archive HEAD --worktree-attributes -o aura-public.zip
+
+# Internal strategy / IP documents - never ship
+my docs/copilot/ export-ignore
