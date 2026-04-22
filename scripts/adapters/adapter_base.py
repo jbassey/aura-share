@@ -1,0 +1,547 @@
+# scripts/adapters/adapter_base.py
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# STAGE 5: MANUFACTURING OUTPUT — ADAPTER BASE CLASS
+# Version: 1.0.0  |  Created: April 22, 2026
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# PURPOSE:
+#   Abstract base class that defines the interface every factory adapter must
+#   implement.  It provides:
+#     - Canonical Comfort Spec field definitions and expected keys
+#     - Unit conversion helpers (mm → inches, fractional notation)
+#     - A structured translation contract (translate method)
+#     - CSV and PDF export stubs (implemented in export_comfort_spec.py)
+#
+# WHY AN ABSTRACT BASE CLASS?
+#   Every manufacturing partner has different field codes, units, and tolerance
+#   conventions.  A shared base class enforces a consistent interface so that
+#   export_comfort_spec.py can call any adapter identically, regardless of which
+#   partner is active.  New partners are added by subclassing — nothing else in
+#   the pipeline needs to change.
+#
+# CANONICAL COMFORT SPEC FIELD GROUPS (cs_* prefix, always mm):
+#
+#   Group A — Band
+#     cs_band_relax_mm    : Band circumference relaxed (from A1 underbust_circ_mm)
+#     cs_band_extend_mm   : Band circumference extended (stretch target, derived)
+#     cs_band_height_mm   : Band vertical height at back wing (derived from mesh)
+#     cs_band_taper       : Torso taper index = A1 / A2 (dimensionless ratio)
+#
+#   Group B — Cup
+#     cs_cup_depth_mm     : Cup depth (from projection_depth_mm, Gate 1)
+#     cs_cup_neckline_mm  : Cup neckline arc (approx from Gate 2 arc + apex)
+#     cs_cup_underarm_mm  : Cup underarm seam (lateral arc IMF → apex)
+#     cs_cup_base_mm      : Cup base width (from D4 imf_span_mm, Gate 2)
+#     cs_cup_height_mm    : Cup height (from B4 base_height_mm, Gate 1)
+#     cs_across_cup_mm    : Horizontal span across cup (from C1 nipple_span_mm)
+#
+#   Group C — Wire Channel
+#     cs_wire_arc_left_mm : Left wire channel arc (from D2 imf_arc_left_mm)
+#     cs_wire_arc_right_mm: Right wire channel arc (from D3 imf_arc_right_mm)
+#     cs_wire_play_mm     : Wire end play clearance (factory default ~10mm until
+#                           scan-derived computation is added in a later sprint)
+#
+#   Group D — Gore  [PLACEHOLDER — Sprint 7 gate addition required]
+#     cs_gore_top_mm      : Gore top width (SN-to-nipple midpoint width)
+#     cs_gore_height_mm   : Gore height (SN Y → IMF Y distance)
+#     cs_gore_base_mm     : Gore base width curved (from D4 + midline split)
+#
+#   Group E — Strap  [cs_strap_slope_deg depends on Gate 4 E5, Sprint 7]
+#     cs_strap_place_mm   : Strap placement back offset (from E5 when live)
+#     cs_strap_slope_deg  : Shoulder slope angle (from E5 shoulder_slope_deg)
+#     cs_strap_len_mm     : Strap length advisory (shoulder-to-apex arc)
+#
+#   Group F — Asymmetry
+#     cs_asym_index       : Left/right asymmetry index (post Gate 1+2)
+#     cs_cup_delta_l_mm   : Left cup delta from symmetric baseline
+#     cs_cup_delta_r_mm   : Right cup delta from symmetric baseline
+#
+#   Group G — Metadata
+#     cs_scan_id          : FitMatch scan identifier
+#     cs_fit_graph_ver    : Fit Graph payload version (e.g. "0.3.2")
+#     cs_maddie_offsets   : Dict of applied Maddie adjustment vectors
+#     cs_partner_id       : Manufacturing partner code (empty until confirmed)
+#     cs_overall_verdict  : PASS / WARN / FAIL from Fit Graph diagnostics
+#
+# FIELD-TO-FIT-GRAPH MAPPING (cross-reference manifold5 and manifold9):
+#   cs_band_relax_mm    ← measurements.underbust_circ_mm  (Gate 3, A1)
+#   cs_cup_depth_mm     ← measurements.projection_depth_mm (Gate 1)
+#   cs_cup_height_mm    ← measurements.base_height_mm      (Gate 1, B4)
+#   cs_cup_base_mm      ← measurements.imf_span_mm         (Gate 2, D4)
+#   cs_across_cup_mm    ← measurements.nipple_span_mm      (Gate 1, C1)
+#   cs_wire_arc_left_mm ← measurements.imf_arc_left_mm     (Gate 2, D2)
+#   cs_wire_arc_right_mm← measurements.imf_arc_right_mm    (Gate 2, D3)
+#   cs_strap_slope_deg  ← measurements.shoulder_slope_deg  (Gate 4, E5 — null Sprint 6)
+#   cs_gore_*           ← TBD new gate, Sprint 7
+#
+# TOLERANCE POLICY:
+#   The canonical layer ships Aura-computed values + confidence flags.
+#   Default tolerance = ±2mm for all fields if no partner override is present.
+#   Partner adapters override tolerances from their mapping table JSON.
+#
+# GRADING POLICY:
+#   MVP: one spec per scan (individual fit, no grading).
+#   Post-MVP: Aura will compute a grade ladder from the base scan.
+#
+# ─────────────────────────────────────────────────────────────────────────────
+
+from __future__ import annotations
+
+import json
+import math
+from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import Any
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CONSTANTS
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Default tolerance (mm) applied to any field not overridden by partner table.
+# Set at ±2mm based on typical bra manufacturing precision for MVP review.
+DEFAULT_TOLERANCE_MM: float = 2.0
+
+# Inches per millimetre — used for converting to imperial partner specs.
+MM_PER_INCH: float = 25.4
+
+# All canonical cs_* fields in their expected groups.
+# Adapters should reference this to ensure complete output coverage.
+CANONICAL_FIELD_GROUPS: dict[str, list[str]] = {
+    "band":      ["cs_band_relax_mm", "cs_band_extend_mm",
+                  "cs_band_height_mm", "cs_band_taper"],
+    "cup":       ["cs_cup_depth_mm", "cs_cup_neckline_mm",
+                  "cs_cup_underarm_mm", "cs_cup_base_mm",
+                  "cs_cup_height_mm", "cs_across_cup_mm"],
+    "wire":      ["cs_wire_arc_left_mm", "cs_wire_arc_right_mm",
+                  "cs_wire_play_mm"],
+    "gore":      ["cs_gore_top_mm", "cs_gore_height_mm",
+                  "cs_gore_base_mm"],          # Sprint 7 gate addition
+    "strap":     ["cs_strap_place_mm", "cs_strap_slope_deg",
+                  "cs_strap_len_mm"],          # E5 null until Gate 4 Sprint 7
+    "asymmetry": ["cs_asym_index", "cs_cup_delta_l_mm", "cs_cup_delta_r_mm"],
+    "metadata":  ["cs_scan_id", "cs_fit_graph_ver", "cs_maddie_offsets",
+                  "cs_partner_id", "cs_overall_verdict"],
+}
+
+# Flat list of all canonical fields, used for validation and CSV headers.
+ALL_CANONICAL_FIELDS: list[str] = [
+    f for fields in CANONICAL_FIELD_GROUPS.values() for f in fields
+]
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# UNIT CONVERSION HELPERS
+# ─────────────────────────────────────────────────────────────────────────────
+
+def mm_to_inches(value_mm: float) -> float:
+    """Convert millimetres to decimal inches.
+
+    Args:
+        value_mm: Measurement in millimetres.
+
+    Returns:
+        Measurement in decimal inches.
+
+    Example:
+        mm_to_inches(25.4) → 1.0
+    """
+    return value_mm / MM_PER_INCH
+
+
+def inches_to_fraction(value_inches: float, denominator: int = 16) -> str:
+    """Convert decimal inches to a fractional string (e.g. 1.0625 → '1 1/16').
+
+    This is the notation used by most US/UK bra manufacturing tech packs
+    (e.g. Victoria's Secret internal spec uses fractions like '5/8', '3/16').
+
+    Args:
+        value_inches : Decimal inches value.
+        denominator  : Fraction resolution. Default 16 gives 1/16" precision,
+                       matching the VS tech pack reference.
+
+    Returns:
+        String in the form "whole numerator/denominator" or "whole" if exact.
+        Returns empty string if value is None or non-positive.
+
+    Example:
+        inches_to_fraction(1.0625) → '1 1/16'
+        inches_to_fraction(0.625)  → '5/8'  (after simplification)
+    """
+    if value_inches is None or value_inches <= 0:
+        return ""
+
+    whole = int(value_inches)
+    fractional = value_inches - whole
+    numerator = round(fractional * denominator)
+
+    # Simplify the fraction by dividing by GCD
+    if numerator > 0:
+        gcd = math.gcd(numerator, denominator)
+        numerator //= gcd
+        denom_simplified = denominator // gcd
+        frac_str = f"{numerator}/{denom_simplified}"
+        return f"{whole} {frac_str}".strip() if whole > 0 else frac_str
+    else:
+        return str(whole)
+
+
+def mm_to_inches_fraction(value_mm: float, denominator: int = 16) -> str:
+    """Convenience: convert mm directly to fractional inches string.
+
+    Args:
+        value_mm    : Value in millimetres.
+        denominator : Fraction resolution (default 1/16").
+
+    Returns:
+        Fractional inches string (e.g. '6 3/4').
+    """
+    return inches_to_fraction(mm_to_inches(value_mm), denominator)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# COMFORT SPEC BUILDER — converts Fit Graph payload → canonical cs_* dict
+# ─────────────────────────────────────────────────────────────────────────────
+
+def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
+    """Map a Stage 2/4 Fit Graph JSON payload to the canonical Comfort Spec.
+
+    This function is the bridge between the Fit Graph measurement universe
+    (gate-based, anatomical field names) and the manufacturing output universe
+    (component-group field names with cs_* prefix).
+
+    It does NOT perform any computation — all maths happened in Stage 2 gates
+    and Stage 4 Maddie offsets.  This is a pure rename/restructure operation.
+
+    Fields that depend on deferred gates (E5, gore) are set to None with a
+    note. They will be populated automatically once those gates are live.
+
+    Args:
+        fit_graph_payload: The JSON dict produced by fit_graph.py (v0.3.2+).
+                           Expected keys: "measurements", "quality",
+                           "mesh_filename", "version".
+
+    Returns:
+        Dict with all cs_* keys. Values are floats (mm), None if not yet
+        computable, or string/dict for metadata fields.
+    """
+    # Support both the older flat "measurements" dict format and the current
+    # nested format (circumferential / vertical_distances / horizontal_distances
+    # / breast_geometry / derived).
+    if "measurements" in fit_graph_payload:
+        _flat     = fit_graph_payload["measurements"]
+        m_circ    = _flat
+        m_vert    = _flat
+        m_horiz   = _flat
+        m_breast  = _flat
+        m_derived = _flat
+    else:
+        m_circ    = fit_graph_payload.get("circumferential",     {})
+        m_vert    = fit_graph_payload.get("vertical_distances",  {})
+        m_horiz   = fit_graph_payload.get("horizontal_distances",{})
+        m_breast  = fit_graph_payload.get("breast_geometry",     {})
+        m_derived = fit_graph_payload.get("derived",             {})
+    q = fit_graph_payload.get("quality", {})
+
+    # ── Group A: Band ─────────────────────────────────────────────────────
+    # cs_band_relax_mm: relaxed band circumference = underbust circumference
+    #   at IMF level (Gate 3, A1). This is the primary band size driver.
+
+    band_relax = m_circ.get("underbust_circ_mm")  # circumferential.underbust_circ_mm
+
+    # cs_band_extend_mm: extended (stretched) band target.
+    #   Formula: relaxed × 1.25 (25% stretch allowance — industry standard
+    #   for bra band elastics). This is advisory; factory may override.
+    band_extend = (band_relax * 1.25) if band_relax else None
+
+    # cs_band_height_mm: vertical height of the back band.
+    #   Not yet extracted by any gate. Placeholder — Sprint 7 mesh section.
+    band_height = None  # TODO: Sprint 7 — mesh-derived back band height
+
+    # cs_band_taper: torso taper index = underbust / bust circumference.
+    #   Values < 1.0 = normal taper. Values > 1.0 = reverse taper (rare).
+    #   Used to flag band ride-up risk in Pressure/Comfort Physics (5.18).
+
+    bust_circ  = m_circ.get("bust_circ_mm")
+    band_taper = m_derived.get("torso_taper_ratio") or (
+        (band_relax / bust_circ) if (band_relax and bust_circ) else None
+    )
+
+    # ── Group B: Cup ──────────────────────────────────────────────────────
+    # cs_cup_depth_mm: perpendicular distance from apex to chest wall plane.
+    #   Sourced from Gate 1 projection_depth_mm. Primary cup volume driver.
+
+    cup_depth = m_breast.get("projection_depth_mm")  # breast_geometry.projection_depth_mm
+
+    # cs_cup_neckline_mm: arc length of cup neckline edge (incl wire channel).
+    #   Not yet directly extracted. Approximated from Gate 2 + apex geometry.
+    #   TODO: Sprint 7 — derive from IMF arc + apex position.
+    cup_neckline = None  # TODO: Sprint 7
+
+    # cs_cup_underarm_mm: cup underarm seam length.
+    #   Not yet directly extracted. Similar derivation to neckline.
+    #   TODO: Sprint 7 — lateral arc from IMF anchor to apex.
+    cup_underarm = None  # TODO: Sprint 7
+
+    # cs_cup_base_mm: horizontal width of the cup base at IMF level.
+    #   Sourced from Gate 2 imf_span_mm (D4). Directly corresponds to
+    #   VS tech pack code 1219 (Gore Bottom Width Curved) at the cup level.
+
+    cup_base = m_horiz.get("imf_span_mm")  # horizontal_distances.imf_span_mm
+
+    # cs_cup_height_mm: vertical height of the cup from IMF to apex.
+    #   Sourced from Gate 1 base_height_mm (B4).
+
+    cup_height = m_vert.get("base_height_mm")  # vertical_distances.base_height_mm
+
+    # cs_across_cup_mm: horizontal span across both cups (nipple to nipple).
+    #   Sourced from Gate 1 / C1 nipple_span_mm.
+
+    across_cup = m_horiz.get("nipple_span_mm")  # horizontal_distances.nipple_span_mm
+
+    # ── Group C: Wire Channel ─────────────────────────────────────────────
+    # cs_wire_arc_left_mm: left IMF arc length = left wire channel sweep.
+    #   Sourced from Gate 2 imf_arc_left_mm (D2). Direct match to VS code 1263.
+
+    wire_left = m_breast.get("imf_arc_left_mm")  # breast_geometry.imf_arc_left_mm
+
+    # cs_wire_arc_right_mm: right IMF arc length = right wire channel sweep.
+    #   Sourced from Gate 2 imf_arc_right_mm (D3).
+
+    wire_right = m_breast.get("imf_arc_right_mm")  # breast_geometry.imf_arc_right_mm
+
+    # cs_wire_play_mm: clearance at each end of the wire inside the channel.
+    #   ~10mm is a factory-standard default for underwire bras.
+    #   This is not scan-derived — it is a manufacturing constant until
+    #   a material/channel-specific study determines scan-derived values.
+    wire_play = 10.0  # mm — factory default per VS tech pack code 1264 (~9.5mm)
+
+    # ── Group D: Gore ─────────────────────────────────────────────────────
+    # Gore fields are NOT yet in the Fit Graph payload.
+    # These require a new gate or Gate 2 extension (Sprint 7 decision pending).
+    # VS tech pack reference codes: 1225 (top width), 1222 (height), 1219 (base).
+    gore_top    = None  # TODO: Sprint 7 — SN-to-nipple midpoint width
+    gore_height = None  # TODO: Sprint 7 — SN Y to IMF Y distance
+    gore_base   = None  # TODO: Sprint 7 — IMF midline split width
+
+    # ── Group E: Strap ────────────────────────────────────────────────────
+    # cs_strap_slope_deg: shoulder slope angle.
+    #   Sourced from Gate 4 E5 shoulder_slope_deg — DEFERRED to Sprint 7.
+    #   Will be None until Gate 4 is calibrated with real FitMatch landmarks.
+
+    strap_slope = m_derived.get("shoulder_slope_deg")  # None until Gate 4 Sprint 7
+
+    # cs_strap_place_mm: back strap placement offset from hook-and-eye.
+    #   Derived from shoulder slope and MAL geometry — also Gate 4 dependent.
+    strap_place = None  # TODO: Sprint 7 when E5 is live
+
+    # cs_strap_len_mm: advisory total strap length.
+    #   Estimate: shoulder-to-apex arc. Gate 4 dependent.
+    strap_len = None  # TODO: Sprint 7
+
+    # ── Group F: Asymmetry ────────────────────────────────────────────────
+    # cs_asym_index: overall left-right asymmetry score (0=symmetric).
+    #   Derived from left/right arc difference as a fraction of average arc.
+    asym_index = None
+    cup_delta_l = None
+    cup_delta_r = None
+    if wire_left is not None and wire_right is not None:
+        avg_arc = (wire_left + wire_right) / 2.0
+        delta = abs(wire_left - wire_right)
+        # Asymmetry index: 0.0 = perfectly symmetric, 1.0 = fully asymmetric.
+        asym_index = round(delta / avg_arc, 3) if avg_arc > 0 else None
+        # Cup deltas: positive = larger side, negative = smaller side.
+        midpoint = (wire_left + wire_right) / 2.0
+        cup_delta_l = round(wire_left  - midpoint, 1)
+        cup_delta_r = round(wire_right - midpoint, 1)
+
+    # ── Group G: Metadata ─────────────────────────────────────────────────
+    scan_id       = fit_graph_payload.get("mesh_filename", "unknown")
+    scan_id       = fit_graph_payload.get("scan_id") or fit_graph_payload.get("mesh_filename", "unknown")
+    fit_graph_ver = fit_graph_payload.get("pipeline_version") or fit_graph_payload.get("version", "unknown")
+    # Maddie offsets: populated at Stage 4. If bypass run (demo), will be empty.
+    maddie_offsets = fit_graph_payload.get("maddie_offsets", {})
+    overall_verdict = q.get("overall_verdict", "UNKNOWN")
+
+    return {
+        # Band
+        "cs_band_relax_mm":     band_relax,
+        "cs_band_extend_mm":    round(band_extend, 1) if band_extend else None,
+        "cs_band_height_mm":    band_height,
+        "cs_band_taper":        round(band_taper, 3) if band_taper else None,
+        # Cup
+        "cs_cup_depth_mm":      cup_depth,
+        "cs_cup_neckline_mm":   cup_neckline,
+        "cs_cup_underarm_mm":   cup_underarm,
+        "cs_cup_base_mm":       cup_base,
+        "cs_cup_height_mm":     cup_height,
+        "cs_across_cup_mm":     across_cup,
+        # Wire
+        "cs_wire_arc_left_mm":  wire_left,
+        "cs_wire_arc_right_mm": wire_right,
+        "cs_wire_play_mm":      wire_play,
+        # Gore (Sprint 7)
+        "cs_gore_top_mm":       gore_top,
+        "cs_gore_height_mm":    gore_height,
+        "cs_gore_base_mm":      gore_base,
+        # Strap (Sprint 7 / Gate 4)
+        "cs_strap_place_mm":    strap_place,
+        "cs_strap_slope_deg":   strap_slope,
+        "cs_strap_len_mm":      strap_len,
+        # Asymmetry
+        "cs_asym_index":        asym_index,
+        "cs_cup_delta_l_mm":    cup_delta_l,
+        "cs_cup_delta_r_mm":    cup_delta_r,
+        # Metadata
+        "cs_scan_id":           scan_id,
+        "cs_fit_graph_ver":     fit_graph_ver,
+        "cs_maddie_offsets":    maddie_offsets,
+        "cs_partner_id":        "",  # Populated by adapter after partner confirmed
+        "cs_overall_verdict":   overall_verdict,
+    }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ADAPTER BASE CLASS
+# ─────────────────────────────────────────────────────────────────────────────
+
+class AdapterBase(ABC):
+    """Abstract base class for all manufacturing partner adapters.
+
+    Subclass this for each confirmed manufacturing/sewing partner.
+    Override `partner_id`, `_load_mapping`, and `translate`.
+
+    The base class provides:
+      - build_comfort_spec() — converts Fit Graph payload to cs_* dict
+      - Unit conversion helpers (mm_to_inches_fraction etc.)
+      - A validate() method to flag missing required fields
+      - Abstract translate() that subclasses must implement
+    """
+
+    # Override in each subclass with the partner's short identifier.
+    # Used as file prefix for mapping tables and in output metadata.
+    partner_id: str = "generic"
+
+    # Path to the adapters package (for locating mapping JSON files).
+    _BASE_DIR = Path(__file__).parent
+
+    def __init__(self) -> None:
+        """Initialise adapter and load the partner mapping table if one exists.
+
+        Mapping tables live at:
+            scripts/adapters/mappings/<partner_id>_mapping.json
+
+        If no mapping file exists (as for the generic adapter), mapping is empty
+        and the adapter outputs canonical cs_* fields with no code translation.
+        """
+        self._mapping: dict[str, dict] = {}
+        mapping_path = self._BASE_DIR / "mappings" / f"{self.partner_id}_mapping.json"
+        if mapping_path.exists():
+            with open(mapping_path, encoding="utf-8") as f:
+                self._mapping = json.load(f)
+
+    def build_comfort_spec(self, fit_graph_payload: dict) -> dict:
+        """Convert Fit Graph JSON payload to canonical Comfort Spec dict.
+
+        Delegates to the module-level build_comfort_spec() function.
+        Included here so adapters can call self.build_comfort_spec() directly.
+
+        Args:
+            fit_graph_payload: Full Fit Graph JSON (from fit_graph.py output).
+
+        Returns:
+            Dict of all cs_* canonical fields.
+        """
+        spec = build_comfort_spec(fit_graph_payload)
+        spec["cs_partner_id"] = self.partner_id
+        return spec
+
+    def validate(self, comfort_spec: dict) -> list[str]:
+        """Check the Comfort Spec for missing required fields.
+
+        A field is considered 'missing' if its value is None AND it is in the
+        core required set (band + cup groups — the minimum viable spec).
+
+        Args:
+            comfort_spec: Dict of cs_* fields (output of build_comfort_spec).
+
+        Returns:
+            List of field names with missing (None) values. Empty list = clean.
+        """
+        # Minimum required fields for a usable manufacturing output.
+        # Gore and strap are advisory until partner spec confirms requirements.
+        required_core = [
+            "cs_band_relax_mm",
+            "cs_cup_depth_mm",
+            "cs_cup_height_mm",
+            "cs_cup_base_mm",
+            "cs_wire_arc_left_mm",
+            "cs_wire_arc_right_mm",
+        ]
+        return [f for f in required_core if comfort_spec.get(f) is None]
+
+    @abstractmethod
+    def translate(self, comfort_spec: dict) -> dict:
+        """Translate canonical cs_* fields to partner-specific output format.
+
+        Each partner subclass must implement this method.  It should:
+          1. Map cs_* field names to partner measurement codes
+          2. Convert units (mm → inches or other)
+          3. Apply partner-specific tolerances from the mapping table
+          4. Return a list of row dicts ready for CSV/PDF output
+
+        Args:
+            comfort_spec: Dict of canonical cs_* fields (from build_comfort_spec).
+
+        Returns:
+            List of row dicts, each with keys:
+              - 'field'     : Aura canonical field name (cs_*)
+              - 'code'      : Partner measurement code (e.g. "1271") or ""
+              - 'name'      : Partner field name or Aura field name if no mapping
+              - 'value'     : Numeric value in partner units
+              - 'unit'      : Unit string (e.g. "mm" or "in")
+              - 'tol_plus'  : Tolerance + (in partner units)
+              - 'tol_minus' : Tolerance - (in partner units)
+              - 'note'      : Any flag (e.g. "DEFERRED", "FACTORY DEFAULT")
+        """
+
+    def _get_tolerance(self, cs_field: str, default_mm: float = DEFAULT_TOLERANCE_MM
+                       ) -> tuple[float, float]:
+        """Retrieve partner tolerance for a field, or return Aura default.
+
+        Args:
+            cs_field   : Canonical cs_* field name.
+            default_mm : Default tolerance in mm if no partner override.
+
+        Returns:
+            Tuple of (tol_plus, tol_minus) in mm.
+        """
+        entry = self._mapping.get(cs_field, {})
+        tol_plus  = entry.get("tol_plus_mm",  default_mm)
+        tol_minus = entry.get("tol_minus_mm", default_mm)
+        return float(tol_plus), float(tol_minus)
+
+    def _get_partner_code(self, cs_field: str) -> str:
+        """Return the partner's measurement code for a cs_* field.
+
+        Args:
+            cs_field: Canonical cs_* field name.
+
+        Returns:
+            Partner code string (e.g. "1271") or empty string if no mapping.
+        """
+        return self._mapping.get(cs_field, {}).get("mfg_code", "")
+
+    def _get_partner_name(self, cs_field: str) -> str:
+        """Return the partner's display name for a cs_* field.
+
+        Falls back to the Aura cs_* field name if no mapping entry exists.
+
+        Args:
+            cs_field: Canonical cs_* field name.
+
+        Returns:
+            Partner field name string.
+        """
+        return self._mapping.get(cs_field, {}).get("mfg_name", cs_field)
