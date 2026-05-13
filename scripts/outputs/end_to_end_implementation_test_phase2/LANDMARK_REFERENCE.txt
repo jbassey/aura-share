@@ -75,12 +75,12 @@ All values in mm.  Computed in detect_landmarks.py → compute_measurements().
 
   sn_to_imf_mm                 |SN.Y − imf_midpoint.Y| × 1000
   sn_to_nipple_mm              |SN.Y − nipple_midpoint.Y| × 1000
-  nipple_to_imf_mm             |nipple_midpoint.Y − imf_midpoint.Y| × 1000
+  nipple_to_imf_mm             (nipple_midpoint.Y − imf_midpoint.Y) × 1000   (positive = nipple above fold; negative = ptotic)
   nipple_span_mm               |nipple_left.X − nipple_right.X| × 1000   (horizontal only)
   imf_width_mm                 |imf_left.X − imf_right.X| × 1000
   mal_span_mm                  |mal_left.X − mal_right.X| × 1000
-  proj_depth_left_mm           (nipple_left.Z − imf_midpoint.Z) × 1000
-  proj_depth_right_mm          (nipple_right.Z − imf_midpoint.Z) × 1000
+  proj_depth_left_mm           nipple_left.Z × 1000   (anterior Z of nipple in mm; assumes chest wall ≈ Z=0)
+  proj_depth_right_mm          nipple_right.Z × 1000
   nipple_asym_y_mm             |nipple_left.Y − nipple_right.Y| × 1000
   nipple_asym_z_mm             |nipple_left.Z − nipple_right.Z| × 1000
   upper_pole_height_left_mm    (uPA_left.Y  − nipple_left.Y)  × 1000
@@ -98,10 +98,10 @@ These are computed by the four gates from the mesh + landmarks.
 Landmarks consumed by each gate are listed.
 
 GATE 1 — Upper Pole Apex Detector
-  Landmarks used:  imf_midpoint, nipple_midpoint, sn, mal_left, mal_right, uPA_left, uPA_right
+  Landmarks used:  suprasternal_notch, imf_left, imf_right, imf_midpoint, nipple_left, nipple_right, nipple_midpoint (fallback apex only)
   Outputs:
-    projection_depth_left_mm    — nipple_left.Z − imf_midpoint.Z (metres → mm)
-    projection_depth_right_mm   — nipple_right.Z − imf_midpoint.Z
+    projection_depth_left_mm    — perpendicular distance from curvature apex to fitted chest-wall plane (mm)
+    projection_depth_right_mm   — right side
     base_height_left_mm         — nipple_left.Y − imf_left.Y
     base_height_right_mm        — nipple_right.Y − imf_right.Y
 
