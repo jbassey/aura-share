@@ -100,10 +100,12 @@ Landmarks consumed by each gate are listed.
 GATE 1 — Upper Pole Apex Detector
   Landmarks used:  imf_midpoint, nipple_midpoint, sn, mal_left, mal_right, uPA_left, uPA_right
   Outputs:
-    projection_depth_left_mm    — nipple_left.Z − imf_midpoint.Z (metres → mm)
-    projection_depth_right_mm   — nipple_right.Z − imf_midpoint.Z
-    base_height_left_mm         — nipple_left.Y − imf_left.Y
-    base_height_right_mm        — nipple_right.Y − imf_right.Y
+    projection_depth_left_mm         — nipple_left.Z − imf_midpoint.Z (metres → mm)
+    projection_depth_right_mm        — nipple_right.Z − imf_midpoint.Z
+    base_height_left_mm              — nipple_left.Y − imf_left.Y
+    base_height_right_mm             — nipple_right.Y − imf_right.Y
+    sn_to_nipple_geodesic_left_mm    — Dijkstra shortest path on mesh edge graph: SN → nipple_left
+    sn_to_nipple_geodesic_right_mm   — Dijkstra shortest path on mesh edge graph: SN → nipple_right
 
 GATE 2 — IMF Arc Extractor
   Landmarks used:  imf_left, imf_right, imf_midpoint, mal_left, mal_right
@@ -115,6 +117,8 @@ GATE 2 — IMF Arc Extractor
     imf_arc_right_mm                — arc length from imf_right → imf_midpoint (mm)
     imf_curvature_radius_left_mm    — radius of best-fit circle on left IMF arc (mm)
     imf_curvature_radius_right_mm   — radius of best-fit circle on right IMF arc (mm)
+    imf_patch_curvature_left_deg    — mean angular deviation of face normals within 15 mm of left IMF arc (°)
+    imf_patch_curvature_right_deg   — mean angular deviation of face normals within 15 mm of right IMF arc (°)
 
 GATE 3 — Circumference Slicer
   Landmarks used:  imf_midpoint (y_underbust), nipple_midpoint (y_bust),
@@ -147,24 +151,39 @@ PART 4 — 100-POINT FIT SYSTEM COVERAGE SUMMARY (May 13, 2026)
 ────────────────────────────────────────────────────────────────────────────────
 
 The 100-pt xlsx (column H) shows a computed value for each GREEN ID.
-This folder:  end_to_end_implementation_test_phase2/  →  55 / 100 GREEN  ← this folder
+This folder:  end_to_end_implementation_test_phase2_sprint7/  →  63 / 100 GREEN  ← this folder
 
 Coverage progression:
-  end_to_end_implementation_test/          9 / 100  (Gates 1+2+4 only)
-  end_to_end_implementation_test_gate3/   30 / 100  (+ Gate 3, AP depth)
-  end_to_end_implementation_test_gate3_v2/ 39 / 100  (+ 9 audit IDs)
-  end_to_end_implementation_test_phase2/  55 / 100  (+ Shoelace, waist, IMF curvature)  ← this folder
+  end_to_end_implementation_test/              9 / 100  (Gates 1+2+4 only)
+  end_to_end_implementation_test_gate3/       30 / 100  (+ Gate 3, AP depth)
+  end_to_end_implementation_test_gate3_v2/    39 / 100  (+ 9 audit IDs)
+  end_to_end_implementation_test_phase2/      55 / 100  (+ Shoelace, waist, IMF curvature radius)
+  end_to_end_implementation_test_phase2_sprint7/ 63 / 100  (+ geodesic, IMF patch curvature, strap proxies)  ← this folder
 
-IDs live as of phase2 (55 total):
+IDs live as of sprint7 (63 total):
   Group A  (Torso):     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14
-  Group B  (Breast):    15, 16, 19, 20, 27, 28, 29
-  Group C  (IMF/LP):    33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
+  Group B  (Breast):    15, 16, 19, 20, 27, 28, 29, 30, 31
+  Group C  (IMF/LP):    33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 73, 74
   Group D  (NAC):       45, 46, 47, 48, 49, 50, 51
   Group E  (Asymmetry): 53, 56, 57, 58, 61
   Group F  (Ptosis):    65, 66
-  Group H  (Shoulder):  79, 80
+  Group H  (Shoulder):  79, 80, 81, 82, 83, 84
   Group I  (Band/Wire): 88, 89, 90, 91, 92, 93, 94
   Confidence score:     100
 
-Next sprint targets: 17/18 (root boundary), 81-86 (Gate 4 strap), 30/31 (geodesic), 73/74 (IMF curvature map)
-Phase 2 remaining ceiling: ~59 (blocked on volumetric data or biomechanical models)
+Sprint 7 additions (+8 vs phase2):
+  30 — Geodesic SN→nipple left (mm)         Gate 1 Dijkstra on mesh edge graph
+  31 — Geodesic SN→nipple right (mm)        Gate 1 Dijkstra on mesh edge graph
+  73 — IMF patch curvature left (°)          Gate 2 face-normal angular deviation
+  74 — IMF patch curvature right (°)         Gate 2 face-normal angular deviation
+  81 — Strap length proxy left (mm)          shoulder_left → uPA_left Euclidean distance
+  82 — Strap length proxy right (mm)         shoulder_right → uPA_right Euclidean distance
+  83 — Strap angle left (° from vertical)    arctan2(ΔX, ΔY) shoulder→uPA left
+  84 — Strap angle right (° from vertical)   arctan2(ΔX, ΔY) shoulder→uPA right
+
+Genuinely blocked (do not attempt without new data sources):
+  17/18 — breast root boundary (curvature-change tracing — new algorithm needed)
+  32, 54 — downstream of 17/18
+  85/86  — full Gate 4 cup-top attachment (not yet detectable from geometry)
+  21–26  — volumetric integrals (surface mesh insufficient)
+  Ceiling without additional data sources: ~65 / 100
