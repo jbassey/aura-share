@@ -14,6 +14,8 @@ Unlocked Fields:
 from typing import Any, Dict, Optional
 import numpy as np
 import trimesh
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
 
 from gates.base_gate import BaseGate
 from models import MeasurementResult, StatusType
@@ -42,6 +44,9 @@ class Gate1Apex(BaseGate):
             "base_height_right_mm": None,
             "projection_depth_left_mm": None,
             "projection_depth_right_mm": None,
+            # Geodesic distances — 100-pt spec IDs 30, 31
+            "sn_to_nipple_geodesic_left_mm":  None,
+            "sn_to_nipple_geodesic_right_mm": None,
         }
 
         try:
@@ -83,6 +88,16 @@ class Gate1Apex(BaseGate):
             # Step 3b: Bilateral apex (100-pt spec IDs 15, 16, 19, 20)
             bilateral = self._compute_bilateral_apex_measurements(mesh, landmarks)
             measurements.update(bilateral)
+
+            # Step 3c: Geodesic SN → nipple (100-pt spec IDs 30, 31)
+            try:
+                sn  = np.array(landmarks["suprasternal_notch"], dtype=float)
+                nl  = np.array(landmarks["nipple_left"],         dtype=float)
+                nr  = np.array(landmarks["nipple_right"],        dtype=float)
+                measurements["sn_to_nipple_geodesic_left_mm"]  = self._geodesic_mm(mesh, sn, nl)
+                measurements["sn_to_nipple_geodesic_right_mm"] = self._geodesic_mm(mesh, sn, nr)
+            except Exception:
+                pass  # geodesic is non-critical; leave as None
 
             # Step 4: Compute confidence
             confidence = self._estimate_confidence(
@@ -166,6 +181,35 @@ class Gate1Apex(BaseGate):
         if "nipple_left" in lm and "nipple_right" in lm:
             return ((lm["nipple_left"] + lm["nipple_right"]) / 2.0).astype(float)
         return None
+
+    @staticmethod
+    def _geodesic_mm(
+        mesh: trimesh.Trimesh,
+        pt_a: np.ndarray,
+        pt_b: np.ndarray,
+    ) -> Optional[float]:
+        """
+        Approximate geodesic (surface shortest-path) distance between two 3D
+        points via Dijkstra on the mesh edge graph with Euclidean edge weights.
+        Returns distance in mm, or None on failure.
+        """
+        verts = mesh.vertices
+        edges = mesh.edges_unique          # (E, 2) unique undirected edges
+        lengths = np.linalg.norm(verts[edges[:, 0]] - verts[edges[:, 1]], axis=1)
+        n = len(verts)
+        graph = csr_matrix(
+            (np.concatenate([lengths, lengths]),
+             (np.concatenate([edges[:, 0], edges[:, 1]]),
+              np.concatenate([edges[:, 1], edges[:, 0]]))),
+            shape=(n, n),
+        )
+        idx_a = int(np.argmin(np.linalg.norm(verts - pt_a, axis=1)))
+        idx_b = int(np.argmin(np.linalg.norm(verts - pt_b, axis=1)))
+        dist_arr = dijkstra(graph, indices=idx_a, directed=False, limit=2.0)
+        d = float(dist_arr[idx_b])
+        if not np.isfinite(d):
+            return None
+        return round(d * MM_PER_METRE, 1)
 
     def _compute_vertex_curvatures(self, mesh: trimesh.Trimesh) -> np.ndarray:
         """Estimate curvature at each vertex."""

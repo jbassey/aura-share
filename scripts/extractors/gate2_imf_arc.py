@@ -208,6 +208,33 @@ def _fit_circle_radius(points: np.ndarray) -> float:
     return float(np.sqrt(r2)) if r2 > 0 else 0.0
 
 
+def _imf_patch_curvature(mesh: trimesh.Trimesh, arc_pts: np.ndarray, patch_radius_m: float = 0.015) -> Optional[float]:
+    """
+    Mean angular deviation of face normals in the IMF surface patch.
+    Faces whose centroids lie within patch_radius of any arc point are included.
+    Returns mean deviation in degrees (higher = more curved surface), or None.
+    """
+    if arc_pts is None or len(arc_pts) < 3:
+        return None
+    face_cents = mesh.vertices[mesh.faces].mean(axis=1)   # (F, 3)
+    # (F, N) distance matrix — use vectorised broadcasting in blocks to save RAM
+    min_dists = np.full(len(face_cents), np.inf)
+    for pt in arc_pts:
+        d = np.linalg.norm(face_cents - pt, axis=1)
+        np.minimum(min_dists, d, out=min_dists)
+    in_patch = min_dists < patch_radius_m
+    if in_patch.sum() < 5:
+        return None
+    patch_normals = mesh.face_normals[in_patch]
+    mean_n = patch_normals.mean(axis=0)
+    mn_len = float(np.linalg.norm(mean_n))
+    if mn_len < 1e-6:
+        return None
+    mean_n /= mn_len
+    dots = np.clip(patch_normals @ mean_n, -1.0, 1.0)
+    return round(float(np.mean(np.degrees(np.arccos(dots)))), 2)
+
+
 def _estimate_confidence(loop_count: int, loop_vertices: int, is_watertight: bool) -> float:
     """Heuristic confidence score for Gate 2 extraction quality."""
     base = 0.5
@@ -317,6 +344,14 @@ def extract_gate2_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
         result["imf_curvature_radius_left_mm"]  = round(r_left  * MM_PER_METRE, 1)
     if r_right > 0:
         result["imf_curvature_radius_right_mm"] = round(r_right * MM_PER_METRE, 1)
+
+    # IMF surface patch mean curvature (angular deviation of face normals)
+    curv_l = _imf_patch_curvature(mesh, left_pts)
+    curv_r = _imf_patch_curvature(mesh, right_pts)
+    if curv_l is not None:
+        result["imf_patch_curvature_left_deg"]  = curv_l
+    if curv_r is not None:
+        result["imf_patch_curvature_right_deg"] = curv_r
 
     result["gate2_status"] = GATE2_STATUS_PASS
     result["gate2_failure_code"] = GATE2_FAIL_NONE

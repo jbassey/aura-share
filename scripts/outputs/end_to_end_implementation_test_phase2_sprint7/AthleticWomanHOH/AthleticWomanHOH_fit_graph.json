@@ -1,0 +1,88 @@
+{
+  "version": "0.3.2",
+  "mesh_filename": "AthleticWomanHOH.obj",
+  "measurements": {
+    "base_height_mm": 274.6,
+    "projection_depth_mm": 157.6,
+    "cup_band_ratio": 0.574,
+    "base_height_left_mm": 274.6,
+    "base_height_right_mm": null,
+    "projection_depth_left_mm": 157.6,
+    "projection_depth_right_mm": 62.9,
+    "sn_to_nipple_geodesic_left_mm": null,
+    "sn_to_nipple_geodesic_right_mm": null,
+    "imf_arc_left_mm": 224.0,
+    "imf_arc_right_mm": 258.1,
+    "imf_span_mm": null,
+    "imf_curvature_radius_left_mm": 134.4,
+    "imf_curvature_radius_right_mm": 123.5,
+    "imf_patch_curvature_left_deg": 23.68,
+    "imf_patch_curvature_right_deg": 29.26,
+    "underbust_circ_mm": 1349.2,
+    "bust_circ_mm": 1185.2,
+    "band_size_inches": 50.0,
+    "rib_cage_width_mm": 471.0,
+    "rib_cage_ap_depth_mm": 309.0,
+    "underbust_area_mm2": 122498.7,
+    "underbust_area_left_mm2": 6101.6,
+    "underbust_area_right_mm2": 5351.7,
+    "waist_circ_mm": 934.8,
+    "waist_y_mm": 1230.3,
+    "shoulder_slope_deg": null
+  },
+  "quality": {
+    "overall_verdict": "PASS",
+    "gate_diagnostics": {
+      "gate1_apex": {
+        "status": "PASS",
+        "failure_code": null,
+        "method": "local_curvature_maximum",
+        "confidence": 0.757,
+        "details": {
+          "apex_coords_mm": [
+            -66.809,
+            1685.8029999999999,
+            98.24900000000001
+          ],
+          "apex_curvature": 0.013137982426917771,
+          "fallback_used": false
+        }
+      },
+      "gate2_imf_arc": {
+        "status": "PASS",
+        "failure_code": "NONE",
+        "method": "imf_section_loop",
+        "confidence": 0.497,
+        "details": {
+          "left_arc_vertices": null,
+          "right_arc_vertices": null
+        }
+      },
+      "gate3_circumference": {
+        "status": "PASS",
+        "failure_code": null,
+        "method": "horizontal_plane_slice",
+        "confidence": 1.82,
+        "details": {
+          "y_underbust_mm": 1415.3,
+          "y_bust_mm": 1447.7,
+          "torso_hw_mm": 236.3,
+          "underbust_segments": 425,
+          "bust_segments": 364,
+          "rib_cage_ap_depth_mm": 309.0
+        }
+      },
+      "gate4_shoulder": {
+        "status": "DEFERRED",
+        "failure_code": "GATE_IV_DEFERRED_TO_SPRINT_7",
+        "method": null,
+        "confidence": 0.0,
+        "details": {
+          "left_anchor": null,
+          "right_anchor": null,
+          "reason": "Requires real FitMatch landmark calibration"
+        }
+      }
+    }
+  }
+}

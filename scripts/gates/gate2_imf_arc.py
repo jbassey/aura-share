@@ -44,6 +44,8 @@ class Gate2IMFArc(BaseGate):
             "imf_span_mm":                    result.get("imf_span_mm"),
             "imf_curvature_radius_left_mm":   result.get("imf_curvature_radius_left_mm"),
             "imf_curvature_radius_right_mm":  result.get("imf_curvature_radius_right_mm"),
+            "imf_patch_curvature_left_deg":   result.get("imf_patch_curvature_left_deg"),
+            "imf_patch_curvature_right_deg":  result.get("imf_patch_curvature_right_deg"),
         }
 
         diagnostic = DiagnosticContract(

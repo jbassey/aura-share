@@ -173,8 +173,8 @@ FEATURE_MAP: dict[int, Any] = {
     ),  # true 3D Euclidean nipple-to-nipple distance
     28: lambda lm, lm_m, fg_m, cs: round(abs(_pt(lm, "nipple_left")[0])  * MM, 1),  # x=0 IS midline
     29: lambda lm, lm_m, fg_m, cs: round(abs(_pt(lm, "nipple_right")[0]) * MM, 1),
-    30: "Sprint 7 — requires geodesic surface path computation (SN → nipple_left)",
-    31: "Sprint 7 — requires geodesic surface path computation (SN → nipple_right)",
+    30: lambda lm, lm_m, fg_m, cs: _get(fg_m, "sn_to_nipple_geodesic_left_mm"),
+    31: lambda lm, lm_m, fg_m, cs: _get(fg_m, "sn_to_nipple_geodesic_right_mm"),
     32: "Sprint 7 — requires IDs 17+18 (breast base widths) to compute separation index",
 
     # ── GROUP C: Inframammary Fold & Lower Pole ─────────────────────────────
@@ -239,8 +239,8 @@ FEATURE_MAP: dict[int, Any] = {
     72: "Phase 2 — requires ID 18 (breast base width right)",
 
     # ── GROUP G: Surface Geometry & Curvature ────────────────────────────────
-    73: "Sprint 7 — requires mean curvature computation over IMF surface patch (left wire channel)",
-    74: "Sprint 7 — requires mean curvature computation over IMF surface patch (right wire channel)",
+    73: lambda lm, lm_m, fg_m, cs: _get(fg_m, "imf_patch_curvature_left_deg"),
+    74: lambda lm, lm_m, fg_m, cs: _get(fg_m, "imf_patch_curvature_right_deg"),
     75: "Phase 2 — requires surface curvature at side seam zone (left lateral chest)",
     76: "Phase 2 — requires surface curvature at side seam zone (right lateral chest)",
     77: "Phase 2 — requires axillary tail region isolation and curvature analysis (left)",
@@ -249,10 +249,24 @@ FEATURE_MAP: dict[int, Any] = {
     # ── GROUP H: Strap & Shoulder Geometry ──────────────────────────────────
     79: lambda lm, lm_m, fg_m, cs: _mm3(_pt(lm, "shoulder_left")),
     80: lambda lm, lm_m, fg_m, cs: _mm3(_pt(lm, "shoulder_right")),
-    81: "Sprint 7 — requires shoulder anchor + cup top coordinates; Gate 4 (Sprint 7)",
-    82: "Sprint 7 — same as ID 81 (right side)",
-    83: "Sprint 7 — requires shoulder anchor + cup top (frontal plane angle); Gate 4",
-    84: "Sprint 7 — same as ID 83 (right side)",
+    81: lambda lm, lm_m, fg_m, cs: round(
+        float(np.linalg.norm(_pt(lm, "shoulder_left") - _pt(lm, "uPA_left"))) * MM, 1
+    ),  # strap length proxy: shoulder anchor → upper pole apex (left)
+    82: lambda lm, lm_m, fg_m, cs: round(
+        float(np.linalg.norm(_pt(lm, "shoulder_right") - _pt(lm, "uPA_right"))) * MM, 1
+    ),  # strap length proxy: shoulder anchor → upper pole apex (right)
+    83: lambda lm, lm_m, fg_m, cs: round(
+        float(np.degrees(np.arctan2(
+            abs(_pt(lm, "shoulder_left")[0]  - _pt(lm, "uPA_left")[0]),
+            _pt(lm, "shoulder_left")[1]  - _pt(lm, "uPA_left")[1],
+        ))), 1
+    ),  # strap frontal-plane angle from vertical (left)
+    84: lambda lm, lm_m, fg_m, cs: round(
+        float(np.degrees(np.arctan2(
+            abs(_pt(lm, "shoulder_right")[0] - _pt(lm, "uPA_right")[0]),
+            _pt(lm, "shoulder_right")[1] - _pt(lm, "uPA_right")[1],
+        ))), 1
+    ),  # strap frontal-plane angle from vertical (right)
     85: "Sprint 7 — requires shoulder anchor (available), cup top, IMF anchor; Gate 4 + Sprint 7",
     86: "Sprint 7 — requires cup top attachment point coordinates; Gate 4",
 
