@@ -147,15 +147,17 @@ PART 4 — 100-POINT FIT SYSTEM COVERAGE SUMMARY (May 13, 2026)
 ────────────────────────────────────────────────────────────────────────────────
 
 The 100-pt xlsx (column H) shows a computed value for each GREEN ID.
-This folder:  end_to_end_implementation_test_gate3_v2/  →  39 / 100 GREEN  ← this folder
+This folder:  end_to_end_implementation_test_gate3_v2/  →  48 / 100 GREEN  ← this folder
 
 Coverage progression:
-  end_to_end_implementation_test/          9 / 100  (Gates 1+2+4 only)
-  end_to_end_implementation_test_gate3/   30 / 100  (+ Gate 3, AP depth)
-  end_to_end_implementation_test_gate3_v2/ 39 / 100  (+ 9 audit IDs)  ← this folder
-  end_to_end_implementation_test_phase2/  55 / 100  (+ Shoelace, waist, IMF curvature)
+  end_to_end_implementation_test/                27 / 100  (Gates 1+2+4 — Excel reflects later pipeline re-run)
+  end_to_end_implementation_test_gate3/          39 / 100  (+ Gate 3, AP depth)
+  end_to_end_implementation_test_gate3_v2/       48 / 100  (+ audit IDs)  ← this folder
+  end_to_end_implementation_test_phase2/         55 / 100  (+ Shoelace, waist, IMF curvature)
+  end_to_end_implementation_test_phase2_sprint7/ 63 / 100  (+ geodesic, IMF patch curvature, strap proxies)
+  end_to_end_implementation_test_phase2_sprint8/ 70 / 100  (+ UPA geodesic, pole/seam curvature, wire proxy)
 
-IDs live in this folder (39 total):
+IDs live in this folder (48 total):
   Group A  (Torso):     1, 2, 3, 4, 5, 6, 7, 10, 11
   Group B  (Breast):    15, 16, 19, 20, 27, 28, 29
   Group C  (IMF/LP):    33, 34, 35, 36, 37, 38, 39, 42, 43, 44
@@ -164,8 +166,6 @@ IDs live in this folder (39 total):
   Group F  (Ptosis):    65, 66
   Group H  (Shoulder):  79, 80
   Group I  (Band/Wire): 88, 89, 90, 91, 92, 94
-  Confidence score:     100
   (Audit unlocked: IDs 27, 28, 29, 58, 61, 65, 66, 92, 94 + ID 7 formula corrected)
 
-Next sprint targets: 17/18 (root boundary), 81-86 (Gate 4 strap), 30/31 (geodesic), 73/74 (IMF curvature map)
-Phase 2 remaining ceiling: ~59 (blocked on volumetric data or biomechanical models)
+Geometry ceiling (sprint8): 70 / 100
