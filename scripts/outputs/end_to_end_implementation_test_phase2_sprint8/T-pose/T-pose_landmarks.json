@@ -1,0 +1,79 @@
+{
+  "scan_id": "T-pose",
+  "generated": "2026-05-13T14:40:09",
+  "landmarks": {
+    "suprasternal_notch": [
+      -0.0171,
+      0.6321,
+      0.0993
+    ],
+    "imf_left": [
+      -0.1564,
+      0.3451,
+      0.0103
+    ],
+    "imf_right": [
+      0.1223,
+      0.352,
+      0.0034
+    ],
+    "imf_midpoint": [
+      0.0,
+      0.3454,
+      -0.0273
+    ],
+    "nipple_left": [
+      -0.0854,
+      0.3788,
+      0.0923
+    ],
+    "nipple_right": [
+      0.0444,
+      0.3788,
+      0.0923
+    ],
+    "nipple_midpoint": [
+      0.0,
+      0.3788,
+      0.0923
+    ],
+    "uPA_left": [
+      -0.0923,
+      0.3936,
+      0.0786
+    ],
+    "uPA_right": [
+      0.0376,
+      0.3957,
+      0.0786
+    ],
+    "mal_left": [
+      -0.1743,
+      0.4545,
+      -0.0034
+    ],
+    "mal_right": [
+      0.1538,
+      0.4682,
+      -0.0075
+    ],
+    "shoulder_left": [
+      -0.0581,
+      0.6026,
+      0.0273
+    ],
+    "shoulder_right": [
+      0.0376,
+      0.6001,
+      0.0137
+    ]
+  },
+  "_meta": {
+    "mesh": "T-pose.obj",
+    "vertex_count": 48276,
+    "face_count": 96548,
+    "detected_at": "2026-05-13T14:39:58",
+    "_imf_std_peak": 33.44,
+    "_imf_method": "angular_std_sweep"
+  }
+}

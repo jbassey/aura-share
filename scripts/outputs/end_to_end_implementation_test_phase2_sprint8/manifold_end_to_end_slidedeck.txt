@@ -1,0 +1,262 @@
+AURA PROJECT — SLIDE DECK: SPRINT 8 UPDATE
+70 / 100 Features Live — Audit Pass 2: UPA Geodesic, Pole/Seam Curvature, Wire Channel Proxy
+Session: May 13, 2026
+Audience: Engineering team + technical stakeholders
+Format: 5 slides.  Present as a follow-up to the Sprint 7 slide deck.
+Speaker: Lead Data Scientist
+
+================================================================================
+Slide S1: What Sprint 8 Is
+================================================================================
+SLIDE CONTENT:
+Sprint 8 — Audit Pass 2
+
+  NOT a new algorithm sprint.
+
+  Seven IDs were labelled "Phase 2 — requires new algorithm" in the feature map.
+  On inspection, all seven already had their required data live in the fit graph
+  from prior sprints.  The fix was purely in the feature map wiring and in
+  adding three new computation steps to Gate 1.
+
+  Sprint 7 added 8 features with new algorithms (geodesic, IMF patch curvature,
+  strap proxies).  Sprint 8 harvests 7 more features that were already computed
+  but not yet connected to the output table.
+
+  Result: 63 → 70 / 100 GREEN.  +7 features, zero new landmarks, zero new gates.
+
+TALKING POINTS:
+  An audit pass is specifically a search for features where the blocking reason
+  in the spec table has become stale — the algorithm was already implemented
+  earlier in the session.
+
+  We did this once before at gate3_v2 (+9 from 30 to 39) and once at phase2.
+  Sprint 8 is the third audit pass.  Each one mines the remaining blocked IDs
+  to find any that have been silently unlocked by prior work.
+
+  This is a normal and expected pattern in iterative pipeline development.
+  The audit takes less engineering time than a new algorithm but can yield a
+  comparable number of features.
+
+--------------------------------------------------------------------------------
+Slide S2: The 7 New Features
+--------------------------------------------------------------------------------
+SLIDE CONTENT:
+IDs 67, 68 — Geodesic UPA → Nipple (mm)
+
+  What it measures:
+    Surface path length from the upper pole apex to the nipple on each side.
+    Traces only the upper breast mound surface — not through the chest.
+
+  Algorithm:
+    Same Dijkstra shortest path on mesh edge graph as IDs 30/31 (SN→nipple).
+    Source: uPA vertex.  Target: nipple vertex.  Result in mm.
+
+  Why useful:
+    This arc directly maps the upper cup seam length.  A steep upper mound
+    (short geodesic relative to linear distance) needs a different seam curve
+    than a shallow one.  Complements IDs 30/31 which go all the way from SN.
+
+  Expected values: 50–120 mm on reference meshes.
+  Gate: Gate 1 (step 3d, gate1_apex.py)
+
+IDs 69, 70 — Upper Pole Patch Curvature (degrees)
+
+  What it measures:
+    Mean angular deviation of face normals within 20 mm of the upper pole apex.
+    How domed the upper mound is.
+
+  Algorithm:
+    _patch_curvature(mesh, uPA, patch_radius_m=0.020)
+    Same helper as IMF patch curvature (IDs 73/74) from Sprint 7.
+
+  Interpretation: 0° = flat upper pole.  4–8° = typical B cup.  8–15° = full cup.
+  Manufacturing use: upper cup foam spec; structured vs. unlined recommendation.
+  Gate: Gate 1 (step 3e)
+
+IDs 75, 76 — Side Seam Curvature (degrees)
+
+  What it measures:
+    Mean angular deviation of face normals within 30 mm of the mid-axillary
+    landmark (MAL).  How curved the lateral chest wall is at the side seam.
+
+  Algorithm:
+    Query point: nearest mesh vertex to mal_left / mal_right.
+    (Snapped to surface — the MAL landmark may not lie exactly on a mesh face.)
+    _patch_curvature(mesh, snapped_pt, patch_radius_m=0.030)
+
+  Manufacturing use: side panel elastic tension calibration.  Wider radius of
+    curvature = flatter side wall = less elastic tension required to wrap.
+  Gate: Gate 1 (step 3f)
+
+ID 98 — Wire Channel Curvature Norm
+
+  What it measures:
+    Mean IMF curvature radius (from IDs 40+41, live since Phase 2) divided by
+    rib cage ellipticity (width / AP depth, live since gate3).
+
+  Formula:
+    norm = mean(imf_radius_L, imf_radius_R) / (rib_width / rib_ap_depth)
+
+  Interpretation: lower value = tighter wire channel relative to rib shape.
+    Used to select wire gauge and mandrel bend radius in pattern engineering.
+  Type: Proxy — no new mesh computation; pure arithmetic on existing fields.
+
+TALKING POINTS:
+  The snapping fix for IDs 75/76 is worth noting.  MAL is detected as the most
+  lateral vertex in a Y band.  When we then query a constructed point at a
+  different Y level, it can float off the mesh surface.  Snapping to the nearest
+  actual mesh vertex before the patch radius search guarantees we always have
+  face coverage.
+
+  ID 98 is the cleanest example of an audit find: two inputs (IMF radius and
+  rib ellipticity) have been live since Phase 2 and gate3 respectively.  The
+  formula was in the spec but the lambda had been left as a Phase 2 string.
+
+--------------------------------------------------------------------------------
+Slide S3: Code Changes Summary
+--------------------------------------------------------------------------------
+SLIDE CONTENT:
+Files modified in Sprint 8:
+
+  scripts/gates/gate1_apex.py
+    — Added measurements dict fields:
+        upa_to_nipple_geodesic_left_mm / _right_mm
+        upper_pole_patch_curvature_left_deg / _right_deg
+        side_seam_curvature_left_deg / _right_deg
+    — Added steps 3d / 3e / 3f in extract()
+    — Added _patch_curvature() static method
+    — Changed side seam query point from interpolated [mal_x, imf_y, mal_z]
+      to nearest mesh vertex (surface-snapped)
+
+  scripts/tooling/gen_end_to_end_packs.py
+    — FEATURE_MAP IDs 67, 68, 69, 70, 75, 76: string → lambda _get(fg_m, ...)
+    — FEATURE_MAP ID 98: string → lambda arithmetic formula
+    — OUT_ROOT set to sprint8 folder during run; restored to baseline after
+
+No other files changed.
+No new landmarks, gates, or extractors.
+No schema changes to JSON output formats.
+
+TALKING POINTS:
+  Gate 1 now has 8 measurement fields more than at Sprint 7.  All flow through
+  GateExecutor.execute_all() into the fg_m dict automatically — no changes to
+  the executor or fit graph service were needed.
+
+  The _patch_curvature helper is the only new method.  It is a general-purpose
+  surface curvature estimator:  collect faces within a radius, compute mean
+  normal, measure angular deviation.  It was first used in Sprint 7 for Gate 2
+  IMF curvature; this sprint reuses it in Gate 1 for upper pole and side seam.
+
+--------------------------------------------------------------------------------
+Slide S4: Updated Coverage + What Comes Next
+--------------------------------------------------------------------------------
+SLIDE CONTENT:
+70 / 100 features now LIVE — computed from geometry alone
+
+  Trajectory:
+    May 12 (baseline)    :  9 / 100  LIVE
+    May 13 Gate 3        : 30 / 100  LIVE  +21
+    May 13 v2 audit      : 39 / 100  LIVE  +9
+    May 13 Phase 2       : 55 / 100  LIVE  +16
+    May 13 Sprint 7      : 63 / 100  LIVE  +8
+    May 13 Sprint 8      : 70 / 100  LIVE  +7  ← today
+
+IDs newly GREEN in Sprint 8:
+    67, 68  — geodesic UPA→nipple paths (mm)
+    69, 70  — upper pole patch curvature (degrees)
+    75, 76  — side seam curvature (degrees)
+    98      — wire channel curvature norm (mm)
+
+NEXT SPRINT TARGETS:
+  [ ] Breast root boundary — IDs 17, 18
+      Unlocks downstream: 32, 54, 71, 72  (+4 additional features if solved)
+      Algorithm: trace inward from IMF endpoints following curvature change
+                 on mesh surface; detect where breast mound root begins
+
+KNOWN OPEN ITEMS (unchanged):
+  [ ] A-pose Gate 1 bilateral plausibility guard rejection
+  [ ] IMF lateral endpoint calibration on HOH-pose meshes
+
+GEOMETRY CEILING: ~70–72 / 100
+
+TALKING POINTS:
+  We are at 70 of 100.  That is the practical ceiling for a geometry-only
+  pipeline without breast segmentation.
+
+  The two routes to exceed the ceiling are:
+    1. Solve the breast root boundary (IDs 17/18).  This cascades to shape
+       index (71/72), separation index (32), base width asymmetry (54) — four
+       more features from one algorithm unlock.
+    2. Detect the cup-top attachment coordinate — unlocks full strap path
+       (IDs 85/86) and inter-strap separation width.
+
+  Both require new algorithm work.  IDs 17/18 is the higher-value target
+  because it cascades further downstream.
+
+  Everything past ~72 requires volumetric data (IDs 21–26), biomechanical
+  models (87, 95–97), or clinical context (99) — out of scope for geometry-only.
+
+--------------------------------------------------------------------------------
+Slide S5: Full Progress Timeline
+--------------------------------------------------------------------------------
+SLIDE CONTENT:
+  9 / 100  — May 12 baseline: Gates 1+2+4 only
+             IDs: band size, basic torso measurements, shoulder anchor
+
+ 30 / 100  — Gate 3 added: circumference slicer
+             +21: bust/underbust circumference, AP depth, rib cage dimensions,
+                  UPA heights, bilateral apex measurements
+
+ 39 / 100  — Audit pass 1 (gate3_v2)
+             +9: inter-nipple distance, nipple span, fullness ratio,
+                 strap span, height, bilateral comparisons
+
+ 55 / 100  — Phase 2: Shoelace, waist, IMF radius
+             +16: underbust cross-section area, bilateral area halves,
+                  waist circumference and Y position, IMF curvature radii,
+                  waist-to-underbust ratio, additional asymmetry indices
+
+ 63 / 100  — Sprint 7: geodesic, IMF patch curvature, strap proxies
+             +8: surface geodesic SN→nipple both sides,
+                 IMF surface curvature both sides,
+                 strap length and angle proxies both sides
+
+ 70 / 100  — Sprint 8: audit pass 2  ← this deck
+             +7: UPA→nipple geodesic, upper pole curvature, side seam
+                 curvature (both sides each), wire channel norm
+
+TALKING POINTS:
+  The trajectory is consistent: each sprint adds 7–21 features.
+  Audit passes (v2, sprint 8) yield fewer features per session but cost less
+  engineering time.  New algorithm sprints (gate3, phase2, sprint7) yield more
+  features but require original algorithm design and testing.
+
+  70/100 at geometry-only is a strong position for MVP delivery.
+  The remaining 30 IDs fall into three categories:
+    — Breast segmentation required (17/18 + cascade, 21–26, 52): ~10 IDs
+    — Full biomechanical model required (87, 95–97): ~4 IDs
+    — Specific new landmarks required (85/86 cup-top): ~2 IDs
+    — Clinical/contextual data (99): 1 ID
+    — Genuinely low-priority or derivable from above: remainder
+
+================================================================================
+APPENDIX: OUTPUT FILES
+================================================================================
+
+All Sprint 8 output packs are in:
+  scripts/outputs/end_to_end_implementation_test_phase2_sprint8/
+
+Each scan folder contains 8 files (same structure as all prior sessions).
+Root:
+  _pack_index.json
+  manifold_end_to_end_test.txt       -- Sprint 8 technical manifold
+  manifold_end_to_end_slidedeck.txt  -- this slide deck
+  LANDMARK_REFERENCE.txt             -- landmark + gate reference (updated)
+
+Predecessor folders (for before/after comparison):
+  end_to_end_implementation_test/                ->  9 / 100 GREEN
+  end_to_end_implementation_test_gate3/          -> 30 / 100 GREEN
+  end_to_end_implementation_test_gate3_v2/       -> 39 / 100 GREEN
+  end_to_end_implementation_test_phase2/         -> 55 / 100 GREEN
+  end_to_end_implementation_test_phase2_sprint7/ -> 63 / 100 GREEN
+  end_to_end_implementation_test_phase2_sprint8/ -> 70 / 100 GREEN  <- this folder

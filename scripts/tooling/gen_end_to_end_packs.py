@@ -57,7 +57,7 @@ from adapters.adapter_generic import GenericAdapter, FIELD_DISPLAY_NAMES, DEFERR
 MM = 1000.0
 
 SAMPLE_DIR = _ROOT / "sample objs"
-OUT_ROOT   = _SCRIPTS / "outputs" / "end_to_end_implementation_test"
+OUT_ROOT   = _SCRIPTS / "outputs" / "end_to_end_implementation_test
 
 SOURCE_100PT_XLSX = (
     _ROOT
@@ -231,20 +231,20 @@ FEATURE_MAP: dict[int, Any] = {
     # ── GROUP F: Upper Pole & Ptosis ─────────────────────────────────────────
     65: lambda lm, lm_m, fg_m, cs: _regnault_grade(_pt(lm, "nipple_left")[1],  _pt(lm, "imf_left")[1]),
     66: lambda lm, lm_m, fg_m, cs: _regnault_grade(_pt(lm, "nipple_right")[1], _pt(lm, "imf_right")[1]),
-    67: "Phase 2 — requires geodesic arc tracing on upper pole surface (UPA → nipple, left)",
-    68: "Phase 2 — requires geodesic arc tracing on upper pole surface (UPA → nipple, right)",
-    69: "Phase 2 — requires principal curvature computation over upper pole surface patch (left)",
-    70: "Phase 2 — requires principal curvature computation over upper pole surface patch (right)",
+    67: lambda lm, lm_m, fg_m, cs: _get(fg_m, "upa_to_nipple_geodesic_left_mm"),
+    68: lambda lm, lm_m, fg_m, cs: _get(fg_m, "upa_to_nipple_geodesic_right_mm"),
+    69: lambda lm, lm_m, fg_m, cs: _get(fg_m, "upper_pole_patch_curvature_left_deg"),
+    70: lambda lm, lm_m, fg_m, cs: _get(fg_m, "upper_pole_patch_curvature_right_deg"),
     71: "Phase 2 — requires ID 17 (breast base width left) to compute shape index proj/BW",
     72: "Phase 2 — requires ID 18 (breast base width right)",
 
     # ── GROUP G: Surface Geometry & Curvature ────────────────────────────────
     73: lambda lm, lm_m, fg_m, cs: _get(fg_m, "imf_patch_curvature_left_deg"),
     74: lambda lm, lm_m, fg_m, cs: _get(fg_m, "imf_patch_curvature_right_deg"),
-    75: "Phase 2 — requires surface curvature at side seam zone (left lateral chest)",
-    76: "Phase 2 — requires surface curvature at side seam zone (right lateral chest)",
-    77: "Phase 2 — requires axillary tail region isolation and curvature analysis (left)",
-    78: "Phase 2 — requires axillary tail region isolation and curvature analysis (right)",
+    75: lambda lm, lm_m, fg_m, cs: _get(fg_m, "side_seam_curvature_left_deg"),
+    76: lambda lm, lm_m, fg_m, cs: _get(fg_m, "side_seam_curvature_right_deg"),
+    77: "Sprint 8 — requires axillary tail region isolation (near MAL upper zone)",
+    78: "Sprint 8 — same as ID 77 (right side)",
 
     # ── GROUP H: Strap & Shoulder Geometry ──────────────────────────────────
     79: lambda lm, lm_m, fg_m, cs: _mm3(_pt(lm, "shoulder_left")),
@@ -314,7 +314,16 @@ FEATURE_MAP: dict[int, Any] = {
     95: "Phase 2 — requires volume proxy (ID 23) + strap angle (ID 81) + shoulder contact area model",
     96: "Phase 2 — requires volume proxy (ID 24) + strap angle (ID 82)",
     97: "Phase 2 — requires volume proxy (IDs 23+24) + lower cup area measurement",
-    98: "Phase 2 — requires IMF curvature radius (IDs 40+41) + rib cage ellipticity (ID 6)",
+    98: lambda lm, lm_m, fg_m, cs: (
+        round(
+            ((_get(fg_m, "imf_curvature_radius_left_mm") + _get(fg_m, "imf_curvature_radius_right_mm")) / 2.0)
+            / (_get(fg_m, "rib_cage_width_mm") / _get(fg_m, "rib_cage_ap_depth_mm")),
+            1,
+        )
+        if (_get(fg_m, "imf_curvature_radius_left_mm") and _get(fg_m, "imf_curvature_radius_right_mm")
+            and _get(fg_m, "rib_cage_width_mm") and _get(fg_m, "rib_cage_ap_depth_mm"))
+        else None
+    ),  # wire channel curvature norm: mean IMF radius / rib ellipticity (mm; lower = tighter channel)
     99: "Phase 2 — requires Maddie contextual data (age, hormonal status, surgical history)",
     100: lambda lm, lm_m, fg_m, cs: _compute_confidence(fg_m, cs),
 }

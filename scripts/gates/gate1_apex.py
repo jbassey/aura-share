@@ -47,6 +47,15 @@ class Gate1Apex(BaseGate):
             # Geodesic distances — 100-pt spec IDs 30, 31
             "sn_to_nipple_geodesic_left_mm":  None,
             "sn_to_nipple_geodesic_right_mm": None,
+            # Geodesic UPA → nipple — 100-pt spec IDs 67, 68
+            "upa_to_nipple_geodesic_left_mm":  None,
+            "upa_to_nipple_geodesic_right_mm": None,
+            # Upper pole patch curvature — 100-pt spec IDs 69, 70
+            "upper_pole_patch_curvature_left_deg":  None,
+            "upper_pole_patch_curvature_right_deg": None,
+            # Side seam patch curvature — 100-pt spec IDs 75, 76
+            "side_seam_curvature_left_deg":  None,
+            "side_seam_curvature_right_deg": None,
         }
 
         try:
@@ -98,6 +107,40 @@ class Gate1Apex(BaseGate):
                 measurements["sn_to_nipple_geodesic_right_mm"] = self._geodesic_mm(mesh, sn, nr)
             except Exception:
                 pass  # geodesic is non-critical; leave as None
+
+            # Step 3d: Geodesic UPA → nipple (100-pt spec IDs 67, 68)
+            try:
+                nl   = np.array(landmarks["nipple_left"],  dtype=float)
+                nr   = np.array(landmarks["nipple_right"], dtype=float)
+                upal = np.array(landmarks["uPA_left"],     dtype=float)
+                upar = np.array(landmarks["uPA_right"],    dtype=float)
+                measurements["upa_to_nipple_geodesic_left_mm"]  = self._geodesic_mm(mesh, upal, nl)
+                measurements["upa_to_nipple_geodesic_right_mm"] = self._geodesic_mm(mesh, upar, nr)
+            except Exception:
+                pass
+
+            # Step 3e: Upper pole patch curvature (100-pt spec IDs 69, 70)
+            try:
+                upal = np.array(landmarks["uPA_left"],  dtype=float)
+                upar = np.array(landmarks["uPA_right"], dtype=float)
+                measurements["upper_pole_patch_curvature_left_deg"]  = self._patch_curvature(mesh, upal)
+                measurements["upper_pole_patch_curvature_right_deg"] = self._patch_curvature(mesh, upar)
+            except Exception:
+                pass
+
+            # Step 3f: Side seam patch curvature (100-pt spec IDs 75, 76)
+            # Side seam zone = MAL landmark snapped to nearest mesh vertex
+            try:
+                mall  = np.array(landmarks["mal_left"],  dtype=float)
+                malr  = np.array(landmarks["mal_right"], dtype=float)
+                # Snap to nearest mesh vertex so the query point is on the surface
+                verts = mesh.vertices
+                ss_left  = verts[np.argmin(np.linalg.norm(verts - mall,  axis=1))]
+                ss_right = verts[np.argmin(np.linalg.norm(verts - malr, axis=1))]
+                measurements["side_seam_curvature_left_deg"]  = self._patch_curvature(mesh, ss_left,  patch_radius_m=0.030)
+                measurements["side_seam_curvature_right_deg"] = self._patch_curvature(mesh, ss_right, patch_radius_m=0.030)
+            except Exception:
+                pass
 
             # Step 4: Compute confidence
             confidence = self._estimate_confidence(
@@ -181,6 +224,30 @@ class Gate1Apex(BaseGate):
         if "nipple_left" in lm and "nipple_right" in lm:
             return ((lm["nipple_left"] + lm["nipple_right"]) / 2.0).astype(float)
         return None
+
+    @staticmethod
+    def _patch_curvature(
+        mesh: trimesh.Trimesh,
+        pt: np.ndarray,
+        patch_radius_m: float = 0.020,
+    ) -> Optional[float]:
+        """
+        Mean angular deviation of face normals within patch_radius of pt.
+        Returns degrees (0=flat, higher=more curved), or None if too few faces.
+        """
+        face_cents = mesh.vertices[mesh.faces].mean(axis=1)
+        dists = np.linalg.norm(face_cents - pt, axis=1)
+        in_patch = dists < patch_radius_m
+        if in_patch.sum() < 5:
+            return None
+        patch_normals = mesh.face_normals[in_patch]
+        mean_n = patch_normals.mean(axis=0)
+        mn_len = float(np.linalg.norm(mean_n))
+        if mn_len < 1e-6:
+            return None
+        mean_n /= mn_len
+        dots = np.clip(patch_normals @ mean_n, -1.0, 1.0)
+        return round(float(np.mean(np.degrees(np.arccos(dots)))), 2)
 
     @staticmethod
     def _geodesic_mm(

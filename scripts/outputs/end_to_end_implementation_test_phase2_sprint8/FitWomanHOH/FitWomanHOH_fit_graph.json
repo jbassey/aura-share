@@ -1,0 +1,94 @@
+{
+  "version": "0.3.2",
+  "mesh_filename": "FitWomanHOH.obj",
+  "measurements": {
+    "base_height_mm": 400.9,
+    "projection_depth_mm": 192.9,
+    "cup_band_ratio": 0.481,
+    "base_height_left_mm": 400.9,
+    "base_height_right_mm": null,
+    "projection_depth_left_mm": 192.9,
+    "projection_depth_right_mm": 161.6,
+    "sn_to_nipple_geodesic_left_mm": 417.4,
+    "sn_to_nipple_geodesic_right_mm": 415.6,
+    "upa_to_nipple_geodesic_left_mm": 31.4,
+    "upa_to_nipple_geodesic_right_mm": 25.3,
+    "upper_pole_patch_curvature_left_deg": 6.4,
+    "upper_pole_patch_curvature_right_deg": 6.48,
+    "side_seam_curvature_left_deg": 15.3,
+    "side_seam_curvature_right_deg": 11.47,
+    "imf_arc_left_mm": 251.2,
+    "imf_arc_right_mm": 249.9,
+    "imf_span_mm": null,
+    "imf_curvature_radius_left_mm": 103.2,
+    "imf_curvature_radius_right_mm": 103.8,
+    "imf_patch_curvature_left_deg": 32.05,
+    "imf_patch_curvature_right_deg": 32.17,
+    "underbust_circ_mm": 1060.0,
+    "bust_circ_mm": 1295.3,
+    "band_size_inches": 46.0,
+    "rib_cage_width_mm": 422.5,
+    "rib_cage_ap_depth_mm": 252.2,
+    "underbust_area_mm2": 80113.0,
+    "underbust_area_left_mm2": 13073.6,
+    "underbust_area_right_mm2": 1408.4,
+    "waist_circ_mm": 761.3,
+    "waist_y_mm": 237.7,
+    "shoulder_slope_deg": null
+  },
+  "quality": {
+    "overall_verdict": "PASS",
+    "gate_diagnostics": {
+      "gate1_apex": {
+        "status": "PASS",
+        "failure_code": null,
+        "method": "local_curvature_maximum",
+        "confidence": 0.841,
+        "details": {
+          "apex_coords_mm": [
+            -66.809,
+            797.782,
+            106.109
+          ],
+          "apex_curvature": 0.005685090117139704,
+          "fallback_used": false
+        }
+      },
+      "gate2_imf_arc": {
+        "status": "PASS",
+        "failure_code": "NONE",
+        "method": "imf_section_loop",
+        "confidence": 0.573,
+        "details": {
+          "left_arc_vertices": null,
+          "right_arc_vertices": null
+        }
+      },
+      "gate3_circumference": {
+        "status": "PASS",
+        "failure_code": null,
+        "method": "horizontal_plane_slice",
+        "confidence": 1.625,
+        "details": {
+          "y_underbust_mm": 392.7,
+          "y_bust_mm": 428.4,
+          "torso_hw_mm": 230.5,
+          "underbust_segments": 325,
+          "bust_segments": 413,
+          "rib_cage_ap_depth_mm": 252.2
+        }
+      },
+      "gate4_shoulder": {
+        "status": "DEFERRED",
+        "failure_code": "GATE_IV_DEFERRED_TO_SPRINT_7",
+        "method": null,
+        "confidence": 0.0,
+        "details": {
+          "left_anchor": null,
+          "right_anchor": null,
+          "reason": "Requires real FitMatch landmark calibration"
+        }
+      }
+    }
+  }
+}
