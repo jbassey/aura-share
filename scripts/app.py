@@ -78,7 +78,10 @@ Examples:
         try:
             import json
             with open(args.landmarks) as f:
-                landmarks = json.load(f)
+                raw = json.load(f)
+            # Support both flat {name: [x,y,z], ...} and detect_landmarks.py
+            # output format {"landmarks": {name: [x,y,z], ...}, "measurements": ...}
+            landmarks = raw.get("landmarks", raw)
             if args.verbose:
                 print(f"Loaded landmarks from {args.landmarks} ({len(landmarks)} landmarks)")
         except Exception as e:

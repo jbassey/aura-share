@@ -310,7 +310,9 @@ def main():
         scan_id = Path(args.mesh).stem + "_DEMO"
     elif args.landmarks:
         with open(args.landmarks, "r", encoding="utf-8") as handle:
-            landmarks = json.load(handle)
+            raw = json.load(handle)
+        # Support both flat {name: [x,y,z]} and detect_landmarks.py envelope format
+        landmarks = raw.get("landmarks", raw)
         scan_id = Path(args.landmarks).stem
     else:
         print("Provide --landmarks <path> or use --demo.")

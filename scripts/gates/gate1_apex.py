@@ -37,6 +37,11 @@ class Gate1Apex(BaseGate):
             "base_height_mm": None,
             "projection_depth_mm": None,
             "cup_band_ratio": None,
+            # Per-side outputs — 100-pt spec IDs 15, 16, 19, 20
+            "base_height_left_mm": None,
+            "base_height_right_mm": None,
+            "projection_depth_left_mm": None,
+            "projection_depth_right_mm": None,
         }
 
         try:
@@ -65,7 +70,7 @@ class Gate1Apex(BaseGate):
 
             # Step 2: Compute derived measurements
             base_height = self._compute_base_height_mm(apex_position, landmarks)
-            projection_depth = self._compute_projection_depth_mm(mesh, apex_position)
+            projection_depth = self._compute_projection_depth_mm(mesh, apex_position, landmarks)
             cup_band_ratio = self._compute_cup_band_ratio(base_height, projection_depth)
 
             measurements["base_height_mm"] = base_height
@@ -74,6 +79,10 @@ class Gate1Apex(BaseGate):
 
             # Step 3: Apply plausibility guardrails
             self._enforce_plausibility(measurements)
+
+            # Step 3b: Bilateral apex (100-pt spec IDs 15, 16, 19, 20)
+            bilateral = self._compute_bilateral_apex_measurements(mesh, landmarks)
+            measurements.update(bilateral)
 
             # Step 4: Compute confidence
             confidence = self._estimate_confidence(
@@ -234,8 +243,51 @@ class Gate1Apex(BaseGate):
         self,
         mesh: trimesh.Trimesh,
         apex_pos: np.ndarray,
+        landmarks: Optional[Dict[str, Any]] = None,
     ) -> Optional[float]:
-        """D1: anterior distance from apex to chest wall."""
+        """D1: perpendicular distance from apex to chest wall plane.
+
+        Primary method (100-pt spec IDs 15/16): least-squares plane fit to the
+        anterior underbust/sternum surface (just below IMF), then measure the
+        perpendicular distance from the apex to that plane.
+
+        Fallback: original Z-column minimum method (kept as backup when the
+        primary cannot fit a plane, e.g. too few vertices or degenerate mesh).
+        """
+        # ── Primary: chest wall plane fit ─────────────────────────────────────
+        if landmarks is not None:
+            lm = {k: np.array(v, dtype=float) for k, v in landmarks.items()}
+            imf_y = None
+            if "imf_left" in lm and "imf_right" in lm:
+                imf_y = (lm["imf_left"][1] + lm["imf_right"][1]) / 2.0
+            elif "imf_midpoint" in lm:
+                imf_y = lm["imf_midpoint"][1]
+
+            if imf_y is not None:
+                v = mesh.vertices
+                # Underbust/sternum zone: 60 mm below IMF to 10 mm above it
+                cw_mask = (
+                    (v[:, 1] >= imf_y - 0.060) &
+                    (v[:, 1] <  imf_y + 0.010) &
+                    (np.abs(v[:, 0]) <= 0.150) &  # 150 mm lateral bound
+                    (v[:, 2] > 0.005)              # anterior surface only
+                )
+                cw_pts = v[cw_mask]
+                if len(cw_pts) >= 10:
+                    try:
+                        centroid = cw_pts.mean(axis=0)
+                        centered = cw_pts - centroid
+                        _, _, Vt = np.linalg.svd(centered, full_matrices=False)
+                        normal = Vt[-1]  # smallest singular vector = plane normal
+                        if normal[2] < 0:
+                            normal = -normal  # ensure forward-facing
+                        proj_m = float(np.dot(normal, apex_pos - centroid))
+                        if 0.0 < proj_m < 0.500:  # sanity: 0–500 mm
+                            return round(proj_m * MM_PER_METRE, 1)
+                    except Exception:
+                        pass
+
+        # ── Fallback: Z-column minimum (original method) ──────────────────────
         apex_x, apex_y, apex_z = apex_pos
         BAND_RADIUS = 0.005
 
@@ -266,7 +318,6 @@ class Gate1Apex(BaseGate):
 
     def _enforce_plausibility(self, measurements: Dict[str, Any]) -> None:
         """Apply guardrails to block implausible values."""
-        # Guardrails
         if measurements["base_height_mm"] is not None:
             if not (80.0 <= measurements["base_height_mm"] <= 450.0):
                 measurements["base_height_mm"] = None
@@ -278,6 +329,17 @@ class Gate1Apex(BaseGate):
         if measurements["cup_band_ratio"] is not None:
             if not (0.10 <= measurements["cup_band_ratio"] <= 1.50):
                 measurements["cup_band_ratio"] = None
+
+        # Bilateral plausibility guards (same bounds as merged fields)
+        for key in ("base_height_left_mm", "base_height_right_mm"):
+            if key in measurements and measurements[key] is not None:
+                if not (80.0 <= measurements[key] <= 450.0):
+                    measurements[key] = None
+
+        for key in ("projection_depth_left_mm", "projection_depth_right_mm"):
+            if key in measurements and measurements[key] is not None:
+                if not (30.0 <= measurements[key] <= 350.0):
+                    measurements[key] = None
 
         # Recompute E7 if sources changed
         measurements["cup_band_ratio"] = self._compute_cup_band_ratio(
@@ -309,3 +371,68 @@ class Gate1Apex(BaseGate):
             base -= 0.10
 
         return round(float(np.clip(base, 0.0, 0.99)), 3)
+
+    # ── Bilateral apex methods (100-pt spec IDs 15, 16, 19, 20) ──────────────
+
+    def _find_breast_region_mask_for_side(
+        self,
+        mesh: trimesh.Trimesh,
+        landmarks: Dict[str, Any],
+        side: str,
+    ) -> np.ndarray:
+        """Breast region mask restricted to one side of the midline."""
+        base_mask = self._find_breast_region_mask(mesh, landmarks)
+        v = mesh.vertices
+        side_mask = (v[:, 0] < 0.0) if side == "left" else (v[:, 0] > 0.0)
+        return base_mask & side_mask
+
+    def _compute_bilateral_apex_measurements(
+        self,
+        mesh: trimesh.Trimesh,
+        landmarks: Dict[str, Any],
+    ) -> Dict[str, Optional[float]]:
+        """Per-side apex search — base height and projection depth for left and
+        right breast independently.
+
+        Aligns with 100-pt spec:
+          ID 15 — Left Apex Projection Depth  (proj_L = chest-wall-perpendicular)
+          ID 16 — Right Apex Projection Depth
+          ID 19 — Left Breast Base Height     (apex.y − IMF.y)
+          ID 20 — Right Breast Base Height
+        """
+        result: Dict[str, Optional[float]] = {
+            "base_height_left_mm": None,
+            "base_height_right_mm": None,
+            "projection_depth_left_mm": None,
+            "projection_depth_right_mm": None,
+        }
+
+        curvatures = self._compute_vertex_curvatures(mesh)
+
+        for side, key_bh, key_pd in [
+            ("left",  "base_height_left_mm",  "projection_depth_left_mm"),
+            ("right", "base_height_right_mm", "projection_depth_right_mm"),
+        ]:
+            mask = self._find_breast_region_mask_for_side(mesh, landmarks, side)
+            if mask.sum() < 5:
+                continue
+
+            side_curv = curvatures.copy()
+            side_curv[~mask] = -np.inf
+            apex_idx = int(np.argmax(side_curv))
+            if side_curv[apex_idx] == -np.inf:
+                continue
+
+            apex_pos = mesh.vertices[apex_idx].copy()
+            bh = self._compute_base_height_mm(apex_pos, landmarks)
+            pd = self._compute_projection_depth_mm(mesh, apex_pos, landmarks)
+
+            if bh is not None and not (80.0 <= bh <= 450.0):
+                bh = None
+            if pd is not None and not (30.0 <= pd <= 350.0):
+                pd = None
+
+            result[key_bh] = bh
+            result[key_pd] = pd
+
+        return result

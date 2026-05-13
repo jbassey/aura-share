@@ -64,16 +64,26 @@
 #     cs_partner_id       : Manufacturing partner code (empty until confirmed)
 #     cs_overall_verdict  : PASS / WARN / FAIL from Fit Graph diagnostics
 #
+# FITMATACH DATA CONSTRAINT — LANDMARK GAP (confirmed April 22, 2026):
+#   FitMatch delivers raw OBJ mesh geometry ONLY.  There is NO anatomical
+#   labeling in their data — no named SN, IMF, MAL, nipple, or shoulder points.
+#   Every cs_* field below ultimately traces back to landmarks that Aura must
+#   derive algorithmically from raw vertex geometry (Sprint 6, scripts/
+#   geometric_auditor.py + landmark_validator.py).  Until Sprint 6 landmark
+#   detection runs on a live FitMatch scan, all values are computed from
+#   the demo JSON payload only.  See manifold9_techpack_brief.txt Section 1.5.
+#
 # FIELD-TO-FIT-GRAPH MAPPING (cross-reference manifold5 and manifold9):
 #   cs_band_relax_mm    ← measurements.underbust_circ_mm  (Gate 3, A1)
 #   cs_cup_depth_mm     ← measurements.projection_depth_mm (Gate 1)
 #   cs_cup_height_mm    ← measurements.base_height_mm      (Gate 1, B4)
 #   cs_cup_base_mm      ← measurements.imf_span_mm         (Gate 2, D4)
 #   cs_across_cup_mm    ← measurements.nipple_span_mm      (Gate 1, C1)
-#   cs_wire_arc_left_mm ← measurements.imf_arc_left_mm     (Gate 2, D2)
-#   cs_wire_arc_right_mm← measurements.imf_arc_right_mm    (Gate 2, D3)
+#   cs_wire_arc_left_mm ← measurements.imf_arc_left_mm     (Gate 2, D2) — Aura-derived IMF
+#   cs_wire_arc_right_mm← measurements.imf_arc_right_mm    (Gate 2, D3) — Aura-derived IMF
 #   cs_strap_slope_deg  ← measurements.shoulder_slope_deg  (Gate 4, E5 — null Sprint 6)
 #   cs_gore_*           ← TBD new gate, Sprint 7
+#   NOTE: ALL upstream gate values depend on Aura landmark detection, not FitMatch labels.
 #
 # TOLERANCE POLICY:
 #   The canonical layer ships Aura-computed values + confidence flags.
@@ -257,7 +267,8 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
 
     # cs_band_height_mm: vertical height of the back band.
     #   Not yet extracted by any gate. Placeholder — Sprint 7 mesh section.
-    band_height = None  # TODO: Sprint 7 — mesh-derived back band height
+    band_height = None  # DEFERRED RC-1: Sprint 7 — build back-band mesh section extractor.
+    #   FitMatch must also deliver clean posterior torso geometry (not just demo OBJ).
 
     # cs_band_taper: torso taper index = underbust / bust circumference.
     #   Values < 1.0 = normal taper. Values > 1.0 = reverse taper (rare).
@@ -277,12 +288,14 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
     # cs_cup_neckline_mm: arc length of cup neckline edge (incl wire channel).
     #   Not yet directly extracted. Approximated from Gate 2 + apex geometry.
     #   TODO: Sprint 7 — derive from IMF arc + apex position.
-    cup_neckline = None  # TODO: Sprint 7
+    cup_neckline = None  # DEFERRED RC-2: Sprint 6 — live IMF anchor + apex landmarks required.
+    #   Sprint 7 — geodesic arc trace from IMF anchor to apex. No FitMatch data gap.
 
     # cs_cup_underarm_mm: cup underarm seam length.
     #   Not yet directly extracted. Similar derivation to neckline.
     #   TODO: Sprint 7 — lateral arc from IMF anchor to apex.
-    cup_underarm = None  # TODO: Sprint 7
+    cup_underarm = None  # DEFERRED RC-2: Sprint 6+7 — same unblock path as cup_neckline.
+    #   Lateral arc from IMF anchor to apex. No FitMatch data gap.
 
     # cs_cup_base_mm: horizontal width of the cup base at IMF level.
     #   Sourced from Gate 2 imf_span_mm (D4). Directly corresponds to
@@ -321,9 +334,10 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
     # Gore fields are NOT yet in the Fit Graph payload.
     # These require a new gate or Gate 2 extension (Sprint 7 decision pending).
     # VS tech pack reference codes: 1225 (top width), 1222 (height), 1219 (base).
-    gore_top    = None  # TODO: Sprint 7 — SN-to-nipple midpoint width
-    gore_height = None  # TODO: Sprint 7 — SN Y to IMF Y distance
-    gore_base   = None  # TODO: Sprint 7 — IMF midline split width
+    gore_top    = None  # DEFERRED RC-4: Client decision required at April 23 meeting (D7)
+    #   before gate can be scoped. Then Sprint 7 Gate 5. No FitMatch data gap.
+    gore_height = None  # DEFERRED RC-4: Same as gore_top + Sprint 6 SN detection required.
+    gore_base   = None  # DEFERRED RC-4: Same as gore_top.
 
     # ── Group E: Strap ────────────────────────────────────────────────────
     # cs_strap_slope_deg: shoulder slope angle.
@@ -334,18 +348,19 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
 
     # cs_strap_place_mm: back strap placement offset from hook-and-eye.
     #   Derived from shoulder slope and MAL geometry — also Gate 4 dependent.
-    strap_place = None  # TODO: Sprint 7 when E5 is live
+    strap_place = None  # DEFERRED RC-3: Sprint 7 — Gate 4 shoulder anchor required.
+    #   FitMatch must provide real scan with shoulder geometry (not demo only).
 
     # cs_strap_len_mm: advisory total strap length.
     #   Estimate: shoulder-to-apex arc. Gate 4 dependent.
-    strap_len = None  # TODO: Sprint 7
+    strap_len = None  # DEFERRED RC-3: Sprint 7 — Gate 4 dependent + Sprint 6 apex landmark.
 
     # ── Group F: Asymmetry ────────────────────────────────────────────────
     # cs_asym_index: overall left-right asymmetry score (0=symmetric).
     #   Derived from left/right arc difference as a fraction of average arc.
-    asym_index = None
-    cup_delta_l = None
-    cup_delta_r = None
+    asym_index = None   # DEFERRED RC-5: auto-populates when wire arcs live (Sprint 6). No new code.
+    cup_delta_l = None  # DEFERRED RC-5: same as asym_index.
+    cup_delta_r = None  # DEFERRED RC-5: same as asym_index.
     if wire_left is not None and wire_right is not None:
         avg_arc = (wire_left + wire_right) / 2.0
         delta = abs(wire_left - wire_right)
