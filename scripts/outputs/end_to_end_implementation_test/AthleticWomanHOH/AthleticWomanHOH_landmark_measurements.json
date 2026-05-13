@@ -1,0 +1,22 @@
+{
+  "scan_id": "AthleticWomanHOH",
+  "generated": "2026-05-13T11:18:48",
+  "measurements": {
+    "sn_to_imf_mm": 310.9,
+    "sn_to_nipple_mm": 278.5,
+    "nipple_to_imf_mm": 32.4,
+    "nipple_span_mm": 172.9,
+    "imf_width_mm": 375.4,
+    "mal_span_mm": 405.9,
+    "proj_depth_left_mm": 134.3,
+    "proj_depth_right_mm": 137.5,
+    "nipple_asym_y_mm": 4.0,
+    "nipple_asym_z_mm": 3.2,
+    "upper_pole_height_left_mm": 15.7,
+    "upper_pole_height_right_mm": 19.7,
+    "lower_pole_height_left_mm": 37.7,
+    "lower_pole_height_right_mm": 35.3,
+    "fullness_ratio_left": 0.416,
+    "fullness_ratio_right": 0.558
+  }
+}

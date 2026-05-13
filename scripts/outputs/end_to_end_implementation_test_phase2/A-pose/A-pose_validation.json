@@ -1,0 +1,68 @@
+{
+  "scan_id": "A-pose",
+  "verdict": "SOFT_FLAG",
+  "missing_landmarks": [],
+  "results": [
+    {
+      "rule": "SN to IMF vertical distance",
+      "result": "PASS",
+      "value_mm": 251.9,
+      "pass_range_mm": [
+        150.0,
+        380.0
+      ],
+      "notes": "Primary vertical integrity check. SN must be above the IMF. Values outside PASS range may indicate post-surgical anatomy, extreme ptosis (stage 3+), or a landmarking error."
+    },
+    {
+      "rule": "SN to Nipple vertical distance",
+      "result": "PASS",
+      "value_mm": 216.4,
+      "pass_range_mm": [
+        150.0,
+        310.0
+      ],
+      "notes": "Core strap-length reference. Suprasternal Notch must be above the nipple projection point. Used to validate SN position relative to breast tissue centre."
+    },
+    {
+      "rule": "Nipple to IMF vertical distance (ptosis grade)",
+      "result": "PASS",
+      "value_mm": 35.5,
+      "pass_range_mm": [
+        -20.0,
+        100.0
+      ],
+      "notes": "Ptosis indicator. Negative = nipple above IMF (no ptosis). Positive = nipple below IMF (Grade 1-3 ptosis). This measurement is not used for rejection but shapes the cradle curvature and underwire depth in the manufacturing spec."
+    },
+    {
+      "rule": "Nipple to Nipple horizontal distance",
+      "result": "SOFT_FLAG",
+      "value_mm": 104.5,
+      "pass_range_mm": [
+        140.0,
+        280.0
+      ],
+      "notes": "Horizontal symmetry check and cup separation reference. Significant left-right asymmetry in nipple height (>15mm Y-axis delta) should also be flagged separately."
+    },
+    {
+      "rule": "MAL to MAL horizontal width (torso at axilla)",
+      "result": "PASS",
+      "value_mm": 333.0,
+      "pass_range_mm": [
+        220.0,
+        400.0
+      ],
+      "notes": "Lateral boundary check. MAL defines where the side-wing of the bra starts. Too narrow or too wide suggests the landmark was placed on the arm rather than the mid-axillary line."
+    },
+    {
+      "rule": "IMF left to IMF right horizontal span",
+      "result": "SOFT_FLAG",
+      "value_mm": 298.7,
+      "pass_range_mm": [
+        100.0,
+        230.0
+      ],
+      "notes": "Checks that the left and right ends of the IMF are within a plausible horizontal span. Too wide suggests the IMF point has been placed on the lateral rib rather than at the breast boundary."
+    }
+  ],
+  "report_text": "========================================================================\nAURA PROJECT - Landmark Biological Feasibility Report\nGenerated : 2026-05-13 12:47:59\nScan ID   : unknown\nOverall   : SOFT_FLAG\n========================================================================\n\n  RESULT    VALUE (mm)         PASS RANGE (mm)  RULE\n  --------  ----------  ----------------------  ----------------------------------------\n  [  OK  ]       251.9       150 \u2013 380       SN to IMF vertical distance\n  [  OK  ]       216.4       150 \u2013 310       SN to Nipple vertical distance\n  [  OK  ]        35.5       -20 \u2013 100       Nipple to IMF vertical distance (ptosis grade)\n  [ FLAG ]       104.5       140 \u2013 280       Nipple to Nipple horizontal distance\n  [  OK  ]       333.0       220 \u2013 400       MAL to MAL horizontal width (torso at axilla)\n  [ FLAG ]       298.7       100 \u2013 230       IMF left to IMF right horizontal span\n\n------------------------------------------------------------------------\nNOTES ON SOFT_FLAG:\n  SOFT_FLAG does not block the pipeline. It routes the scan to\n  the HITL Dashboard for Lead Data Scientist review before the\n  Comfort Spec is sent to the manufacturing partner.\n\nNOTES ON HARD_REJECT:\n  HARD_REJECT halts the pipeline immediately. The scan is returned\n  to the scanning partner (FitMatch) with an error code. No spec\n  is generated and no manufacturing data is written.\n========================================================================"
+}

@@ -1,0 +1,239 @@
+﻿AURA PROJECT — SLIDE DECK UPDATE v2
+100-Point Spec Audit: 9 More Features Unlocked Without New Code
+Session: May 13, 2026
+Audience: Engineering team + technical stakeholders
+Format: 5 slides.  Present as a follow-up to the Gate 3 slide deck (6 slides).
+Speaker: Lead Data Scientist
+
+================================================================================
+HOW TO USE THIS FILE
+================================================================================
+
+This is a DELTA presentation — not a full retelling.
+Present AFTER the Gate 3 slide deck (end_to_end_implementation_test_gate3/).
+
+Presentation sequence:
+  1.  Initial end-to-end deck   (12 + 12 slides)  ->  9 / 100 GREEN
+  2.  Gate 3 update deck        (6 slides)         ->  30 / 100 GREEN
+  3.  THIS DECK (v2 audit)      (5 slides)         ->  39 / 100 GREEN
+
+Each slide block has:
+SLIDE CONTENT:   Bullet points to put directly on the slide.
+TALKING POINTS:  Exact things to say during presentation.
+
+================================================================================
+SLIDES
+================================================================================
+
+--------------------------------------------------------------------------------
+Slide V1: What We Found In The Spreadsheet
+--------------------------------------------------------------------------------
+SLIDE CONTENT:
+- After Gate 3 we went through every YELLOW and RED row in the 100-point
+  spreadsheet one by one
+- Question asked for each: "is the blocker claim still true?"
+- Found 9 rows where the answer was NO -- the data was already available
+- Found 1 incorrect formula (ID 7 Torso Taper Index)
+- Result: 9 new GREEN features with zero new code, zero new landmarks
+
+- Coverage:
+    30 / 100 GREEN (Gate 3)  ->  39 / 100 GREEN (v2 audit)   +9
+
+TALKING POINTS:
+  After the Gate 3 session we had 30 green features.  I went back and read
+  every remaining yellow and red row and asked one question: is the stated
+  blocker still true?
+
+  Nine times the answer was no.  The data was already sitting in the landmark
+  dict or the fit_graph output -- we just hadn't written the formula.
+
+  This is a pattern worth naming.  When a system is growing fast, the blocker
+  notes written two sprints ago are sometimes stale.  A periodic audit of the
+  blocked list pays off.
+
+  The other thing I found was a wrong formula.  ID 7 -- the torso taper index
+  -- was computing underbust diameter instead of a taper percentage.  That is
+  now corrected.  Let me walk through the nine new features.
+
+--------------------------------------------------------------------------------
+Slide V2: The 9 Unlocked Features -- Groups B, E, F
+--------------------------------------------------------------------------------
+SLIDE CONTENT:
+GROUP B -- Breast Topology & Projection:
+  ID 27 -- 3D Euclidean nipple span
+    Formula: ||nipple_left - nipple_right||_3D x 1000
+    Previous tag: "needs 3D computation"
+    Reality: both nipple coords are full [x,y,z] -- already in landmark dict
+
+  ID 28 -- Nipple-to-midline distance, left
+  ID 29 -- Nipple-to-midline distance, right
+    Formula: |nipple.x| x 1000  per side
+    Previous tag: "requires body midline calibration"
+    Reality: x = 0 IS the midline in our coordinate system by construction
+
+GROUP E -- Asymmetry & Bilateral:
+  ID 58 -- Fullness asymmetry index  |FR_left - FR_right|
+    Previous tag: "requires IDs 50+51"
+    Reality: IDs 50+51 have been live since Gate 3 update
+
+  ID 61 -- Upper pole height delta  |UPH_left - UPH_right| mm
+    Previous tag: "deferred to Sprint 7 validation"
+    Reality: UPA detection gives both UPH values since May 13
+
+GROUP F -- Upper Pole & Ptosis:
+  ID 65 -- Regnault ptosis grade, left
+  ID 66 -- Regnault ptosis grade, right
+    Formula: classify nipple-to-IMF drop as Grade 0/1/2/3
+    Previous tag: "grading logic not implemented"
+    Reality: one if/elif chain on two already-detected Y coordinates
+
+TALKING POINTS:
+  Group B: ID 27 is the true 3D nipple span.  The existing nipple_span_mm
+  field uses only the X coordinates -- the horizontal distance.  On a symmetric
+  mesh that is fine.  But if there is any vertical or forward asymmetry, the
+  horizontal span underestimates the real distance.  Since we have full XYZ
+  coordinates for both nipples, this is a one-liner.
+
+  IDs 28 and 29 -- nipple to midline -- were blocked with a note about midline
+  calibration.  But our body frame normalisation already centres the mesh on
+  X equals zero.  That IS the midline.  The absolute value of the nipple X
+  coordinate in metres times 1000 is the distance to midline.  No calibration
+  step needed.
+
+  IDs 58 and 61 are bilateral asymmetry indices.  Fullness ratio and upper
+  pole height are both live from the Gate 3 and UPA sprints.  Their deltas
+  are single subtraction operations.
+
+  IDs 65 and 66 are Regnault ptosis grades.  Regnault 1976 defines four
+  grades based on how far below the IMF the nipple has dropped.  Grade 0 is
+  normal -- the nipple is at or above the fold.  Grades 1 through 3 are
+  mild, moderate, and severe ptosis based on mm thresholds.  We have nipple Y
+  and IMF Y for each side already.
+
+--------------------------------------------------------------------------------
+Slide V3: The 9 Unlocked Features -- Groups I + ID 7 Fix
+--------------------------------------------------------------------------------
+SLIDE CONTENT:
+GROUP I -- Band & Wire Engineering:
+  ID 92 -- Total nipple-to-midline span
+    Formula: (|nipple_left.x| + |nipple_right.x|) x 1000
+    Previous tag: "requires IDs 28+29"
+    Reality: IDs 28+29 are now live -- ID 92 is their sum
+
+  ID 94 -- Wire channel curvature proxy
+    Formula: rib_ellipticity x (1 + taper_pct x 0.5)
+             where taper_pct = (bust_circ - underbust_circ) / underbust_circ
+    Previous tag: "requires ID 7 + ID 6"
+    Reality: ID 6 live since Gate 3 update; ID 7 corrected now
+
+ID 7 FORMULA FIX -- Torso Taper Index:
+  Was:    underbust_circ / (2*pi) x 2  <- this is diameter, not taper
+  Now:    (bust_circ - underbust_circ) / underbust_circ x 100  (%)
+  Interpretation: how much wider the bust is than the band, as a percentage
+  Example: bust 920 mm, underbust 780 mm -> taper = 17.9%
+
+TALKING POINTS:
+  ID 92 is simply the sum of IDs 28 and 29 -- the total lateral breast spread
+  from midline.  Useful for frame width calculations.
+
+  ID 94 is a wire channel curvature proxy.  The wire in the bra follows the
+  underbust contour.  A deeper, narrower rib cage needs a tighter curve than
+  a shallower, wider one.  The ellipticity ratio captures the cross-sectional
+  shape.  Weighting it by the bust-band taper accounts for how much the breast
+  tissue projects above the band level.  It is a geometric proxy that gives
+  the factory a starting point -- not a final measurement.
+
+  On the ID 7 correction: the original formula was computing underbust
+  circumference divided by two pi times two -- that is the diameter of a circle
+  with that circumference.  Not a taper index.  The correct formula is the
+  percentage difference between bust and underbust circumferences.
+
+--------------------------------------------------------------------------------
+Slide V4: Updated Coverage -- 39 / 100 GREEN
+--------------------------------------------------------------------------------
+SLIDE CONTENT:
+- 39 / 100 features are now LIVE -- computed from geometry alone
+
+  Trajectory:
+    May 12 (baseline)    :  9 / 100  LIVE
+    May 13 Gate 3        : 30 / 100  LIVE  +21
+    May 13 v2 audit      : 39 / 100  LIVE  +9
+    Sprint 7 target      : 50+ / 100 LIVE
+    Phase 2 ceiling      : ~59 / 100 LIVE
+
+- The 9 new IDs now GREEN:
+    27, 28, 29, 58, 61, 65, 66, 92, 94
+
+- Column G update:
+    Column G now mirrors column H colour.
+    Previously G retained the static spec colour (YELLOW/RED) even when
+    H showed a computed value.  Now if H is GREEN (computed), G is GREEN.
+
+TALKING POINTS:
+  We are at 39 of 100.  To be clear about what that means: 39 features can
+  be computed today from a single OBJ file with no additional input.
+
+  Sprint 7 should take us to 50 or above.  The next highest-value items are
+  the breast root boundary (IDs 17 and 18), which unblock six downstream IDs,
+  and Gate 4 for strap geometry, which unlocks IDs 81 through 86.
+
+  The Phase 2 ceiling -- about 59 -- reflects features genuinely blocked on
+  geometry that cannot be recovered from a surface mesh without additional data:
+  volume integrals, clinical context, biomechanical models.
+
+  I also updated the spreadsheet display logic.  Column G now mirrors column H.
+  Previously a row could show YELLOW in G and a real value in H, which was
+  confusing.  Now if the value is live, both columns are green.
+
+--------------------------------------------------------------------------------
+Slide V5: What Comes Next
+--------------------------------------------------------------------------------
+SLIDE CONTENT:
+SPRINT 7 HIGHEST VALUE TARGETS:
+  [ ] Breast root boundary detection -- IDs 17+18
+      Unlocks: 17, 18, 32, 54, 71, 72  (+6 features)
+      Algorithm: trace IMF arc endpoints inward using curvature change
+  [ ] Gate 4 -- strap/shoulder angles -- IDs 81-86
+      Requires: cup-top attachment point coordinate (not yet detected)
+  [ ] IMF surface curvature -- IDs 73+74
+      Algorithm: Laplacian mean curvature over IMF surface patch
+  [ ] Geodesic SN->nipple paths -- IDs 30+31
+      Algorithm: trimesh.graph shortest path or heat-method geodesic
+
+KNOWN OPEN ITEMS (unchanged from gate3):
+  [ ] A-pose Gate 1 bilateral -- plausibility guard rejection on base_height
+  [ ] IMF lateral endpoint calibration -- HARD_REJECT on HOH-pose meshes
+
+COVERAGE TRAJECTORY:
+  Now     : 39 / 100
+  Sprint 7: ~50 / 100   (IDs 17/18 + Gate 4 + 73/74)
+  Phase 2 : ~59 / 100   (hard ceiling without volumetric data)
+
+TALKING POINTS:
+  The root boundary is the next unlock target.  Once we can detect where the
+  breast root ends medially and laterally, IDs 17 and 18 go live, cascading to
+  six more IDs including breast base area and the separation index.
+
+  Gate 4 -- strap geometry -- is close.  The shoulder anchor is already
+  detected.  The missing piece is the cup-top attachment point.  Once we have
+  that coordinate the strap angle computation is straightforward trigonometry.
+
+  Any questions?
+
+================================================================================
+APPENDIX: OUTPUT FILES
+================================================================================
+
+All v2 output packs are in:
+  scripts/outputs/end_to_end_implementation_test_gate3_v2/
+
+Each scan folder contains 8 files (same structure as gate3).
+Root:
+  _pack_index.json
+  manifold_end_to_end_test.txt       -- v2 technical manifold
+  manifold_end_to_end_slidedeck.txt  -- this slide deck
+
+Predecessor folders (for before/after comparison):
+  end_to_end_implementation_test/          ->  9 / 100 GREEN
+  end_to_end_implementation_test_gate3/    -> 30 / 100 GREEN
+  end_to_end_implementation_test_gate3_v2/ -> 39 / 100 GREEN  <- this folder

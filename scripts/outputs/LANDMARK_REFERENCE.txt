@@ -1,0 +1,169 @@
+AURA PROJECT — LANDMARK & MEASUREMENT REFERENCE
+================================================
+Generated: May 13, 2026
+Source code: scripts/tooling/detect_landmarks.py
+Applies to all end-to-end output folders.
+
+Coordinate system: Y-up, Z anterior (positive = toward viewer), X lateral.
+Units: metres (in JSON files).  Multiply × 1000 for mm.
+Origin: centred on mesh midline (X=0 is the body midline by construction).
+
+The landmark detector runs entirely from mesh geometry — no labelled
+training data required.  It uses a sequence of geometric heuristics, each
+operating in a proportion-based search window derived from mesh bounding box.
+
+────────────────────────────────────────────────────────────────────────────────
+PART 1 — DETECTED LANDMARKS  (13 named points × 3 coordinates = 39 values)
+────────────────────────────────────────────────────────────────────────────────
+
+Each landmark is stored as [X, Y, Z] in metres in <scan>_landmarks.json.
+
+┌─────────────────────────┬──────────────────────────────────────────────────────────────────┐
+│ Landmark                │ Detection Method                                                 │
+├─────────────────────────┼──────────────────────────────────────────────────────────────────┤
+│ suprasternal_notch      │ Maximum-Z (most anterior) vertex within a ±3% height window      │
+│   (SN)                  │ centred on Y fraction 0.857 of standing height.  X restricted     │
+│                         │ to ±40–90 mm of midline (widens in fallback passes).              │
+│                         │ 20 mm neighbourhood median applied to suppress noise.             │
+├─────────────────────────┼──────────────────────────────────────────────────────────────────┤
+│ imf_left                │ Angular-std sweep of face normals in a ±5.5% height band          │
+│ imf_right               │ centred on Y fraction 0.730.  The Y level with maximum angular   │
+│ imf_midpoint            │ standard deviation of face normals is the inframammary fold       │
+│                         │ (fold = sudden change in surface orientation).                   │
+│                         │ L/R endpoints: 8th / 92nd percentile X in the anterior vertex   │
+│                         │ band (Z > -0.005 m) at detected IMF Y ± 18 mm.                  │
+│                         │ Midpoint: X=0 forced (midline), Y = detected IMF Y.             │
+├─────────────────────────┼──────────────────────────────────────────────────────────────────┤
+│ nipple_left             │ Maximum-Z vertex per side in the breast Y band:                  │
+│ nipple_right            │   Y ∈ [max(imf_y + 25 mm, y_nipple - tol), y_nipple + tol]      │
+│ nipple_midpoint         │   |X| ≤ min(|mal_x| × 1.05, torso_hw)                          │
+│                         │   Z > 0.025 m (must project clearly forward)                    │
+│                         │ 20 mm neighbourhood median to suppress noise spikes.             │
+│                         │ Midpoint: X=0 forced, Y/Z averaged from L+R.                   │
+├─────────────────────────┼──────────────────────────────────────────────────────────────────┤
+│ uPA_left                │ Upper Pole Apex: same max-Z + neighbourhood algorithm as         │
+│ uPA_right               │ nipple detection, applied to the UPPER breast zone:              │
+│   (Upper Pole Apex)     │   Y ∈ [nipple_y + 10 mm,  sn_y − 50 mm]                        │
+│                         │   Same X and Z constraints as nipple detection.                 │
+│                         │ The most anteriorly projecting point on the upper breast mound. │
+├─────────────────────────┼──────────────────────────────────────────────────────────────────┤
+│ mal_left                │ Maximum lateral (most negative / positive X) vertex in the       │
+│ mal_right               │ mid-axillary Y band centred on fraction 0.765, restricted to    │
+│   (Mid-Axillary Line)   │ Z > -0.01 m (anterior surface only).  Top-15 lateral vertices   │
+│                         │ median-aggregated.  Capped at ±torso_hw to exclude arms.        │
+├─────────────────────────┼──────────────────────────────────────────────────────────────────┤
+│ shoulder_left           │ Highest-Y (most superior) vertex cluster in the shoulder Y band  │
+│ shoulder_right          │ centred on fraction 0.840, restricted to:                       │
+│   (Strap Anchor)        │   |X| ∈ [30 mm, torso_hw]  (excludes neck midline)             │
+│                         │   Y < sn_y − 10 mm  (never above sternal notch)                │
+│                         │ Top-8 highest-Y vertices median-aggregated per side.            │
+└─────────────────────────┴──────────────────────────────────────────────────────────────────┘
+
+Body proportion fractions (Y_min = mesh bottom, Y_max = mesh top):
+  SN fraction:       0.857   (57th–86th percentile of standing height)
+  Nipple fraction:   0.755
+  IMF fraction:      0.730
+  MAL fraction:      0.765
+  Shoulder fraction: 0.840
+  Torso half-width:  min(10.5% × height, 220 mm)  — used as X bound everywhere
+
+────────────────────────────────────────────────────────────────────────────────
+PART 2 — DERIVED MEASUREMENTS  (16 values in <scan>_landmark_measurements.json)
+────────────────────────────────────────────────────────────────────────────────
+
+All values in mm.  Computed in detect_landmarks.py → compute_measurements().
+
+  sn_to_imf_mm                 |SN.Y − imf_midpoint.Y| × 1000
+  sn_to_nipple_mm              |SN.Y − nipple_midpoint.Y| × 1000
+  nipple_to_imf_mm             |nipple_midpoint.Y − imf_midpoint.Y| × 1000
+  nipple_span_mm               |nipple_left.X − nipple_right.X| × 1000   (horizontal only)
+  imf_width_mm                 |imf_left.X − imf_right.X| × 1000
+  mal_span_mm                  |mal_left.X − mal_right.X| × 1000
+  proj_depth_left_mm           (nipple_left.Z − imf_midpoint.Z) × 1000
+  proj_depth_right_mm          (nipple_right.Z − imf_midpoint.Z) × 1000
+  nipple_asym_y_mm             |nipple_left.Y − nipple_right.Y| × 1000
+  nipple_asym_z_mm             |nipple_left.Z − nipple_right.Z| × 1000
+  upper_pole_height_left_mm    (uPA_left.Y  − nipple_left.Y)  × 1000
+  upper_pole_height_right_mm   (uPA_right.Y − nipple_right.Y) × 1000
+  lower_pole_height_left_mm    (nipple_left.Y  − imf_left.Y)  × 1000
+  lower_pole_height_right_mm   (nipple_right.Y − imf_right.Y) × 1000
+  fullness_ratio_left          upper_pole_height_left  / (upper + lower pole height left)
+  fullness_ratio_right         upper_pole_height_right / (upper + lower pole height right)
+
+────────────────────────────────────────────────────────────────────────────────
+PART 3 — GATE MEASUREMENTS  (in <scan>_fit_graph.json → payload.measurements)
+────────────────────────────────────────────────────────────────────────────────
+
+These are computed by the four gates from the mesh + landmarks.
+Landmarks consumed by each gate are listed.
+
+GATE 1 — Upper Pole Apex Detector
+  Landmarks used:  imf_midpoint, nipple_midpoint, sn, mal_left, mal_right, uPA_left, uPA_right
+  Outputs:
+    projection_depth_left_mm    — nipple_left.Z − imf_midpoint.Z (metres → mm)
+    projection_depth_right_mm   — nipple_right.Z − imf_midpoint.Z
+    base_height_left_mm         — nipple_left.Y − imf_left.Y
+    base_height_right_mm        — nipple_right.Y − imf_right.Y
+
+GATE 2 — IMF Arc Extractor
+  Landmarks used:  imf_left, imf_right, imf_midpoint, mal_left, mal_right
+  Algorithm:       trimesh section at imf_midpoint.Y → largest closed loop →
+                   snap IMF landmarks → arc distance along loop per side →
+                   LSQ circle fit on arc point array for curvature radius
+  Outputs:
+    imf_arc_left_mm                 — arc length from imf_left → imf_midpoint (mm)
+    imf_arc_right_mm                — arc length from imf_right → imf_midpoint (mm)
+    imf_curvature_radius_left_mm    — radius of best-fit circle on left IMF arc (mm)
+    imf_curvature_radius_right_mm   — radius of best-fit circle on right IMF arc (mm)
+
+GATE 3 — Circumference Slicer
+  Landmarks used:  imf_midpoint (y_underbust), nipple_midpoint (y_bust),
+                   mal_left, mal_right (torso X bound)
+  Algorithm:       trimesh.intersections.mesh_plane at two Y levels →
+                   filter segments to |X| ≤ torso_hw × 1.15 →
+                   sum segment lengths for circumference; XZ span for width/depth;
+                   Shoelace polygon assembly for cross-section area;
+                   downward Y scan for waist minimum-width level
+  Outputs:
+    underbust_circ_mm       — perimeter of underbust horizontal cross-section (mm)
+    bust_circ_mm            — perimeter of bust horizontal cross-section (mm)
+    band_size_inches        — nearest even int of (underbust_circ_inches + 4), clamped [28,50]
+    rib_cage_width_mm       — X span (lateral width) of underbust contour
+    rib_cage_ap_depth_mm    — Z span (anterior-posterior depth) of underbust contour
+    underbust_area_mm2      — cross-section area at underbust via Shoelace theorem (mm²)
+    underbust_area_left_mm2 — left-side (X<0) area
+    underbust_area_right_mm2— right-side (X>0) area
+    waist_circ_mm           — circumference at narrowest Y level below underbust (mm)
+    waist_y_mm              — Y position of detected waist level (mm, from mesh bottom)
+
+GATE 4 — Shoulder / Strap Geometry
+  Landmarks used:  shoulder_left, shoulder_right, mal_left, mal_right
+  Outputs:
+    strap_angle_left_deg    — lateral strap angle at shoulder anchor (degrees)
+    strap_angle_right_deg   — right side
+
+────────────────────────────────────────────────────────────────────────────────
+PART 4 — 100-POINT FIT SYSTEM COVERAGE SUMMARY (May 13, 2026)
+────────────────────────────────────────────────────────────────────────────────
+
+The 100-pt xlsx (column H) shows a computed value for each GREEN ID.
+Coverage by output folder:
+
+  end_to_end_implementation_test/          9 / 100  (Gates 1+2+4 only)
+  end_to_end_implementation_test_gate3/   30 / 100  (+ Gate 3, AP depth)
+  end_to_end_implementation_test_gate3_v2/ 39 / 100  (+ 9 audit IDs)
+  end_to_end_implementation_test_phase2/  55 / 100  (+ Shoelace, waist, IMF curvature)
+
+IDs live as of phase2 (55 total):
+  Group A  (Torso):     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14
+  Group B  (Breast):    15, 16, 19, 20, 27, 28, 29
+  Group C  (IMF/LP):    33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
+  Group D  (NAC):       45, 46, 47, 48, 49, 50, 51
+  Group E  (Asymmetry): 53, 56, 57, 58, 61
+  Group F  (Ptosis):    65, 66
+  Group H  (Shoulder):  79, 80
+  Group I  (Band/Wire): 88, 89, 90, 91, 92, 93, 94
+  Confidence score:     100
+
+Next sprint targets: 17/18 (root boundary), 81-86 (Gate 4 strap), 30/31 (geodesic), 73/74 (IMF curvature map)
+Phase 2 remaining ceiling: ~59 (blocked on volumetric data or biomechanical models)

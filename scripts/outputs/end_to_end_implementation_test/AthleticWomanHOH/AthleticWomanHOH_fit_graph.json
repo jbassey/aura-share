@@ -1,0 +1,75 @@
+{
+  "version": "0.3.2",
+  "mesh_filename": "AthleticWomanHOH.obj",
+  "measurements": {
+    "base_height_mm": 274.6,
+    "projection_depth_mm": 157.6,
+    "cup_band_ratio": 0.574,
+    "base_height_left_mm": 274.6,
+    "base_height_right_mm": null,
+    "projection_depth_left_mm": 157.6,
+    "projection_depth_right_mm": 62.9,
+    "imf_arc_left_mm": 224.0,
+    "imf_arc_right_mm": 258.1,
+    "imf_span_mm": null,
+    "underbust_circ_mm": 1349.2,
+    "bust_circ_mm": 1185.2,
+    "band_size_inches": 50.0,
+    "rib_cage_width_mm": 471.0,
+    "shoulder_slope_deg": null
+  },
+  "quality": {
+    "overall_verdict": "PASS",
+    "gate_diagnostics": {
+      "gate1_apex": {
+        "status": "PASS",
+        "failure_code": null,
+        "method": "local_curvature_maximum",
+        "confidence": 0.757,
+        "details": {
+          "apex_coords_mm": [
+            -66.809,
+            1685.8029999999999,
+            98.24900000000001
+          ],
+          "apex_curvature": 0.013137982426917771,
+          "fallback_used": false
+        }
+      },
+      "gate2_imf_arc": {
+        "status": "PASS",
+        "failure_code": "NONE",
+        "method": "imf_section_loop",
+        "confidence": 0.497,
+        "details": {
+          "left_arc_vertices": null,
+          "right_arc_vertices": null
+        }
+      },
+      "gate3_circumference": {
+        "status": "PASS",
+        "failure_code": null,
+        "method": "horizontal_plane_slice",
+        "confidence": 1.82,
+        "details": {
+          "y_underbust_mm": 1415.3,
+          "y_bust_mm": 1447.7,
+          "torso_hw_mm": 236.3,
+          "underbust_segments": 425,
+          "bust_segments": 364
+        }
+      },
+      "gate4_shoulder": {
+        "status": "DEFERRED",
+        "failure_code": "GATE_IV_DEFERRED_TO_SPRINT_7",
+        "method": null,
+        "confidence": 0.0,
+        "details": {
+          "left_anchor": null,
+          "right_anchor": null,
+          "reason": "Requires real FitMatch landmark calibration"
+        }
+      }
+    }
+  }
+}

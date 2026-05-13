@@ -1,0 +1,77 @@
+{
+  "landmarks": {
+    "suprasternal_notch": [
+      -0.0204,
+      1.7262,
+      0.1298
+    ],
+    "imf_left": [
+      -0.2004,
+      1.412,
+      0.0825
+    ],
+    "imf_right": [
+      0.175,
+      1.4104,
+      0.0354
+    ],
+    "imf_midpoint": [
+      0.0,
+      1.4153,
+      -0.0118
+    ],
+    "nipple_left": [
+      -0.1061,
+      1.4497,
+      0.1343
+    ],
+    "nipple_right": [
+      0.0668,
+      1.4457,
+      0.1375
+    ],
+    "nipple_midpoint": [
+      0.0,
+      1.4477,
+      0.1359
+    ],
+    "mal_left": [
+      -0.2055,
+      1.4418,
+      0.0354
+    ],
+    "mal_right": [
+      0.2004,
+      1.5047,
+      0.0259
+    ],
+    "shoulder_left": [
+      -0.0825,
+      1.6915,
+      0.0747
+    ],
+    "shoulder_right": [
+      0.0432,
+      1.6905,
+      0.0472
+    ]
+  },
+  "measurements": {
+    "sn_to_imf_mm": 310.9,
+    "sn_to_nipple_mm": 278.5,
+    "nipple_to_imf_mm": 32.4,
+    "nipple_span_mm": 172.9,
+    "imf_width_mm": 375.4,
+    "mal_span_mm": 405.9,
+    "proj_depth_left_mm": 134.3,
+    "proj_depth_right_mm": 137.5,
+    "nipple_asym_y_mm": 4.0,
+    "nipple_asym_z_mm": 3.2
+  },
+  "meta": {
+    "mesh": "AthleticWomanHOH.obj",
+    "vertex_count": 280447,
+    "face_count": 123948,
+    "detected_at": "2026-05-12T10:55:44"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "scan_id": "A-pose",
+  "generated": "2026-05-13T11:18:00",
+  "landmarks": {
+    "suprasternal_notch": [
+      -0.0163,
+      1.4405,
+      0.0766
+    ],
+    "imf_left": [
+      -0.1654,
+      1.1914,
+      0.0033
+    ],
+    "imf_right": [
+      0.1333,
+      1.1914,
+      0.0033
+    ],
+    "imf_midpoint": [
+      0.0,
+      1.1886,
+      -0.049
+    ],
+    "nipple_left": [
+      -0.0751,
+      1.2241,
+      0.1104
+    ],
+    "nipple_right": [
+      0.0294,
+      1.2241,
+      0.1105
+    ],
+    "nipple_midpoint": [
+      0.0,
+      1.2241,
+      0.1104
+    ],
+    "uPA_left": [
+      -0.0751,
+      1.2376,
+      0.1004
+    ],
+    "uPA_right": [
+      0.0359,
+      1.2376,
+      0.1003
+    ],
+    "mal_left": [
+      -0.1665,
+      1.2567,
+      0.0033
+    ],
+    "mal_right": [
+      0.1665,
+      1.2893,
+      -0.0093
+    ],
+    "shoulder_left": [
+      -0.0359,
+      1.4092,
+      0.0261
+    ],
+    "shoulder_right": [
+      0.0393,
+      1.4069,
+      -0.0326
+    ]
+  },
+  "_meta": {
+    "mesh": "A-pose.obj",
+    "vertex_count": 62655,
+    "face_count": 201418,
+    "detected_at": "2026-05-13T11:17:51",
+    "_imf_std_peak": 30.58,
+    "_imf_method": "angular_std_sweep"
+  }
+}

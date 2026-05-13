@@ -64,11 +64,16 @@ class Gate3Circumference(BaseGate):
     ) -> MeasurementResult:
 
         measurements: Dict[str, Optional[float]] = {
-            "underbust_circ_mm":   None,
-            "bust_circ_mm":        None,
-            "band_size_inches":    None,
-            "rib_cage_width_mm":   None,
-            "rib_cage_ap_depth_mm": None,
+            "underbust_circ_mm":        None,
+            "bust_circ_mm":             None,
+            "band_size_inches":         None,
+            "rib_cage_width_mm":        None,
+            "rib_cage_ap_depth_mm":     None,
+            "underbust_area_mm2":       None,
+            "underbust_area_left_mm2":  None,
+            "underbust_area_right_mm2": None,
+            "waist_circ_mm":            None,
+            "waist_y_mm":               None,
         }
 
         try:
@@ -100,6 +105,23 @@ class Gate3Circumference(BaseGate):
 
             if bt_circ is not None:
                 measurements["bust_circ_mm"] = round(bt_circ, 1)
+
+            # ── Shoelace cross-section area (underbust) ────────────────────
+            ub_lines = self._slice_segments(mesh, y_underbust, torso_hw)
+            if ub_lines is not None and len(ub_lines) >= self.MIN_SEGMENTS_FALLBACK:
+                total_area = self._shoelace_area(ub_lines)
+                if total_area is not None:
+                    measurements["underbust_area_mm2"] = round(total_area, 1)
+                left_area, right_area = self._shoelace_bilateral(ub_lines)
+                if left_area is not None:
+                    measurements["underbust_area_left_mm2"]  = round(left_area,  1)
+                    measurements["underbust_area_right_mm2"] = round(right_area, 1)
+
+            # ── Waist locator (scan downward from underbust) ───────────────
+            waist_circ, waist_y = self._waist_locator(mesh, y_underbust, torso_hw)
+            if waist_circ is not None:
+                measurements["waist_circ_mm"] = round(waist_circ, 1)
+                measurements["waist_y_mm"]    = round(waist_y * MM, 1)
 
             # ── Confidence & status ────────────────────────────────────────
             status, failure_code, confidence = self._assess(n_ub, n_bt)
@@ -200,3 +222,120 @@ class Gate3Circumference(BaseGate):
             return "FAIL", "UNDERBUST_SLICE_EMPTY", 0.0
 
         return "FAIL", "BUST_SLICE_EMPTY", 0.0
+
+    # ── Shoelace / area helpers ───────────────────────────────────────────────
+
+    def _slice_segments(
+        self,
+        mesh: trimesh.Trimesh,
+        y_level: float,
+        torso_hw: float,
+    ) -> Optional[np.ndarray]:
+        """Return filtered (N,2,3) segments at y_level, or None."""
+        plane_origin = np.array([0.0, y_level, 0.0])
+        plane_normal = np.array([0.0, 1.0,    0.0])
+        lines = trimesh.intersections.mesh_plane(mesh, plane_normal, plane_origin)
+        if lines is None or len(lines) == 0:
+            return None
+        mask = (
+            (np.abs(lines[:, 0, 0]) <= torso_hw) &
+            (np.abs(lines[:, 1, 0]) <= torso_hw)
+        )
+        lines = lines[mask]
+        return lines if len(lines) >= self.MIN_SEGMENTS_FALLBACK else None
+
+    @staticmethod
+    def _assemble_polygon(lines: np.ndarray) -> Optional[np.ndarray]:
+        """
+        Chain (N,2,3) unordered segments into an ordered (M,3) polygon
+        by greedy nearest-endpoint traversal.
+        Returns None if the result has fewer than 10 vertices.
+        """
+        if lines is None or len(lines) == 0:
+            return None
+        # Use only XZ plane (Y is constant on the slice)
+        segs = lines[:, :, [0, 2]].copy()   # (N,2,2)
+        used = np.zeros(len(segs), dtype=bool)
+        ordered = [segs[0, 0].copy()]
+        cur = segs[0, 1].copy()
+        used[0] = True
+        for _ in range(len(segs) - 1):
+            remaining = np.where(~used)[0]
+            if len(remaining) == 0:
+                break
+            # Both endpoints of remaining segments
+            pts_a = segs[remaining, 0]   # (R,2)
+            pts_b = segs[remaining, 1]   # (R,2)
+            dists_a = np.linalg.norm(pts_a - cur, axis=1)
+            dists_b = np.linalg.norm(pts_b - cur, axis=1)
+            best_a  = dists_a.min()
+            best_b  = dists_b.min()
+            if best_a <= best_b:
+                idx = remaining[dists_a.argmin()]
+                ordered.append(segs[idx, 0].copy())
+                cur = segs[idx, 1].copy()
+            else:
+                idx = remaining[dists_b.argmin()]
+                ordered.append(segs[idx, 1].copy())
+                cur = segs[idx, 0].copy()
+            used[idx] = True
+        polygon = np.array(ordered)  # (M,2)  in XZ
+        return polygon if len(polygon) >= 10 else None
+
+    def _shoelace_area(self, lines: np.ndarray) -> Optional[float]:
+        """Compute cross-section area (mm²) via Shoelace on the XZ polygon."""
+        polygon = self._assemble_polygon(lines)
+        if polygon is None:
+            return None
+        x, z = polygon[:, 0], polygon[:, 1]
+        area_m2 = 0.5 * abs(float(np.dot(x, np.roll(z, -1)) - np.dot(z, np.roll(x, -1))))
+        return area_m2 * MM * MM  # m² → mm²
+
+    def _shoelace_bilateral(
+        self, lines: np.ndarray
+    ) -> "Tuple[Optional[float], Optional[float]]":
+        """
+        Split the underbust segments at X=0 midline and compute Shoelace
+        area for left (X<0) and right (X>0) halves separately.
+        """
+        if lines is None or len(lines) == 0:
+            return None, None
+        # Left half: segments where both endpoints have X ≤ 0
+        mask_l = (lines[:, 0, 0] <= 0) & (lines[:, 1, 0] <= 0)
+        # Right half: segments where both endpoints have X ≥ 0
+        mask_r = (lines[:, 0, 0] >= 0) & (lines[:, 1, 0] >= 0)
+        left_lines  = lines[mask_l]
+        right_lines = lines[mask_r]
+        if len(left_lines) < self.MIN_SEGMENTS_FALLBACK or len(right_lines) < self.MIN_SEGMENTS_FALLBACK:
+            return None, None
+        area_l = self._shoelace_area(left_lines)
+        area_r = self._shoelace_area(right_lines)
+        if area_l is None or area_r is None:
+            return None, None
+        return area_l, area_r
+
+    def _waist_locator(
+        self,
+        mesh: trimesh.Trimesh,
+        y_start: float,
+        torso_hw: float,
+        step_m: float = 0.005,   # 5 mm steps
+        max_drop_m: float = 0.25, # scan at most 250 mm below underbust
+    ) -> "Tuple[Optional[float], Optional[float]]":
+        """
+        Scan downward from y_start to find the narrowest lateral X span —
+        the waist.  Returns (waist_circ_mm, waist_y_m) or (None, None).
+        """
+        best_circ  = None
+        best_y     = None
+        best_width = float("inf")
+        y = y_start - step_m
+        y_floor = y_start - max_drop_m
+        while y >= y_floor:
+            circ, width, _, n = self._slice_level(mesh, y, torso_hw)
+            if circ is not None and width < best_width:
+                best_width = width
+                best_circ  = circ
+                best_y     = y
+            y -= step_m
+        return best_circ, best_y

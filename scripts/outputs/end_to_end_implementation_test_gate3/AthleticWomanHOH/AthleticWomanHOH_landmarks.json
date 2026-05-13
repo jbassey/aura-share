@@ -1,0 +1,79 @@
+{
+  "scan_id": "AthleticWomanHOH",
+  "generated": "2026-05-13T12:05:29",
+  "landmarks": {
+    "suprasternal_notch": [
+      -0.0204,
+      1.7262,
+      0.1298
+    ],
+    "imf_left": [
+      -0.2004,
+      1.412,
+      0.0825
+    ],
+    "imf_right": [
+      0.175,
+      1.4104,
+      0.0354
+    ],
+    "imf_midpoint": [
+      0.0,
+      1.4153,
+      -0.0118
+    ],
+    "nipple_left": [
+      -0.1061,
+      1.4497,
+      0.1343
+    ],
+    "nipple_right": [
+      0.0668,
+      1.4457,
+      0.1375
+    ],
+    "nipple_midpoint": [
+      0.0,
+      1.4477,
+      0.1359
+    ],
+    "uPA_left": [
+      -0.1375,
+      1.4654,
+      0.114
+    ],
+    "uPA_right": [
+      0.0197,
+      1.4654,
+      0.114
+    ],
+    "mal_left": [
+      -0.2055,
+      1.4418,
+      0.0354
+    ],
+    "mal_right": [
+      0.2004,
+      1.5047,
+      0.0259
+    ],
+    "shoulder_left": [
+      -0.0825,
+      1.6915,
+      0.0747
+    ],
+    "shoulder_right": [
+      0.0432,
+      1.6905,
+      0.0472
+    ]
+  },
+  "_meta": {
+    "mesh": "AthleticWomanHOH.obj",
+    "vertex_count": 280447,
+    "face_count": 123948,
+    "detected_at": "2026-05-13T12:04:57",
+    "_imf_std_peak": 32.71,
+    "_imf_method": "angular_std_sweep"
+  }
+}

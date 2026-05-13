@@ -1,8 +1,7 @@
-# AURA Project - Scan-to-Manufacture Pipeline
-## Modular Knowledge Architecture & Manifold System
+﻿# AURA â€” Scan-to-Manufacture Bra Blueprint Pipeline
 
-**Project Status:** MVP Phase 1 (April 20, 2026)  
-**Last Updated:** April 20, 2026  
+**Status:** MVP Phase 1, Sprint 7 in progress  
+**Last Updated:** May 13, 2026  
 **Lead:** Data Science Team  
 **Visibility:** Internal (Team + Manufacturing Partner)
 
@@ -10,382 +9,224 @@
 
 ## What This Is
 
-The Aura project takes a 3D body scan and produces a precision bra blueprint for manufacturing. This directory contains the:
+Aura takes a raw 3D body scan (OBJ file) and produces a precision bra manufacturing blueprint with no manual measurements.  The pipeline runs fully automatically from a single command.
 
-1. **End-to-end pipeline code** (scripts/, tests/, outputs/)
-2. **Project documentation** using the Three-Manifold System
-3. **Manufacturing integration** (JSON Tech Packs for factory)
-4. **Reference datasets** (geometry validation, measurement baselines)
-
-The Three-Manifold System is our approach to keeping knowledge organized, discoverable, and actionable as the team scales.
+**Current coverage:** 55 / 100 fit system features computed from geometry alone.
 
 ---
 
-## Canonical Location
+## Quick Start â€” Generate an End-to-End Pack
 
-The `my docs/copilot/` directory is the canonical home for all manifold files and project notes.
+**Prerequisites:** Conda environment, Python 3.9+, packages in `requirements.txt`.
 
-- Active manifold documents and related notes live in `my docs/copilot/`
-- The root `README.md` is the entry point that points to that documentation set
-- A full comparison is preserved in `my docs/copilot/MANIFOLD_SYNC_REPORT_2026-04-20.md`
+```powershell
+# From the project root:
+cd "c:\Users\bassey\Documents\first genesis projects\aura"
+$env:PYTHONIOENCODING = "utf-8"
+python scripts/tooling/gen_end_to_end_packs.py 2>&1 | Tee-Object -FilePath "scripts/outputs/run.log"
+```
 
----
+This processes all 4 test meshes in `sample objs/` and writes output packs to `scripts/outputs/end_to_end_implementation_test/`.
 
-## The Three Manifolds - A Quick Orientation
+To target a different output folder, edit `OUT_ROOT` at the top of `gen_end_to_end_packs.py`:
+```python
+OUT_ROOT = _SCRIPTS / "outputs" / "end_to_end_implementation_test_phase2"
+```
 
-### **Manifold 1: Informal Dialogue Log** (`my docs/copilot/manifold1_informal.txt`)
-
-***Who should read this?*** Project leads, stakeholders, anyone asking "Where are we really?"
-
-**What it contains:**
-- The project story in plain language (no jargon)
-- What is settled and what is still open
-- Gut-level assessment of risks and progress
-- Major milestones and gate decisions (past and upcoming)
-- Direct, first-person narrative (written as if pasted directly into a status email)
-
-**How to use it:**
-- When onboarding a new team member, start here
-- When you need to understand project context without reading code
-- When decisions need ratification from non-technical stakeholders
-- When you're auditing the project and want the real story
-
-**Example narrative:** *"I am the Lead Data Scientist. The job in plain terms is to take a 3D scan... hand the factory a blueprint precise enough to cut fabric from."*
+**To detect landmarks only (single mesh):**
+```powershell
+python scripts/tooling/detect_landmarks.py --mesh "sample objs/T-pose.obj"
+python scripts/tooling/detect_landmarks.py --all    # all meshes in sample objs/
+```
 
 ---
 
-### **Manifold 2: Technical Implementation Runbook** (`my docs/copilot/manifold2_technical.txt`)
-
-***Who should read this?*** Engineers, QA, anyone implementing or debugging actual code
-
-**What it contains:**
-- Five-stage pipeline architecture
-- Class definitions and their responsibilities
-- Data flow through each stage
-- Error handling patterns
-- Operational procedures (how to process a scan, add a measurement, investigate discrepancies)
-- Known edge cases and how we handle them
-- Current sprint status
-
-**How to use it:**
-- Before writing code, check if there's a pattern here
-- When debugging a measurement, follow the procedures
-- When adding a new feature, understand the data contracts
-- When onboarding a backend/ML engineer
-- When integrating with the factory or external systems
-
-**Example:** *"MeasurementObject holds all extracted measurements for one scan. All measurements must have ±5mm uncertainty. Landmarks must be finite (no NaN). All ratios must be positive and anatomically plausible."*
-
----
-
-### **Manifold 3: Design Decisions and Rationale** (`my docs/copilot/manifold3_decisions.txt`)
-
-***Who should read this?*** Technical leadership, architects, anyone asking "Why did we build it THIS way?"
-
-**What it contains:**
-- Major architectural decisions (why five-stage pipeline vs. alternatives)
-- Trade-offs and what we chose to defer
-- Fallibility analysis ("what could go wrong with this design?")
-- Long-term implications
-- Rejected ideas and why
-- Assumptions we're betting on and how we'll validate them
-
-**How to use it:**
-- When re-evaluating whether a past decision still makes sense
-- When a new requirement conflicts with the design, understand the original rationale
-- When presenting to manufacturing partner or investors (understand the "why" behind choices)
-- When proposing changes to Stage 3 or Stage 4 (those are the most open questions)
-- When team members disagree on approach, use this as reference
-
-**Example:** *"We are relying on FitMatch for scans but building our own Geometric Auditor. Why? Risk mitigation: if the bra doesn't fit, we can pinpoint whether FitMatch gave bad landmarks, our math is wrong, or Maddie's offset was wrong."*
-
----
-
-## Why This System?
-
-### The Problem It Solves
-
-As teams scale, knowledge gets lost:
-- **Why** decisions were made fades after 3 months
-- **What's** open vs. closed becomes unclear
-- **How** to add a feature requires asking veterans
-- Onboarding takes weeks instead of days
-
-### The Three Manifolds Solution
-
-- **Manifold 1 (Informal)** = "*Where are we?*" — accessible, narrative, human
-- **Manifold 2 (Technical)** = "*How do we build?*" — precise, operational, code-aligned
-- **Manifold 3 (Decisions)** = "*Why did we choose this?*" — architectural rationale, fallibility analysis
-
-Together, they are more maintainable than a single 200-page design doc, more complete than scattered Slack messages and JIRA tickets, and more discoverable than code comments alone.
-
----
-
-## Directory Structure
+## Repository Structure
 
 ```
 aura/
-├── README.md                       # This file
-│
-├── my docs/
-│   └── copilot/
-│       ├── MANIFOLD_SYNC_REPORT_2026-04-20.md  # Diff report from consolidation work
-│       ├── manifold1_informal.txt              # Project story and current status
-│       ├── manifold2_formal.txt                # Formal stage-2 synthesis
-│       ├── manifold2_technical.txt             # Implementation patterns and procedures
-│       ├── manifold3_decisions.txt             # Design rationale and trade-offs
-│       ├── manifold3_todo.txt                  # Strategic roadmap and open action items
-│       ├── manifold4_slidedeck.txt             # Team presentation deck content + speaking script
-│       ├── manifold4_slidedeck_cto.txt         # CTO-focused slide deck variant
-│       ├── manifold4_slidedeck_statusupdate.txt # Status update slide deck variant
-│       ├── manifold5_code_index.txt            # Codebase index and implementation map
-│       ├── manifold6_qa.txt                    # Running Q&A and conceptual clarifications
-│       ├── manifold7_fitgraph_spec.txt         # Fit graph contract and payload spec
-│       ├── manifold8_full_session_timeline.txt # Session timeline and chronology
-│       ├── MODULAR_REFACTOR_NOTES.txt          # Modular refactor notes
-│       └── SESSION_HANDOFF.txt                 # Session handoff notes
-│
-├── scripts/
-│   ├── app.py                      # Canonical CLI entrypoint for fit graph extraction
-│   ├── fit_graph.py                # Stage 2 payload builder (legacy integrator)
-│   ├── auditors/                   # Stage 1 geometric audit modules
-│   ├── validators/                 # Landmark and mesh validation modules
-│   ├── gates/                      # Class-based gate implementations
-│   ├── extractors/                 # Functional gate extractor modules
-│   ├── services/                   # Orchestration and payload persistence
-│   ├── tooling/                    # Sprint and PDF helper scripts
-│   └── outputs/                    # Generated JSON payloads and reports
-│
-├── tests/
-│   ├── test_stage1.py              # Geometric auditor tests
-│   ├── test_stage2.py              # Fit graph extraction tests
-│   └── fixtures/                   # Test data
-│
-├── input_scans/                    # Incoming OBJ files from FitMatch
-├── measurements/                   # Extracted measurement JSONs
-├── audit/                          # Gate validation reports
-├── reference_scans/                # Baseline body scans
-│
-└── sample_objs/                    # Sample geometries for reference
+â”œâ”€â”€ README.md                            â€” this file
+â”œâ”€â”€ sample objs/                         â€” 4 test meshes (T-pose, A-pose, FitWomanHOH, AthleticWomanHOH)
+â”‚
+â”œâ”€â”€ scripts/
+â”‚   â”œâ”€â”€ tooling/
+â”‚   â”‚   â”œâ”€â”€ gen_end_to_end_packs.py      â€” MAIN ENTRY POINT: runs full pipeline for all meshes
+â”‚   â”‚   â”œâ”€â”€ detect_landmarks.py          â€” landmark detector (standalone use)
+â”‚   â”‚   â””â”€â”€ ...                          â€” export helpers, visualisation tools
+â”‚   â”‚
+â”‚   â”œâ”€â”€ gates/
+â”‚   â”‚   â”œâ”€â”€ base_gate.py                 â€” BaseGate abstract class
+â”‚   â”‚   â”œâ”€â”€ gate1_apex.py                â€” Gate 1: upper pole apex + breast projection
+â”‚   â”‚   â”œâ”€â”€ gate2_imf_arc.py             â€” Gate 2: IMF arc length + curvature radius
+â”‚   â”‚   â”œâ”€â”€ gate3_circumference.py       â€” Gate 3: circumference slicer + Shoelace area + waist
+â”‚   â”‚   â””â”€â”€ gate4_shoulder.py            â€” Gate 4: shoulder/strap anchor geometry
+â”‚   â”‚
+â”‚   â”œâ”€â”€ extractors/                      â€” low-level geometry extractors (used by gates)
+â”‚   â”œâ”€â”€ adapters/                        â€” comfort spec builder (cs_* fields)
+â”‚   â”œâ”€â”€ services/
+â”‚   â”‚   â””â”€â”€ fit_graph_service.py         â€” GateExecutor: runs all gates, aggregates output
+â”‚   â”œâ”€â”€ validators/
+â”‚   â”‚   â””â”€â”€ landmark_validator.py        â€” plausibility checks on detected landmarks
+â”‚   â”œâ”€â”€ models/                          â€” MeasurementResult, DiagnosticContract dataclasses
+â”‚   â””â”€â”€ outputs/                         â€” all generated output files (gitignored by default)
+â”‚
+â”œâ”€â”€ my docs/copilot/                     â€” project manifolds and session notes (canonical docs)
+â””â”€â”€ aura drive documents/                â€” source xlsx and reference data
 ```
 
 ---
 
-## Canonical Command Quick Reference
+## Pipeline Architecture
 
-Use these commands from the repository root (`aura/`).
+Each scan goes through 4 stages:
+
+```
+OBJ mesh
+  â”‚
+  â–¼
+[1] detect_landmarks.py
+      â†’ 13 named points (suprasternal notch, IMF L/R/mid, nipple L/R/mid,
+         UPA L/R, MAL L/R, shoulder L/R)
+      â†’ 16 derived measurements (sn_to_imf_mm, projection_depth, fullness_ratio, ...)
+  â”‚
+  â–¼
+[2] landmark_validator.py
+      â†’ plausibility checks (anatomical ratio bounds, symmetry guards)
+      â†’ verdict: PASS / SOFT_FLAG / HARD_REJECT
+  â”‚
+  â–¼
+[3] fit_graph_service.py  (GateExecutor)
+      â†’ Gate 1  â€” apex + projection depth
+      â†’ Gate 2  â€” IMF arc + curvature radius
+      â†’ Gate 3  â€” underbust/bust circumference, Shoelace area, waist, AP depth
+      â†’ Gate 4  â€” shoulder/strap angles
+      â†’ aggregated fit_graph.json with all gate measurements + diagnostics
+  â”‚
+  â–¼
+[4] adapter_base.py / adapter_generic.py
+      â†’ builds comfort spec (cs_* canonical fields)
+      â†’ writes 8 output files per scan (see below)
+```
+
+---
+
+## Output Files Per Scan
+
+Each scan folder under the output root contains:
+
+| File | Contents |
+|------|----------|
+| `<scan>_landmarks.json` | 13 detected landmark points [X,Y,Z] in metres |
+| `<scan>_landmark_measurements.json` | 16 derived inter-landmark measurements in mm |
+| `<scan>_validation.json` | landmark plausibility verdict + rule details |
+| `<scan>_fit_graph.json` | all gate outputs + diagnostics (PASS/FALLBACK/FAIL per gate) |
+| `<scan>_comfort_spec.json` | canonical `cs_*` comfort spec dict |
+| `<scan>_comfort_spec.xlsx` | Excel tech pack (GREEN = live, YELLOW = deferred) |
+| `<scan>_comfort_spec.pdf` | PDF version of tech pack |
+| `<scan>_100pt_fit_system.xlsx` | 100-pt fit system sheet with computed values in column H |
+
+Root-level files in each output folder:
+- `_pack_index.json` â€” summary index across all 4 scans
+- `LANDMARK_REFERENCE.txt` â€” landmark algorithm reference (how each point was detected)
+- `manifold_end_to_end_test.txt` â€” technical session manifold
+- `manifold_end_to_end_slidedeck.txt` â€” presentation slide deck
+
+---
+
+## Gate Architecture
+
+All gates inherit from `BaseGate` (`scripts/gates/base_gate.py`):
+```python
+class BaseGate:
+    def extract(self, mesh: trimesh.Trimesh, landmarks: dict) -> MeasurementResult: ...
+```
+
+`MeasurementResult` wraps a `measurements` dict and a `DiagnosticContract`:
+```python
+DiagnosticContract(
+    status      = "PASS" | "FALLBACK" | "FAIL" | "DEFERRED",
+    failure_code = str | None,
+    method       = str,
+    confidence   = float,   # 0.0 â€“ 1.0
+    details      = dict,
+)
+```
+
+| Gate | Class | Key output fields |
+|------|-------|-------------------|
+| Gate 1 | `Gate1Apex` | `projection_depth_left/right_mm`, `base_height_left/right_mm` |
+| Gate 2 | `Gate2IMFArc` | `imf_arc_left/right_mm`, `imf_curvature_radius_left/right_mm` |
+| Gate 3 | `Gate3Circumference` | `underbust_circ_mm`, `bust_circ_mm`, `band_size_inches`, `rib_cage_width_mm`, `rib_cage_ap_depth_mm`, `underbust_area_mm2`, `waist_circ_mm`, `waist_y_mm` |
+| Gate 4 | `Gate4Shoulder` | `strap_angle_left/right_deg` |
+
+---
+
+## 100-Point Fit System Coverage
+
+The `100pt_fit_system.xlsx` maps all 100 fit features.  Column H shows the computed value (GREEN) or blocker reason (YELLOW/RED).
+
+| Output Folder | GREEN | Notes |
+|---------------|-------|-------|
+| `end_to_end_implementation_test/` | 9 / 100 | Gates 1+2+4 baseline |
+| `end_to_end_implementation_test_gate3/` | 30 / 100 | + Gate 3 + AP depth |
+| `end_to_end_implementation_test_gate3_v2/` | 39 / 100 | + 9 IDs from audit |
+| `end_to_end_implementation_test_phase2/` | 55 / 100 | + Shoelace, waist, IMF curvature |
+
+**Next sprint targets (Sprint 7):**
+- IDs 17/18 â€” breast root boundary detection (+6 cascade IDs)
+- IDs 81â€“86 â€” Gate 4 strap angles (cup-top attachment point required)
+- IDs 30/31 â€” geodesic SNâ†’nipple path
+- IDs 73/74 â€” IMF surface mean curvature
+
+**Phase 2 ceiling (~59 total):** features blocked on volumetric data, clinical context, or biomechanical models not recoverable from surface mesh geometry alone.
+
+---
+
+## Coordinate System
+
+- **Y-up:** Y increases toward the head.  Y=0 is the mesh's lowest point (feet).
+- **Z anterior:** Z positive points toward the viewer (anterior / front of body).
+- **X lateral:** X negative = body's left side.  X=0 is the body midline by construction (mesh is centred during body frame normalisation).
+- **Units:** metres in all JSON files.  Multiply Ã— 1000 for mm.
+
+---
+
+## Key Commands Reference
 
 ```powershell
-# (Optional) use the project environment
-conda activate aura
+# Full pipeline â€” all 4 meshes â†’ baseline folder
+$env:PYTHONIOENCODING="utf-8"
+python scripts/tooling/gen_end_to_end_packs.py 2>&1 | Tee-Object "scripts/outputs/run.log"
 
-# Stage 1 mesh audit
-python scripts/validators/mesh_auditor.py --no-images
+# Landmark detection only â€” single mesh
+python scripts/tooling/detect_landmarks.py --mesh "sample objs/T-pose.obj"
 
-# Stage 1 geometric auditor (demo landmarks)
-python scripts/auditors/geometric_auditor.py --mesh "sample objs/FitWomanHOH.obj" --demo --no-images
+# Landmark detection â€” all sample meshes
+python scripts/tooling/detect_landmarks.py --all
 
-# Stage 2 fit graph extraction via canonical app entrypoint
-python scripts/app.py --mesh "sample objs/FitWomanHOH.obj" --demo --verbose
+# Clear Python cache before running (if you see stale import errors)
+Get-ChildItem -Path "scripts" -Recurse -Filter "*.pyc" | Remove-Item -Force
+Get-ChildItem -Path "scripts" -Recurse -Filter "__pycache__" -Directory | Remove-Item -Recurse -Force
 
-# Sprint workbook status checks and updates
-python scripts/tooling/check_sprint_fitgraph.py
-python scripts/tooling/update_sprint.py
-
-# Documentation exports
-python scripts/tooling/export_deck_pdf.py --deck statusupdate
-python scripts/tooling/export_status_pdf.py
-
-# Local manifold backup
-powershell -ExecutionPolicy Bypass -File scripts/tooling/backup_my_docs.ps1
+# Count GREEN rows in a 100pt xlsx
+python -c "import openpyxl; wb=openpyxl.load_workbook('scripts/outputs/end_to_end_implementation_test_phase2/T-pose/T-pose_100pt_fit_system.xlsx'); ws=wb.active; print(sum(1 for r in range(2,102) if ws.cell(r,8).fill.fgColor.rgb=='00C6EFCE'), '/ 100 GREEN')"
 ```
 
 ---
 
-## Quick Start for New Team Members
+## Documentation
 
-### I'm a Data Scientist
-1. Read [my docs/copilot/manifold1_informal.txt](my%20docs/copilot/manifold1_informal.txt) (15 min) to understand the project story
-2. Skim [my docs/copilot/manifold3_decisions.txt](my%20docs/copilot/manifold3_decisions.txt) section on "Squish Factor Problem" (10 min) — this is the ML piece
-3. Then read [my docs/copilot/manifold2_technical.txt](my%20docs/copilot/manifold2_technical.txt) Stage 4 section (planning work for your sprint)
+Project documentation uses the Three-Manifold System, stored in `my docs/copilot/`:
 
-### I'm a Backend Engineer  
-1. Read [my docs/copilot/manifold1_informal.txt](my%20docs/copilot/manifold1_informal.txt) (15 min) for context
-2. Go straight to [my docs/copilot/manifold2_technical.txt](my%20docs/copilot/manifold2_technical.txt) — this is your reference manual
-3. Understand the five-stage data flow and the class definitions for MeasurementObject
-4. Look at the operational procedures (Procedure 1: "Processing a New Scan") to understand the end-to-end workflow
+| File | Audience | Contents |
+|------|----------|----------|
+| `manifold1_informal.txt` | Project leads, stakeholders | Plain-language project story, status, risks |
+| `manifold2_formal.txt` | Engineering, QA | Pipeline architecture, class contracts, data flow |
+| `manifold2_technical.txt` | Engineers implementing/debugging | Runbook, procedures, known edge cases |
+| `manifold3_decisions.txt` | All | Key design decisions and rationale |
+| `manifold3_todo.txt` | Team | Active todo list and sprint backlog |
+| `manifold5_code_index.txt` | Engineers | File-by-file code index |
+| `manifold6_qa.txt` | QA | Known issues, test cases, validation status |
+| `manifold7_fitgraph_spec.txt` | Engineers | FitGraph data contract specification |
 
-### I'm a Manufacturing Partner
-1. Read [my docs/copilot/manifold1_informal.txt](my%20docs/copilot/manifold1_informal.txt) (15 min) — understand our constraints
-2. Read [my docs/copilot/manifold2_technical.txt](my%20docs/copilot/manifold2_technical.txt) "Stage 5: Manufacturing Interface" section only
-3. Read [my docs/copilot/manifold3_decisions.txt](my%20docs/copilot/manifold3_decisions.txt) "Decision on Privacy Layer" and "Tolerance and Acceptance Criteria" sections
-4. We will hand you a JSON Tech Pack. That document describes the format.
-
-### I'm Reviewing/Auditing the Project
-1. Read [my docs/copilot/manifold1_informal.txt](my%20docs/copilot/manifold1_informal.txt) (15 min) — get the narrative
-2. Read [my docs/copilot/manifold3_decisions.txt](my%20docs/copilot/manifold3_decisions.txt) "Assumptions We Are Betting On" (10 min)
-3. Read the same document's "Roadmap Alignment" section (5 min)
-4. Spot-check: pick a stage, read its tests in `tests/`, and validate it works as described in Manifold 2
-
----
-
-## Current Status (April 20, 2026)
-
-### Completed ✅
-- **Stage 1 Ingestion & Validation**: Geometric auditor fully built and tested
-- **Stage 2 Feature Extraction**: Gates 1-3 complete (anatomical, occlusion, geometric)
-- **Modular Architecture**: Refactored for team scalability and maintainability
-
-### In Progress 🔄
-- Expanding Contextual Offset Table (currently 3 entries, targeting 10+ by end of Sprint 2)
-- Privacy layer decision (Option A: independent pipelines vs. Option B: registration)
-- Initial FitMatch integration (receiving first batch of scans)
-
-### Deferred / Planned ⏳
-- **Stage 2 Gate 4**: Contextual Fit Reality Check → Sprint 7 (needs real fit feedback first)
-- **Stage 3**: Privacy Layer → Early May (after architecture decision)
-- **Stage 4**: Contextual Refinement (Maddie integration) → Sprint 3-4
-- **Stage 5**: Manufacturing Tech Pack generation → Sprint 4
-
-### Known Gaps 🚧
-- Reference database not yet built (required for Gate 3 validation)
-- Contextual Offset Table too small for confident deployment
-- Manufacturing partner integration not yet live
-
----
-
-## Key Metrics & Gates
-
-### MVP Tolerance Standard
-- Measurements must be within **±5mm** of ground truth
-- This is 2x tighter than typical commercial bra manufacturing (±10mm)
-- Band tension is sensitive to ±3-5mm circumference error
-
-### Finish Line: 50-Bra Run
-- **Target:** 90% of bras fit within intended comfort range
-- **Validation:** Return rate + customer survey
-- **Timeline:** Sprints 5-6
-- **Failure criteria:** Fit failures due to AI measurements being off >10mm
-
-### Gate Decisions (Past)
-- ✅ Meshes are valid OBJ format with proper connectivity
-- ✅ Landmarks exist and are anatomically plausible
-- ✅ No significant occlusions detected
-- ✅ Body proportions are within expected distribution
-
----
-
-## Architecture: Five-Stage Pipeline
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│ STAGE 1: INGESTION & VALIDATION                                │
-│ Input: OBJ file + metadata | Output: Validated mesh + audit   │
-│ Status: ✅ COMPLETE                                             │
-└──────────────────────┬──────────────────────────────────────────┘
-                       ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ STAGE 2: FEATURE EXTRACTION (Fit Graph)                        │
-│ Input: Mesh + landmarks | Output: Measurements ± 5mm           │
-│ Status: ✅ Gates 1-3 COMPLETE | ⏳ Gate 4 deferred to Sprint 7 │
-└──────────────────────┬──────────────────────────────────────────┘
-                       ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ STAGE 3: PRIVACY LAYER (Unresolved)                            │
-│ Input: Measurements | Output: Silhouette + secure production   │
-│ Decision: Option A (independent) vs. Option B (registration)   │
-│ Status: ⏳ DECISION PENDING (End of Sprint 2)                   │
-└──────────────────────┬──────────────────────────────────────────┘
-                       ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ STAGE 4: CONTEXTUAL REFINEMENT (Maddie)                        │
-│ Input: Measurements + user comfort data | Output: Offsets      │
-│ Status: 🚧 SKELETON ONLY (3 offset entries, targeting 15+)     │
-└──────────────────────┬──────────────────────────────────────────┘
-                       ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ STAGE 5: MANUFACTURING INTERFACE                               │
-│ Input: Comfort Spec | Output: JSON Tech Pack (25-30            │
-│        measurements, tolerances, BOM)                          │
-│ Status: 🚧 NOT STARTED                                          │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-Each stage has clear input/output contracts. Failures in one stage don't corrupt downstream. This is intentional.
-
----
-
-## The Three Critical Questions
-
-Every design choice in this system stems from three questions:
-
-1. **"What could go wrong?"** — Manifold 2 (Fallibility)
-2. **"Why this approach and not another?"** — Manifold 3 (Design Rationale)
-3. **"Where are we NOW?"** — Manifold 1 (Current Status)
-
-When you're uncertain, go to the relevant manifold.
-
----
-
-## How to Contribute
-
-### Adding a New Measurement
-1. Read [my docs/copilot/manifold2_technical.txt](my%20docs/copilot/manifold2_technical.txt) under "Procedure 2: Adding a New Measurement"
-2. Update MeasurementObject class definition
-3. Implement calculation in stage2_fit_graph.py
-4. Add tests (tests/test_stage2.py)
-5. Validate on 5 reference scans
-
-### Investigating a Fit Discrepancy
-1. Read [my docs/copilot/manifold2_technical.txt](my%20docs/copilot/manifold2_technical.txt) under "Procedure 4: Investigating a Measurement Discrepancy"
-2. Pull both meshes, visualize in Meshlab
-3. Compare FitMatch landmarks manually
-4. Document findings in measurements/discrepancy_log.csv
-
-### Proposing an Architecture Change
-1. Read [my docs/copilot/manifold3_decisions.txt](my%20docs/copilot/manifold3_decisions.txt) to understand the current rationale
-2. Document your proposed change and why
-3. Present to tech lead + manufacturing partner
-4. Update the manifolds post-decision
-
----
-
-## The Team
-
-- **Lead Data Scientist**: Designing stages 1-2 (extraction), planning stage 4 (contextual logic)
-- **Backend Engineer**: Integration with FitMatch, Stage 5 (Tech Pack generation)
-- **Manufacturing Partner**: Validating Stage 5 output, providing design feedback
-- **Maddie (Contextual Logic)**: Building Stage 4 offset tables
-
----
-
-## Links to Key Documentation
-
-| Document | Purpose | Audience |
-|----------|---------|----------|
-| [my docs/copilot/manifold1_informal.txt](my%20docs/copilot/manifold1_informal.txt) | Project story, current status | Everyone |
-| [my docs/copilot/manifold2_technical.txt](my%20docs/copilot/manifold2_technical.txt) | Implementation patterns, procedures | Engineers, QA |
-| [my docs/copilot/manifold3_decisions.txt](my%20docs/copilot/manifold3_decisions.txt) | Design rationale, trade-offs | Leadership, architects |
-| `scripts/auditors/geometric_auditor.py` | Stage 1 validation code | ML engineers |
-| `scripts/app.py` | Stage 2 measurement extraction entrypoint | ML engineers |
-| `tests/test_stage1.py` | Geometric auditor tests | QA, developers |
-| `tests/test_stage2.py` | Measurement extraction tests | QA, developers |
-
----
-
-## Contact & Questions
-
-- **Project Lead**: [Name] (project overview, roadmap decisions)
-- **Tech Lead**: [Name] (technical deep dives, architecture questions)
-- **Manufacturing**: [Name] (Tech Pack format, factory integration)
-
----
-
-## License & Confidentiality
-
-This project and all documentation is confidential. Intended for Aura team and authorized manufacturing partners only.
-
----
-
-**Next Review:** May 15, 2026 (End of Sprint 2 — Privacy layer decision + Contextual Offset Table expansion)
-
+Session-specific end-to-end test manifolds live in each output folder as `manifold_end_to_end_test.txt` and `manifold_end_to_end_slidedeck.txt`.

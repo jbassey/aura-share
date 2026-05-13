@@ -1,0 +1,316 @@
+AURA PROJECT — SLIDE DECK UPDATE
+Geometry-Only Landmark Detection: Gate 3 Circumference + 100-Pt Alignment
+Session: May 13, 2026
+Audience: Engineering team + technical stakeholders
+Format: 6 slides.  Present as a follow-up to the initial end-to-end slide deck.
+Speaker: Lead Data Scientist
+
+================================================================================
+HOW TO USE THIS FILE
+================================================================================
+
+This is a DELTA presentation — not a full retelling.
+Present AFTER the initial end-to-end slide deck (12 slides).
+
+Each slide block has:
+SLIDE CONTENT:   Bullet points to put directly on the slide.
+TALKING POINTS:  Exact things to say during presentation.
+
+================================================================================
+SLIDES
+================================================================================
+
+────────────────────────────────────────────────────────────────────────────────
+Slide G1: What Changed Since Last Session
+────────────────────────────────────────────────────────────────────────────────
+SLIDE CONTENT:
+- Last session (May 12): pipeline could detect 11 landmarks, run Gate 1 + Gate 2
+    → 9/11 measurement fields live on T-pose
+    → Comfort Spec: 8/22 fields populated
+- This session (May 13) — three targeted additions:
+
+  1.  Gate 3: Horizontal circumference slicer
+      → Computes underbust + bust circumferences directly from mesh geometry
+      → Unlocks band size, rib cage width, AP depth, and rib cage ellipticity
+
+  2.  Upper Pole Apex (UPA) detection
+      → 11 → 13 landmarks, 33 → 39 coordinates
+      → Unlocks upper/lower pole heights, breast fullness ratio
+
+  3.  100-Point Fit System alignment
+      → Gate 1 projection depth updated to spec formula
+      → Bilateral apex outputs added
+      → GREEN coverage: 9 → 30 / 100
+
+- Combined result: 14/16 fit graph fields, 11/22 comfort spec fields (T-pose)
+
+TALKING POINTS:
+  Last session we ended at a clean proof-of-concept: detect landmarks from raw
+  mesh geometry, run them through Gate 1 and Gate 2, produce a partial Comfort Spec.
+
+  I said there were a few things to do before the pipeline was a genuine
+  first-pass manufacturing candidate.  Today I did three of them.
+
+  The most important is Gate 3.  Let me explain what it does and why it was the
+  next most valuable thing to build.
+
+────────────────────────────────────────────────────────────────────────────────
+Slide G2: Gate 3 — Horizontal Circumference Slicer
+────────────────────────────────────────────────────────────────────────────────
+SLIDE CONTENT:
+- What it does: slices the mesh with horizontal planes at two Y levels
+    → Underbust slice at IMF Y level
+    → Bust slice at nipple Y level
+    → Sums cross-section perimeter = circumference
+
+- Algorithm:
+    1. Y levels from existing landmarks (imf_midpoint.y, nipple_midpoint.y)
+       — no new landmarks required
+    2. trimesh.intersections.mesh_plane() → (N, 2, 3) line segments
+    3. Filter to torso X range (removes arm / leg geometry)
+    4. Circumference = sum of segment lengths (metres → mm)
+    5. Rib cage width = X span of underbust contour
+    6. Band size = round(underbust_inches + 4 / 2) × 2 → nearest even integer
+
+- Fields produced:
+    underbust_circ_mm, bust_circ_mm, band_size_inches, rib_cage_width_mm,
+    rib_cage_ap_depth_mm, [+ ellipticity ratio ID 6 as derived field]
+
+- Confidence: PASS if ≥ 60 segments, FALLBACK if 10–59, FAIL if < 10
+
+TALKING POINTS:
+  Gate 3 was the last major unbuilt gate.  Gate 1 found the apex.  Gate 2 found
+  the underwire arc.  Gate 3 answers the most basic question in bra engineering:
+  how big is the torso?
+
+  The key insight is that we already have exactly the information Gate 3 needs.
+  The IMF Y level — where to take the underbust slice — is already in the landmark
+  dict that detect_landmarks.py produced last session.  The nipple Y level gives us
+  the bust slice.  Nothing new to detect.
+
+  The trimesh library has a plane intersection function that returns all the line
+  segments where a horizontal plane cuts through the mesh.  We sum the lengths of
+  those segments inside the torso X boundary.  That sum is the circumference.
+
+  The torso boundary filter is the same one we use everywhere: the MAL landmarks
+  tell us how wide the torso is.  We add 15% margin and discard everything outside.
+  On T-pose and A-pose this cleanly removes the arm geometry.
+
+  Rib cage width is the lateral X span of the underbust cross-section.  AP depth
+  is the same idea in the Z direction — the anterior-to-posterior depth of the
+  torso at the band level.  For any full 360° mesh the back surface is included,
+  so this is a free measurement from the same contour data.  The ratio of X span
+  to Z span gives rib cage ellipticity — ID 6, which was previously marked Phase 2
+  because we thought we needed a sternum/spine plane fit.  We don’t.  The plane
+  intersection already gives us the full contour including the posterior surface.
+
+────────────────────────────────────────────────────────────────────────────────
+Slide G3: Upper Pole Apex — 11 → 13 Landmarks
+────────────────────────────────────────────────────────────────────────────────
+SLIDE CONTENT:
+- UPA = Upper Pole Apex: most anteriorly projecting point in the UPPER breast zone
+- Detection zone: Y in [nipple_y + 10mm,  SN_y − 50mm]
+- Same algorithm as nipple detection: max-Z vertex + 20mm neighbourhood median
+- No new data required — uses existing body frame and landmark output
+
+- New derived measurements enabled:
+    upper_pole_height_left_mm   = |uPA_left.y − nipple_left.y|   (100-pt ID 48)
+    upper_pole_height_right_mm  = |uPA_right.y − nipple_right.y| (100-pt ID 49)
+    lower_pole_height_left_mm   = |nipple_left.y − imf_left.y|   (100-pt ID 36)
+    lower_pole_height_right_mm  = |nipple_right.y − imf_right.y| (100-pt ID 37)
+    fullness_ratio_left/right   = upper_pole_height / lower_pole_height (IDs 50/51)
+      > 1.0 = upper-dominant (full breast),  < 1.0 = lower-dominant / ptosis
+
+- Landmark count: 11 → 13.  Coordinate count: 33 → 39.
+- Six 100-pt IDs unlocked: 36, 37, 48, 49, 50, 51
+
+TALKING POINTS:
+  The upper pole apex is the most anteriorly projecting point in the upper half
+  of the breast — above the nipple, below the sternal notch.  It is the geometry
+  that determines how a cup's upper panel needs to be cut.
+
+  The algorithm is identical to how we detect the nipple.  We find the max-Z
+  vertex in a defined Y zone, then take the median of all vertices within 20mm
+  of it.  We just apply it to a different Y band.
+
+  What this buys us is the fullness ratio: the ratio of upper-pole height to
+  lower-pole height.  A fullness ratio above 1.0 means the breast tissue is more
+  concentrated in the upper pole — a full, projected breast shape.  Below 1.0
+  means lower-dominant, which corresponds to ptosis grade 1 or higher.  This
+  number directly informs the cup height distribution — how much fabric goes above
+  the nipple vs below.
+
+  Six features in the 100-point spec that were previously uncomputable are now live.
+  This is landmark arithmetic — no mesh operations needed once the UPA coordinates
+  are detected.
+
+────────────────────────────────────────────────────────────────────────────────
+Slide G4: 100-Point Fit System — Coverage After Gate 3
+────────────────────────────────────────────────────────────────────────────────
+SLIDE CONTENT:
+- BEFORE this session: 9 LIVE features
+- AFTER this session:  30 LIVE features  (+21 in one sprint)
+
+  NEWLY LIVE (Gate 3):
+    ID  1 — Underbust circumference
+    ID  2 — Bust circumference
+    ID  3 — Bra band size (inches)
+    ID  4 — Rib cage lateral width (surface proxy)
+    ID  5 — Rib cage AP depth (Z-span of underbust contour)   ← was Phase 2
+    ID  6 — Rib cage ellipticity = width / AP depth           ← was Phase 2
+    ID  7 — Torso taper index (partial proxy via ID 1)
+    ID 10 — IMF anterior arc (half-circumference proxy)
+    ID 11 — IMF posterior arc (half-circumference proxy)
+    ID 44 — IMF drop height (proxy via Gate 3)
+
+  NEWLY LIVE (UPA detection):
+    ID 36 — Lower pole height, left
+    ID 37 — Lower pole height, right
+    ID 46 — UPA height, left
+    ID 47 — UPA height, right
+    ID 48 — Upper pole height, left
+    ID 49 — Upper pole height, right
+    ID 50 — Fullness ratio, left
+    ID 51 — Fullness ratio, right
+
+  ALREADY LIVE (from Gate 1 alignment in this sprint):
+    IDs 15, 16, 19, 20 — projection depth + base height, bilateral
+
+- 31 features remain YELLOW (Sprint 7)
+- 41 features remain RED (Phase 2)
+
+TALKING POINTS:
+  To be concrete: last session we had nine features.  Today we have thirty.
+  That is twenty-one features gained in a single sprint.
+
+  Two of them — IDs 5 and 6 — were previously marked Phase 2 because we assumed
+  we needed a dedicated spine/sternum plane fit to get the anterior-posterior depth.
+  It turned out the plane intersection already gives us the full 360° contour,
+  including the posterior surface, for free.  The Z span of that contour is the
+  AP depth.  The ratio of X span to Z span is rib cage ellipticity.  Both required
+  zero additional algorithm work once we looked at what the contour actually contains.
+
+  The reason the number jumped is that Gate 3 and UPA together unblock two entire
+  blocks in the spec: the torso frame foundation (Group A) and the upper-pole
+  geometry (Group D).  Once those Y levels and circumferences are live, a cascade
+  of derived IDs becomes simple arithmetic.
+
+  The 31 yellow features are things I am confident we can build.  They require
+  either root boundary detection (IDs 17/18), formal strap geometry from Gate 4
+  (IDs 81–86), or surface curvature at the wire channel (IDs 73/74).  Those are
+  the Sprint 7 targets.
+
+  The 41 red features are genuinely blocked on geometry that is not computable
+  from a surface mesh without additional data — volume integrals, xiphoid
+  detection, biomechanical models, and clinical context fields.  Those are
+  Phase 2, and nothing changed there today.
+
+────────────────────────────────────────────────────────────────────────────────
+Slide G5: Updated Results — All 4 Meshes
+────────────────────────────────────────────────────────────────────────────────
+SLIDE CONTENT:
+- Pipeline: Gate 1 + Gate 2 + Gate 3 + Gate 4 (deferred)
+
+  MESH               FitGraph  CS Fields  Gate Verdict  Validation
+  ─────────────────  ────────  ─────────  ────────────  ──────────
+  T-pose             14 / 16   11 / 22    PASS          SOFT_FLAG
+  A-pose             11 / 16   10 / 22    FAIL          SOFT_FLAG
+  FitWomanHOH        13 / 16   11 / 22    PASS          HARD_REJECT*
+  AthleticWomanHOH   13 / 16   11 / 22    PASS          HARD_REJECT*
+
+  * HARD_REJECT driven by IMF width (same issue as baseline — not Gate 3 related)
+
+- Baseline comparison (pre-Gate 3):
+  T-pose was 9/11 fit graph, 8/22 CS.  Now 14/16 and 11/22.
+
+- A-pose FAIL: Gate 1 bilateral apex plausibility guard rejects base_height
+  on this mesh.  Gate 3 circumference fields are valid.
+
+TALKING POINTS:
+  The validation verdicts are unchanged from the baseline — SOFT_FLAG on the
+  small-cup reference meshes, HARD_REJECT on the HOH-pose meshes.  The
+  HARD_REJECT is still driven by IMF width being wider than the validator's
+  hard_reject_above threshold.  That is an identified, isolated calibration gap,
+  not related to Gate 3.
+
+  The important numbers are the fit graph field counts.  T-pose went from 9/11
+  to 13/15.  Four new fields — the circumferences and rib cage width.  And the
+  comfort spec went from 8/22 to 11/22.  Three new comfort spec fields directly
+  from Gate 3 output.
+
+  A-pose still fails Gate 1 bilateral.  The circumference numbers are clean —
+  Gate 3 produced a PASS on that mesh.  The overall FAIL verdict is inherited
+  from Gate 1.  That is on the Sprint 7 list.
+
+────────────────────────────────────────────────────────────────────────────────
+Slide G6: What Comes Next
+────────────────────────────────────────────────────────────────────────────────
+SLIDE CONTENT:
+SPRINT 7 TARGETS:
+  [ ] Gate 4 port — shoulder slope angle (IDs 81–86)
+      Requires: shoulder anchor already live, need cup top coordinates
+  [ ] Breast base widths IDs 17/18
+      Requires: root boundary detection along IMF lateral extent
+  [ ] Midline calibration — body midline formal x=0 anchor (IDs 28/29)
+  [ ] Gate 3 anterior/posterior arc split (IDs 10/11 exact values)
+  [ ] Regnault ptosis grading (IDs 65/66)
+      nipple-to-IMF distance already live — grading logic not yet coded
+
+KNOWN OPEN ITEMS:
+  [ ] A-pose Gate 1 bilateral apex — plausibility guard rejection
+      (base_height implausibly low on this mesh — validator rule needs review)
+  [ ] IMF lateral endpoint calibration — HARD_REJECT on HOH meshes
+      (same Sprint 6 item documented in baseline)
+  [ ] Gate 3 IDs 10/11 are half-circumference proxies only
+      Full anterior/posterior arc split requires explicit arc tracing
+
+100-POINT FIT SYSTEM TRAJECTORY:
+  Baseline (May 12):   9 / 100 LIVE
+  Gate 3 (May 13):    30 / 100 LIVE   (+21 this sprint)
+  Sprint 7 target:    40+ / 100 LIVE  (IDs 17/18, 81–86, 65/66, 73/74 add ~12)
+  Phase 2 ceiling:    59 / 100 LIVE   (Phase 2 features blocked until later)
+
+TALKING POINTS:
+  We are at 28 of 100 features.  Sprint 7 should get us to 40+.
+
+  The highest-value next item is Gate 4 — shoulder slope.  The shoulder anchor
+  is already detected.  What Gate 4 needs is the cup-top attachment coordinate
+  to compute the strap angle.  That is a new gate, not a difficult one.
+
+  The second high-value item is breast base widths — IDs 17 and 18.  Those
+  unlock six downstream IDs: base width ratio, breast separation index, and
+  three projection shape indices.  The algorithm for finding the root boundary
+  is a variant of the IMF endpoint fix — follow the IMF arc inward until the
+  curvature signal drops.
+
+  The open items I flagged — A-pose Gate 1, IMF endpoint — are acknowledged
+  technical debt.  They are not blocking the sprint because they affect specific
+  meshes or specific fields.  They are on the list.
+
+  Any questions?
+
+================================================================================
+APPENDIX: OUTPUT FILES
+================================================================================
+
+All Gate 3 output packs are in:
+  scripts/outputs/end_to_end_implementation_test_gate3/
+
+Each scan folder contains 8 files:
+  <scan>_landmarks.json              13 landmark points + 16 measurements
+  <scan>_landmark_measurements.json  derived measurements in mm
+  <scan>_validation.json             validation verdict + rule details
+  <scan>_fit_graph.json              Gate 1/2/3/4 output + diagnostics
+  <scan>_comfort_spec.json           canonical cs_* dict (11/22 fields)
+  <scan>_comfort_spec.xlsx           Excel tech pack (GREEN=live, YELLOW=deferred)
+  <scan>_comfort_spec.pdf            PDF tech pack
+  <scan>_100pt_fit_system.xlsx       100-pt sheet + column H: value or blocker reason
+
+Root:
+  _pack_index.json                   summary index of all 4 scan packs
+  manifold_end_to_end_test.txt       this session's technical manifold
+  manifold_end_to_end_slidedeck.txt  this slide deck
+
+Baseline (for comparison):
+  scripts/outputs/end_to_end_implementation_test/
+  Same structure, pre-Gate 3.  Use for before/after comparison.

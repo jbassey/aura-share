@@ -144,6 +144,70 @@ def _arc_distance(
     return candidate
 
 
+def _arc_points(
+    loop: np.ndarray,
+    i_start: int,
+    i_end: int,
+    choose_left: bool,
+    center_x: float,
+    loop_length_m: float,
+) -> np.ndarray:
+    """Return the ordered 3D point array for the chosen arc (mirrors _arc_distance logic)."""
+    n = len(loop)
+    idx_f, idx_b = [], []
+    i = i_start
+    while True:
+        idx_f.append(i)
+        if i == i_end:
+            break
+        i = (i + 1) % n
+    i = i_start
+    while True:
+        idx_b.append(i)
+        if i == i_end:
+            break
+        i = (i - 1 + n) % n
+    path_f = loop[np.array(idx_f)]
+    path_b = loop[np.array(idx_b)]
+    len_f  = _polyline_length(path_f)
+    len_b  = _polyline_length(path_b)
+    mean_x_f = float(np.mean(path_f[:, 0])) if len(path_f) > 0 else center_x
+    mean_x_b = float(np.mean(path_b[:, 0])) if len(path_b) > 0 else center_x
+    if choose_left:
+        candidate_pts = path_f if mean_x_f <= mean_x_b else path_b
+        candidate_len = len_f  if mean_x_f <= mean_x_b else len_b
+    else:
+        candidate_pts = path_f if mean_x_f >= mean_x_b else path_b
+        candidate_len = len_f  if mean_x_f >= mean_x_b else len_b
+    shorter_pts = path_f if len_f <= len_b else path_b
+    if loop_length_m > 0 and candidate_len > 0.60 * loop_length_m:
+        return shorter_pts
+    if abs(len_f - len_b) / max(loop_length_m, 1e-8) < 0.05:
+        return shorter_pts
+    return candidate_pts
+
+
+def _fit_circle_radius(points: np.ndarray) -> float:
+    """
+    Algebraic least-squares circle fit on XZ projection of 3-D points.
+    Solves  x² + z² + Ax + Bz + C = 0  in the least-squares sense.
+    Returns radius in metres, or 0.0 on degenerate input.
+    """
+    if points is None or len(points) < 3:
+        return 0.0
+    x = points[:, 0].astype(float)
+    z = points[:, 2].astype(float)
+    A_mat = np.column_stack([x, z, np.ones(len(x))])
+    b_vec = -(x**2 + z**2)
+    try:
+        coeffs, _, _, _ = np.linalg.lstsq(A_mat, b_vec, rcond=None)
+    except np.linalg.LinAlgError:
+        return 0.0
+    A, B, C = coeffs
+    r2 = A**2 / 4.0 + B**2 / 4.0 - C
+    return float(np.sqrt(r2)) if r2 > 0 else 0.0
+
+
 def _estimate_confidence(loop_count: int, loop_vertices: int, is_watertight: bool) -> float:
     """Heuristic confidence score for Gate 2 extraction quality."""
     base = 0.5
@@ -164,6 +228,8 @@ def extract_gate2_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
         "base_width_mm": None,
         "imf_arc_left_mm": None,
         "imf_arc_right_mm": None,
+        "imf_curvature_radius_left_mm":  None,
+        "imf_curvature_radius_right_mm": None,
         "gate2_status": GATE2_STATUS_FAIL,
         "gate2_failure_code": GATE2_FAIL_UNEXPECTED,
         "gate2_method": "imf_section_loop",
@@ -239,8 +305,19 @@ def extract_gate2_measurements(mesh: trimesh.Trimesh, landmarks: Dict[str, List[
         loop, i_right, i_center, choose_left=False, center_x=center_x, loop_length_m=loop_length_m
     )
 
-    result["imf_arc_left_mm"] = round(left_arc_m * MM_PER_METRE, 1)
+    result["imf_arc_left_mm"]  = round(left_arc_m  * MM_PER_METRE, 1)
     result["imf_arc_right_mm"] = round(right_arc_m * MM_PER_METRE, 1)
+
+    # IMF curvature radius — best-fit circle on the arc point arrays
+    left_pts  = _arc_points(loop, i_left,  i_center, choose_left=True,  center_x=center_x, loop_length_m=loop_length_m)
+    right_pts = _arc_points(loop, i_right, i_center, choose_left=False, center_x=center_x, loop_length_m=loop_length_m)
+    r_left  = _fit_circle_radius(left_pts)
+    r_right = _fit_circle_radius(right_pts)
+    if r_left  > 0:
+        result["imf_curvature_radius_left_mm"]  = round(r_left  * MM_PER_METRE, 1)
+    if r_right > 0:
+        result["imf_curvature_radius_right_mm"] = round(r_right * MM_PER_METRE, 1)
+
     result["gate2_status"] = GATE2_STATUS_PASS
     result["gate2_failure_code"] = GATE2_FAIL_NONE
     result["gate2_confidence"] = _estimate_confidence(

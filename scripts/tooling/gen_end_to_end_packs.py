@@ -135,8 +135,8 @@ FEATURE_MAP: dict[int, Any] = {
               _get(fg_m, "underbust_circ_mm") * 100, 2)
         if _get(fg_m, "bust_circ_mm") and _get(fg_m, "underbust_circ_mm") else None
     ),  # bust-underbust taper % (positive = bust wider than band)
-    8:  "Phase 2 — requires Shoelace area integration of closed underbust contour",
-    9:  "Phase 2 — waist Y level not in current landmark set; requires separate locator",
+    8:  lambda lm, lm_m, fg_m, cs: _get(fg_m, "underbust_area_mm2"),
+    9:  lambda lm, lm_m, fg_m, cs: _get(fg_m, "waist_circ_mm"),
     10: lambda lm, lm_m, fg_m, cs: (
         round(_get(fg_m, "underbust_circ_mm") / 2.0, 1)
         if _get(fg_m, "underbust_circ_mm") else "Sprint 7 — requires anterior/posterior arc split"
@@ -146,8 +146,14 @@ FEATURE_MAP: dict[int, Any] = {
         if _get(fg_m, "underbust_circ_mm") else "Sprint 7 — derived from ID 10 (posterior = total - anterior)"
     ),
     12: "Phase 2 — requires xiphoid process (P_XP) detection; not in current landmark set",
-    13: "Phase 2 — requires bilateral area computation at band level (Shoelace integration)",
-    14: "Phase 2 — requires waist circumference (ID 9) and height normalisation",
+    13: lambda lm, lm_m, fg_m, cs: (
+        f"L {_get(fg_m, 'underbust_area_left_mm2'):.0f} / R {_get(fg_m, 'underbust_area_right_mm2'):.0f} mm²"
+        if _get(fg_m, "underbust_area_left_mm2") and _get(fg_m, "underbust_area_right_mm2") else None
+    ),
+    14: lambda lm, lm_m, fg_m, cs: (
+        round(_get(fg_m, "waist_circ_mm") / _get(fg_m, "underbust_circ_mm") * 100, 1)
+        if _get(fg_m, "waist_circ_mm") and _get(fg_m, "underbust_circ_mm") else None
+    ),  # waist-to-underbust ratio (%)
 
     # ── GROUP B: Breast Topology & Projection ──────────────────────────────
     15: lambda lm, lm_m, fg_m, cs: _get(fg_m, "projection_depth_left_mm"),
@@ -179,8 +185,8 @@ FEATURE_MAP: dict[int, Any] = {
     37: lambda lm, lm_m, fg_m, cs: lm_m.get("lower_pole_height_right_mm"),
     38: lambda lm, lm_m, fg_m, cs: _get(fg_m, "imf_arc_left_mm"),
     39: lambda lm, lm_m, fg_m, cs: _get(fg_m, "imf_arc_right_mm"),
-    40: "Phase 2 — requires best-fit arc curvature (Menger / LSQ) on IMF curve (left)",
-    41: "Phase 2 — requires best-fit arc curvature on IMF curve (right)",
+    40: lambda lm, lm_m, fg_m, cs: _get(fg_m, "imf_curvature_radius_left_mm"),
+    41: lambda lm, lm_m, fg_m, cs: _get(fg_m, "imf_curvature_radius_right_mm"),
     42: lambda lm, lm_m, fg_m, cs: _get(fg_m, "imf_arc_left_mm"),   # proxy: IMF arc ≈ lower-pole arc
     43: lambda lm, lm_m, fg_m, cs: _get(fg_m, "imf_arc_right_mm"),
     44: lambda lm, lm_m, fg_m, cs: (
@@ -277,7 +283,10 @@ FEATURE_MAP: dict[int, Any] = {
     ),  # total nipple-to-midline span (IDs 28+29 are now live)
 
     # ── GROUP I continued ────────────────────────────────────────────────────
-    93: "Sprint 7 — requires IDs 40+6 (IMF curvature radius + rib cage ellipticity)",
+    93: lambda lm, lm_m, fg_m, cs: (
+        round(_get(fg_m, "imf_curvature_radius_left_mm") / _get(fg_m, "rib_cage_width_mm") * 1000, 3)
+        if _get(fg_m, "imf_curvature_radius_left_mm") and _get(fg_m, "rib_cage_width_mm") else None
+    ),  # wire channel curvature normalised by rib cage width
     94: lambda lm, lm_m, fg_m, cs: (
         round(_get(fg_m, "rib_cage_width_mm") / _get(fg_m, "rib_cage_ap_depth_mm") *
               (1 + ((_get(fg_m, "bust_circ_mm") - _get(fg_m, "underbust_circ_mm")) /

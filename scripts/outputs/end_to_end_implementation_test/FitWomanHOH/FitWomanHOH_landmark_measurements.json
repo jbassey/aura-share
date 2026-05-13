@@ -1,0 +1,22 @@
+{
+  "scan_id": "FitWomanHOH",
+  "generated": "2026-05-13T11:18:08",
+  "measurements": {
+    "sn_to_imf_mm": 338.3,
+    "sn_to_nipple_mm": 302.6,
+    "nipple_to_imf_mm": 35.7,
+    "nipple_span_mm": 165.0,
+    "imf_width_mm": 341.2,
+    "mal_span_mm": 400.8,
+    "proj_depth_left_mm": 130.2,
+    "proj_depth_right_mm": 130.5,
+    "nipple_asym_y_mm": 0.0,
+    "nipple_asym_z_mm": 0.3,
+    "upper_pole_height_left_mm": 23.5,
+    "upper_pole_height_right_mm": 23.5,
+    "lower_pole_height_left_mm": 31.5,
+    "lower_pole_height_right_mm": 31.5,
+    "fullness_ratio_left": 0.746,
+    "fullness_ratio_right": 0.746
+  }
+}

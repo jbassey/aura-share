@@ -39,9 +39,11 @@ class Gate2IMFArc(BaseGate):
         result = legacy_extract(mesh, landmarks)
 
         measurements = {
-            "imf_arc_left_mm": result.get("imf_arc_left_mm"),
-            "imf_arc_right_mm": result.get("imf_arc_right_mm"),
-            "imf_span_mm": result.get("imf_span_mm"),
+            "imf_arc_left_mm":                result.get("imf_arc_left_mm"),
+            "imf_arc_right_mm":               result.get("imf_arc_right_mm"),
+            "imf_span_mm":                    result.get("imf_span_mm"),
+            "imf_curvature_radius_left_mm":   result.get("imf_curvature_radius_left_mm"),
+            "imf_curvature_radius_right_mm":  result.get("imf_curvature_radius_right_mm"),
         }
 
         diagnostic = DiagnosticContract(

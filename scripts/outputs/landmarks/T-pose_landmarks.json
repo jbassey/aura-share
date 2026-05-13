@@ -1,0 +1,77 @@
+{
+  "landmarks": {
+    "suprasternal_notch": [
+      -0.0171,
+      0.6321,
+      0.0993
+    ],
+    "imf_left": [
+      -0.1564,
+      0.3451,
+      0.0103
+    ],
+    "imf_right": [
+      0.1223,
+      0.352,
+      0.0034
+    ],
+    "imf_midpoint": [
+      0.0,
+      0.3454,
+      -0.0273
+    ],
+    "nipple_left": [
+      -0.0854,
+      0.3788,
+      0.0923
+    ],
+    "nipple_right": [
+      0.0444,
+      0.3788,
+      0.0923
+    ],
+    "nipple_midpoint": [
+      0.0,
+      0.3788,
+      0.0923
+    ],
+    "mal_left": [
+      -0.1743,
+      0.4545,
+      -0.0034
+    ],
+    "mal_right": [
+      0.1538,
+      0.4682,
+      -0.0075
+    ],
+    "shoulder_left": [
+      -0.0581,
+      0.6026,
+      0.0273
+    ],
+    "shoulder_right": [
+      0.0376,
+      0.6001,
+      0.0137
+    ]
+  },
+  "measurements": {
+    "sn_to_imf_mm": 286.7,
+    "sn_to_nipple_mm": 253.3,
+    "nipple_to_imf_mm": 33.4,
+    "nipple_span_mm": 129.8,
+    "imf_width_mm": 278.7,
+    "mal_span_mm": 328.1,
+    "proj_depth_left_mm": 92.3,
+    "proj_depth_right_mm": 92.3,
+    "nipple_asym_y_mm": 0.0,
+    "nipple_asym_z_mm": 0.0
+  },
+  "meta": {
+    "mesh": "T-pose.obj",
+    "vertex_count": 48276,
+    "face_count": 96548,
+    "detected_at": "2026-05-12T10:55:49"
+  }
+}
