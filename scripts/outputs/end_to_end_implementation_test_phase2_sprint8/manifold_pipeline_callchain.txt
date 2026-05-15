@@ -1,0 +1,374 @@
+================================================================================
+AURA PROJECT — PIPELINE CALL-CHAIN MANIFOLD
+End-to-end execution trace: mesh input → JSON/XLSX/PDF output
+Version: Sprint 8 (70 / 100 GREEN)
+Date: May 13, 2026
+================================================================================
+
+This document traces every file, module, class, and function called during one
+full pipeline run.  The pipeline is triggered by running:
+
+    python scripts/tooling/gen_end_to_end_packs.py
+
+
+================================================================================
+SECTION 1 — ASCII PIPELINE FLOWCHART
+================================================================================
+
+Entry point
+    gen_end_to_end_packs.py  →  run_pipeline(scan_name, mesh_path)
+    │
+    ├── [STEP 1] LANDMARK DETECTION
+    │   └── tooling/detect_landmarks.py
+    │       ├── detect_all_landmarks(mesh_path)
+    │       │   ├── trimesh.load(mesh_path)           ← load OBJ
+    │       │   ├── _body_frame(mesh)                 ← height, torso_hw fractions
+    │       │   ├── detect_sn(verts, bf)              ← suprasternal notch
+    │       │   ├── detect_imf(mesh, bf)              ← IMF L / R / midpoint
+    │       │   ├── detect_mal(verts, bf, imf_y)      ← mid-axillary line L / R
+    │       │   ├── detect_nipple(verts, bf, ...)     ← nipple L / R / midpoint
+    │       │   ├── detect_upa(verts, bf, ...)        ← upper pole apex L / R
+    │       │   └── detect_shoulder(verts, bf, ...)   ← shoulder anchor L / R
+    │       │       └── returns dict {landmark: [x,y,z]}  (13 points)
+    │       └── compute_measurements(landmarks)
+    │           ├── sn_to_imf_mm, sn_to_nipple_mm
+    │           ├── nipple_to_imf_mm, nipple_span_mm
+    │           ├── imf_width_mm, mal_span_mm
+    │           ├── proj_depth_left/right_mm
+    │           ├── nipple_asym_y/z_mm
+    │           ├── upper/lower_pole_height_L/R_mm
+    │           └── fullness_ratio_L/R
+    │               └── returns dict (16 scalar measurements)
+    │
+    ├── [STEP 2] LANDMARK VALIDATION
+    │   └── validators/landmark_validator.py
+    │       └── validate_landmarks(landmarks)
+    │           ├── _check_missing(landmarks)         ← are all 13 present?
+    │           ├── _check_bilateral_plausibility()   ← L/R symmetry guards
+    │           ├── _check_anatomical_ordering()      ← SN > nipple > IMF
+    │           └── format_report(validation)         ← human-readable text
+    │               └── returns ValidationResult (PASS / SOFT_FLAG / HARD_REJECT)
+    │
+    ├── [STEP 3] FIT GRAPH  ←  the measurement engine
+    │   └── services/fit_graph_service.py
+    │       └── FitGraphService.extract(mesh_path, landmarks)
+    │           ├── trimesh.load(mesh_path)           ← mesh loaded a 2nd time here
+    │           └── services/gate_executor.py
+    │               └── GateExecutor.execute_all(mesh, landmarks)
+    │                   │
+    │                   ├── gates/gate1_apex.py
+    │                   │   └── Gate1Apex.extract(mesh, landmarks)
+    │                   │       ├── Step 1: fit chest-wall plane (PCA on torso verts)
+    │                   │       ├── Step 2: per-side projection depth + base height
+    │                   │       ├── Step 3a: region vertex count + apex curvature
+    │                   │       ├── Step 3b: apex curvature p95
+    │                   │       ├── Step 3c: _geodesic_mm(mesh, sn, nipple_L/R)
+    │                   │       │           Dijkstra on mesh edge graph
+    │                   │       │           scipy.sparse.csr_matrix + dijkstra()
+    │                   │       ├── Step 3d: _geodesic_mm(mesh, uPA, nipple_L/R)
+    │                   │       ├── Step 3e: _patch_curvature(mesh, uPA_L/R, r=0.020)
+    │                   │       ├── Step 3f: _patch_curvature(mesh, mal_L/R, r=0.030)
+    │                   │       │           (query point snapped to nearest vertex)
+    │                   │       └── Step 4: _estimate_confidence(...)
+    │                   │           └── returns MeasurementResult (16 fields)
+    │                   │
+    │                   ├── gates/gate2_imf_arc.py
+    │                   │   └── Gate2IMFArc.extract(mesh, landmarks)
+    │                   │       └── extractors/gate2_imf_arc.py
+    │                   │           └── Gate2IMFArcExtractor.extract(mesh, landmarks)
+    │                   │               ├── trimesh.intersections.mesh_plane()  ← cross-section at IMF Y
+    │                   │               ├── _find_largest_loop(segments)        ← assemble contour
+    │                   │               ├── _snap_to_loop(imf_L/R/mid)         ← snap IMF landmarks
+    │                   │               ├── _arc_distance(loop, pt_a, pt_b)    ← arc length in mm
+    │                   │               ├── _lsq_circle_fit(arc_pts)           ← curvature radius
+    │                   │               └── _imf_patch_curvature(mesh, arc_pts, r=0.015)
+    │                   │                   └── returns MeasurementResult (6 fields)
+    │                   │
+    │                   ├── gates/gate3_circumference.py
+    │                   │   └── Gate3Circumference.extract(mesh, landmarks)
+    │                   │       ├── trimesh.intersections.mesh_plane() × 2     ← underbust + bust Y
+    │                   │       ├── _filter_to_torso(segments, torso_hw)       ← trim arm noise
+    │                   │       ├── _contour_length(segments)                  ← circumference
+    │                   │       ├── _contour_span(segments)                    ← width + AP depth
+    │                   │       ├── _shoelace_area(segments)                   ← cross-section area
+    │                   │       └── _scan_waist(mesh, y_start, y_end, bf)      ← waist minimum
+    │                   │           └── returns MeasurementResult (10 fields)
+    │                   │
+    │                   └── gates/gate4_shoulder.py
+    │                       └── Gate4Shoulder.extract(mesh, landmarks)
+    │                           ├── _strap_angle(shoulder, mal)               ← degrees from vertical
+    │                           └── returns MeasurementResult (2 fields)
+    │
+    │                   GateExecutor merges all gate result dicts →
+    │                   aggregate measurements (33 fields max)
+    │                   + QualityMetadata (PASS / WARN / FAIL)
+    │
+    │           FitGraphService assembles FitGraphPayload:
+    │               FitGraphPayload.measurements   ← merged 33-field dict
+    │               FitGraphPayload.quality        ← QualityMetadata
+    │               FitGraphPayload.mesh_filename
+    │               FitGraphPayload.version
+    │
+    ├── [STEP 4] COMFORT SPEC
+    │   └── adapters/adapter_base.py
+    │       └── build_comfort_spec(fg_dict)
+    │           ├── maps FitGraphPayload.measurements → cs_* canonical fields
+    │           └── returns cs dict (22 fields, cs_* prefix)
+    │   └── adapters/adapter_generic.py
+    │       └── GenericAdapter.translate(cs)
+    │           └── returns list of display rows [{field, value, unit, ...}]
+    │
+    └── [WRITE] OUTPUT FILES
+        └── gen_end_to_end_packs.py  (write_jsons, write_excels, write_100pt)
+            ├── write_jsons(scan_dir, result)
+            │   ├── <scan>_landmarks.json              ← lm_result["landmarks"]
+            │   ├── <scan>_landmark_measurements.json  ← compute_measurements()
+            │   ├── <scan>_validation.json             ← ValidationResult
+            │   └── <scan>_fit_graph.json              ← FitGraphPayload.to_dict()
+            │
+            ├── write_excels(scan_dir, result, src_100pt)
+            │   ├── build_comfort_spec()               ← adapter_base.py
+            │   ├── GenericAdapter.translate()         ← adapter_generic.py
+            │   ├── openpyxl — write <scan>_comfort_spec.xlsx
+            │   └── reportlab — write <scan>_comfort_spec.pdf
+            │
+            └── write_100pt(scan_dir, result, src_100pt)
+                ├── openpyxl.load_workbook(SOURCE_100PT_XLSX)  ← master template
+                ├── FEATURE_MAP[id](lm, lm_m, fg_m, cs)       ← resolve each ID
+                │   └── resolve_feature_value(id, ...)
+                │       ├── callable → call lambda, format result
+                │       └── string   → write as blocker text
+                └── openpyxl — write <scan>_100pt_fit_system.xlsx
+
+
+================================================================================
+SECTION 2 — MODULE REGISTRY
+================================================================================
+
+Every Python file involved in a standard pipeline run, with its role:
+
+  ENTRYPOINT
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │ scripts/tooling/gen_end_to_end_packs.py                                  │
+  │   run_pipeline()  •  resolve_feature_value()  •  FEATURE_MAP            │
+  │   write_jsons()  •  write_excels()  •  write_100pt()  •  main()         │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  STAGE 1 — LANDMARK DETECTION
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │ scripts/tooling/detect_landmarks.py                                      │
+  │   detect_all_landmarks()  detect_sn()  detect_imf()  detect_mal()       │
+  │   detect_nipple()  detect_upa()  detect_shoulder()  _body_frame()       │
+  │   compute_measurements()                                                 │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  STAGE 2a — VALIDATION
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │ scripts/validators/landmark_validator.py                                 │
+  │   validate_landmarks()  format_report()                                  │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  STAGE 2b — FIT GRAPH SERVICE
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │ scripts/services/fit_graph_service.py                                    │
+  │   FitGraphService  •  FitGraphService.extract()                         │
+  │                                                                          │
+  │ scripts/services/gate_executor.py                                        │
+  │   GateExecutor  •  GateExecutor.execute_all()  •  _compute_verdict()   │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  STAGE 2c — GATES (each implements BaseGate → extract(mesh, landmarks))
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │ scripts/gates/base_gate.py          BaseGate (abstract)                 │
+  │ scripts/gates/gate1_apex.py         Gate1Apex  — 16 measurement fields  │
+  │ scripts/gates/gate2_imf_arc.py      Gate2IMFArc — 6 fields (wraps extractor)│
+  │ scripts/gates/gate3_circumference.py Gate3Circumference — 10 fields     │
+  │ scripts/gates/gate4_shoulder.py     Gate4Shoulder — 2 fields            │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  STAGE 2d — EXTRACTORS (domain logic called from gates)
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │ scripts/extractors/gate1_apex_detector.py   detect_apex()               │
+  │ scripts/extractors/gate2_imf_arc.py         Gate2IMFArcExtractor        │
+  │ scripts/extractors/gate4_shoulder_anchor.py detect_shoulder_anchor()    │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  STAGE 3 — COMFORT SPEC ADAPTERS
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │ scripts/adapters/adapter_base.py    build_comfort_spec()                │
+  │ scripts/adapters/adapter_generic.py GenericAdapter  •  translate()      │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  DATA MODELS
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │ scripts/models/__init__.py  (or models.py)                               │
+  │   FitGraphPayload  •  QualityMetadata  •  MeasurementResult             │
+  │   DiagnosticContract  •  StatusType                                     │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  UTILITIES
+  ┌──────────────────────────────────────────────────────────────────────────┘
+  │ scripts/utils/__init__.py   MM_PER_METRE constant                       │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  THIRD-PARTY LIBRARIES
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │ trimesh          mesh loading, cross-section, vertex/face access         │
+  │ numpy            array math, linalg, curvature computation               │
+  │ scipy.sparse     csr_matrix for mesh edge graph (Dijkstra geodesic)      │
+  │ scipy.sparse.csgraph.dijkstra  shortest path for IDs 30/31/67/68        │
+  │ openpyxl         read/write xlsx (comfort spec + 100-pt sheet)           │
+  │ reportlab        write comfort spec PDF                                  │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+SECTION 3 — DATA FLOW TABLE
+================================================================================
+
+Shows what each stage produces and what the next stage consumes.
+
+  Stage         Produces                              Consumed by
+  ────────────  ────────────────────────────────────  ─────────────────────────
+  detect_all_   dict: {landmark: [x,y,z]} ×13       validate_landmarks()
+  landmarks()   dict: _meta (height, fractions)      FitGraphService.extract()
+                                                      FEATURE_MAP (lm arg)
+
+  compute_      dict: 16 scalar measurements (mm)    FEATURE_MAP (lm_m arg)
+  measurements()                                      write_jsons()
+
+  validate_     ValidationResult                     write_jsons()
+  landmarks()   overall: PASS/SOFT_FLAG/HARD_REJECT  (logged to console)
+
+  FitGraph      FitGraphPayload                      build_comfort_spec()
+  Service       .measurements: 33 fields max         FEATURE_MAP (fg_m arg)
+                .quality: verdict + per-gate diag    write_jsons()
+
+  build_        cs_* dict: 22 canonical fields       GenericAdapter.translate()
+  comfort_spec()                                      FEATURE_MAP (cs arg)
+                                                      write_excels()
+
+  FEATURE_MAP   100 resolved values/strings          write_100pt()
+  lambdas
+
+  write_jsons() 4 × JSON files per scan              (final — user artefacts)
+  write_excels()2 × xlsx + 1 × PDF per scan          (final — user artefacts)
+  write_100pt() 1 × xlsx per scan (100-pt sheet)     (final — user artefacts)
+
+
+================================================================================
+SECTION 4 — GATE MEASUREMENT FIELD REGISTRY
+================================================================================
+
+All fields that GateExecutor.execute_all() merges into the measurements dict.
+These are accessible as fg_m["field_name"] in FEATURE_MAP lambdas.
+
+  GATE 1 — Gate1Apex  (scripts/gates/gate1_apex.py)
+  ───────────────────────────────────────────────────────
+  base_height_mm                       (legacy scalar)
+  projection_depth_mm                  (legacy scalar)
+  cup_band_ratio                       (legacy scalar)
+  base_height_left_mm                  100-pt IDs: 19
+  base_height_right_mm                 100-pt IDs: 20
+  projection_depth_left_mm             100-pt IDs: 15
+  projection_depth_right_mm            100-pt IDs: 16
+  sn_to_nipple_geodesic_left_mm        100-pt IDs: 30  (Dijkstra)
+  sn_to_nipple_geodesic_right_mm       100-pt IDs: 31  (Dijkstra)
+  upa_to_nipple_geodesic_left_mm       100-pt IDs: 67  (Dijkstra)
+  upa_to_nipple_geodesic_right_mm      100-pt IDs: 68  (Dijkstra)
+  upper_pole_patch_curvature_left_deg  100-pt IDs: 69  (patch curvature)
+  upper_pole_patch_curvature_right_deg 100-pt IDs: 70  (patch curvature)
+  side_seam_curvature_left_deg         100-pt IDs: 75  (patch curvature)
+  side_seam_curvature_right_deg        100-pt IDs: 76  (patch curvature)
+
+  GATE 2 — Gate2IMFArc  (scripts/gates/gate2_imf_arc.py)
+  ───────────────────────────────────────────────────────
+  imf_arc_left_mm                      100-pt IDs: 38, 42
+  imf_arc_right_mm                     100-pt IDs: 39, 43
+  imf_curvature_radius_left_mm         100-pt IDs: 40
+  imf_curvature_radius_right_mm        100-pt IDs: 41
+  imf_patch_curvature_left_deg         100-pt IDs: 73
+  imf_patch_curvature_right_deg        100-pt IDs: 74
+
+  GATE 3 — Gate3Circumference  (scripts/gates/gate3_circumference.py)
+  ───────────────────────────────────────────────────────────────────
+  underbust_circ_mm                    100-pt IDs: 1
+  bust_circ_mm                         100-pt IDs: 2
+  band_size_inches                     100-pt IDs: 3
+  rib_cage_width_mm                    100-pt IDs: 4
+  rib_cage_ap_depth_mm                 100-pt IDs: 5
+  underbust_area_mm2                   100-pt IDs: 8
+  underbust_area_left_mm2              100-pt IDs: 13 (L half)
+  underbust_area_right_mm2             100-pt IDs: 13 (R half)
+  waist_circ_mm                        100-pt IDs: 9
+  waist_y_mm                           (internal; used by ID 14 proxy)
+
+  GATE 4 — Gate4Shoulder  (scripts/gates/gate4_shoulder.py)
+  ─────────────────────────────────────────────────────────
+  strap_angle_left_deg                 (internal; validates shoulder landmark)
+  strap_angle_right_deg                (internal)
+
+
+================================================================================
+SECTION 5 — KEY METHODS GLOSSARY
+================================================================================
+
+  Function / Method                    File                    What It Does
+  ──────────────────────────────────── ──────────────────────── ─────────────────────────────────────
+  detect_all_landmarks(path)           detect_landmarks.py      Runs full landmark detection sequence
+  compute_measurements(lm)             detect_landmarks.py      16 scalar inter-landmark measurements
+  _body_frame(mesh)                    detect_landmarks.py      Height + proportion fractions from bbox
+  detect_sn(verts, bf)                 detect_landmarks.py      Max-Z in SN Y band
+  detect_imf(mesh, bf)                 detect_landmarks.py      Max angular-std Y level in IMF band
+  detect_mal(verts, bf, imf_y)         detect_landmarks.py      Max lateral X in MAL band
+  detect_nipple(verts, bf, ...)        detect_landmarks.py      Max-Z per side in breast Y band
+  detect_upa(verts, bf, ...)           detect_landmarks.py      Max-Z in upper breast Y band
+  detect_shoulder(verts, bf, ...)      detect_landmarks.py      Highest-Y cluster in shoulder band
+  validate_landmarks(lm)              landmark_validator.py    Plausibility checks → verdict
+  FitGraphService.extract()            fit_graph_service.py     Orchestrates gates, returns payload
+  GateExecutor.execute_all()           gate_executor.py         Runs all gates, merges dicts
+  Gate1Apex.extract()                  gate1_apex.py            Projection depth, geodesic, curvature
+  Gate1Apex._geodesic_mm()             gate1_apex.py            Dijkstra path on mesh edge graph
+  Gate1Apex._patch_curvature()         gate1_apex.py            Mean normal angular deviation in patch
+  Gate2IMFArc.extract()                gate2_imf_arc.py         IMF arc + curvature radius + patch curv
+  Gate3Circumference.extract()         gate3_circumference.py   Bust/underbust circ, AP depth, waist
+  Gate4Shoulder.extract()              gate4_shoulder.py        Shoulder anchor angles
+  build_comfort_spec(fg_dict)          adapter_base.py          fg_m → cs_* field mapping
+  GenericAdapter.translate(cs)         adapter_generic.py       cs_* → display rows
+  resolve_feature_value(id, ...)       gen_end_to_end_packs.py  FEATURE_MAP dispatch → formatted string
+  write_jsons(scan_dir, result)        gen_end_to_end_packs.py  Write 4 JSON output files
+  write_excels(scan_dir, result, ...)  gen_end_to_end_packs.py  Write xlsx + PDF comfort spec
+  write_100pt(scan_dir, result, ...)   gen_end_to_end_packs.py  Write 100-pt xlsx with values/blockers
+
+
+================================================================================
+SECTION 6 — SPRINT HISTORY: WHAT EACH SPRINT ADDED TO THE CALL CHAIN
+================================================================================
+
+  Sprint          New call-chain additions
+  ──────────────  ──────────────────────────────────────────────────────────────
+  Baseline        Gate1, Gate2, Gate4; landmark detection; comfort spec adapters;
+  (9→27 GREEN)    FEATURE_MAP wiring for Groups B/C/D/E/H/I
+
+  Gate 3          Gate3Circumference added to GateExecutor;
+  (→39 GREEN)     trimesh.intersections.mesh_plane() × 2; Shoelace _shoelace_area()
+
+  Audit v2        No new code; FEATURE_MAP lambdas wired for 9 previously-string IDs
+  (→48 GREEN)
+
+  Phase 2         _scan_waist() added to Gate3; IMF curvature radius (_lsq_circle_fit)
+  (→55 GREEN)     added to Gate2IMFArcExtractor
+
+  Sprint 7        Gate1._geodesic_mm() added (scipy Dijkstra);
+  (→63 GREEN)     Gate2._imf_patch_curvature() added (face normal deviation);
+                  FEATURE_MAP lambdas for IDs 81-84 (direct landmark arithmetic)
+
+  Sprint 8        Gate1._patch_curvature() added (generalised patch helper);
+  (→70 GREEN)     Gate1 steps 3d/3e/3f added (UPA geodesic, upper pole curv,
+                  side seam curv — vertex-snapped query point);
+                  FEATURE_MAP lambdas for IDs 67/68/69/70/75/76/98
+
+================================================================================
+END OF PIPELINE CALL-CHAIN MANIFOLD
+Sprint 8 — May 13, 2026
+================================================================================
