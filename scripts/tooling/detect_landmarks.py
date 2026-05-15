@@ -6,29 +6,48 @@ Purpose:
     Detects all anatomical landmark positions from a raw torso OBJ mesh using
     vertex geometry and face normals alone.  No pre-labelled data required.
 
-Landmarks produced (9 named points, 27 coordinates):
-    suprasternal_notch   — base of neck, anterior midline
-    imf_left             — left inframammary fold endpoint
-    imf_right            — right inframammary fold endpoint
+    This is the Stage 1 pipeline step — it runs BEFORE any of the measurement
+    gates.  The landmarks it produces are passed to Gates 1–4 as the coordinate
+    reference frame for all downstream measurements.
+
+Landmarks produced (13 named points):
+    suprasternal_notch   — base of neck / top of sternum, anterior midline
+    imf_left             — left inframammary fold lateral endpoint
+    imf_right            — right inframammary fold lateral endpoint
     imf_midpoint         — centre of IMF arc
-    nipple_left          — left breast apex (max anterior projection)
+    nipple_left          — left breast apex (max anterior Z projection)
     nipple_right         — right breast apex
-    nipple_midpoint      — midpoint of nipple pair
-    mal_left             — left mid-axillary line (lateral extent at bust level)
+    nipple_midpoint      — mid-point between the two nipple positions
+    uPA_left             — left upper pole apex (most anterior point above nipple)
+    uPA_right            — right upper pole apex
+    mal_left             — left mid-axillary line (widest lateral extent at bust)
     mal_right            — right mid-axillary line
     shoulder_left        — left strap anchor (uppermost lateral surface)
     shoulder_right       — right strap anchor
 
-Detection algorithms (priority order):
-    1. SN    — highest Y vertex near midline, anterior surface, Y ∈ [0.58, 0.80]
-    2. IMF   — Y-band angular-std sweep of face normals; fold = max-std Y level
-    3. MAL   — widest-X vertex pair in the bust Y band [imf_y, sn_y]
-    4. Nipple— max-Z vertex in breast zone per side (masked by IMF, SN, MAL)
-    5. Shoulder — highest Y vertex in upper-lateral region above MAL
+Detection strategy overview:
+    All detectors share a common approach:
+      1. body_frame() estimates anatomically meaningful Y levels using fixed
+         body-proportion fractions.  This handles any figure scale (child / adult)
+         without needing external calibration data.
+      2. Each detector operates on a Y band around the proportion-estimated level,
+         with a lateral X cap (torso_hw) to exclude arm / hip geometry.
+      3. Within the filtered band, the most anatomically meaningful vertex is
+         selected (most anterior, most lateral, etc.).
+      4. A 20 mm neighbourhood median is applied to suppress noise spikes.
+
+Detection algorithms (per landmark):
+    SN    — max-Z vertex near midline in SN Y band (most anterior point of sternum)
+    IMF   — angular-std sweep of face normals; IMF Y = level with most normal scatter
+    MAL   — top-15 most-lateral vertices on each side in the bust Y band
+    Nipple— max-Z vertex per side in breast zone, 20 mm neighbourhood median
+    UPA   — same as nipple, applied to upper pole zone (above nipple, below SN)
+    Shoulder — top-8 highest-Y vertices in upper lateral region
 
 Coordinate system:
     Y-up, Z anterior (positive = toward viewer), X lateral.
     Units: metres (native FitMatch / trimesh convention).
+    To display in mm, multiply by 1000.
 
 Usage (run from project root or scripts/ folder):
     python scripts/tooling/detect_landmarks.py
@@ -59,7 +78,7 @@ if str(_SCRIPTS) not in sys.path:
 from validators.landmark_validator import validate_landmarks, format_report
 
 # ── constants ─────────────────────────────────────────────────────────────────
-MM = 1000.0                                      # metres → mm
+MM = 1000.0                                      # metres → mm (display only)
 SAMPLE_DIR = _ROOT / "sample objs"
 OUT_DIR = _SCRIPTS / "outputs" / "landmarks"
 
@@ -69,13 +88,18 @@ DEFAULT_MESH = SAMPLE_DIR / "T-pose.obj"
 # ─────────────────────────────────────────────────────────────────────────────
 # 0. BODY FRAME — normalise every Y range to this figure's proportions
 # ─────────────────────────────────────────────────────────────────────────────
-# Fractions measured from the BOTTOM of the mesh (feet level = y_min).
-# Derived from DEMO_LANDMARKS (FitWomanHOH) and ANSUR-II body proportion data.
-#   SN   : (0.68 - -1.0) / (0.96 - -1.0) = 1.68 / 1.96 = 0.857
-#   nipple: 1.48 / 1.96 = 0.755
-#   IMF  : 1.43 / 1.96 = 0.730
-#   MAL  : 1.50 / 1.96 = 0.765
-#   shoulder anchor (below SN, ~33mm): 1.65 / 1.96 = 0.842
+# Body proportion fractions: fraction of total standing height at which
+# each anatomical level is expected.
+#
+# Derived from DEMO_LANDMARKS (FitWomanHOH) and ANSUR-II body proportion data:
+#   SN     = 85.7%  of height (sternal notch is at ~86% of standing height)
+#   nipple = 75.5%  of height
+#   IMF    = 73.0%  of height
+#   MAL    = 76.5%  of height
+#   shoulder anchor = 84.0% of height (strap attachment, just below SN)
+#
+# These fractions build the initial Y search bands for each detector.
+# They automatically scale to any figure height — child, petite, or tall.
 
 _FRAC_SN       = 0.857
 _FRAC_NIPPLE   = 0.755
@@ -86,15 +110,28 @@ _FRAC_SHOULDER = 0.840   # strap anchor — must stay well below SN
 
 def body_frame(verts: np.ndarray) -> dict:
     """
-    Compute proportion-based Y estimates and search tolerances from the
-    mesh bounding box.  All values in the same unit as the mesh (metres).
+    Compute proportion-based Y estimates and search tolerances for each
+    anatomical landmark, derived from the mesh's bounding box dimensions.
 
-    Also estimates torso half-width: ~10.5% of standing height, capped at
-    220 mm — this suppresses arm / hip geometry in lateral landmark searches.
+    Why proportion-based rather than absolute Y values?
+      The same detection code must work on figures of any height — petite,
+      average, and tall.  Using fixed absolute Y thresholds would fail on
+      non-average figures.  Proportion fractions scale automatically.
+
+    torso_hw (torso half-width):
+      Estimated as 10.5% of standing height.  This is used throughout the
+      detectors as a lateral X cap to exclude the arms (in T-pose / A-pose
+      scans) and hips from the search regions.  Capped at 220 mm to handle
+      very tall figures where 10.5% would be too wide.
+
+    Returns:
+        dict with keys: y_min, y_max, height, y_sn, y_nipple, y_imf, y_mal,
+        y_shoulder, tol_sn, tol_nipple, tol_imf, tol_mal, tol_shoulder, torso_hw
+        All values in metres.
     """
     y_min = float(verts[:, 1].min())
     y_max = float(verts[:, 1].max())
-    h = y_max - y_min
+    h = y_max - y_min  # total standing height in metres
 
     # Torso half-width: shoulder span ≈ 23% of height, half ≈ 11.5%; cap at 0.22 m
     torso_hw = min(0.105 * h, 0.220)
@@ -124,16 +161,30 @@ def body_frame(verts: np.ndarray) -> dict:
 
 def detect_sn(verts: np.ndarray, bf: dict) -> list:
     """
-    Most anterior (max-Z) vertex near the body midline in the SN Y band.
+    Detect the suprasternal notch (SN): the dimple at the base of the neck
+    where the two clavicles meet the top of the sternum.
 
-    The sternal notch is the forward-most point on the upper sternum.
-    Searching max-Z (not max-Y) avoids picking up the chin/jaw which sits
-    higher but further back.  Y band is proportion-based to handle any figure
-    scale.
+    Why max-Z (most anterior) rather than max-Y (highest)?
+      In a T-pose / A-pose scan the chin sits HIGHER than the sternal notch,
+      but the notch projects FURTHER FORWARD.  Searching for max-Z in the
+      SN Y band reliably finds the sternum and not the jaw/chin.
+
+    Detection steps:
+      1. Progressively widen the X tolerance (40, 60, 90 mm) to find at
+         least 5 candidate vertices near the midline.
+      2. Cluster within 20 mm of the most anterior candidate (peak max-Z).
+         This median-of-cluster approach is robust to individual noisy vertices.
+      3. If no cluster found: fall back to the highest-Y midline vertex.
+      4. Hard fallback: return an estimated position from body_frame proportions.
+
+    The progressive X widening handles cases where the sternum is not exactly
+    centred at X=0 (e.g. slight mesh rotation or asymmetric scan setup).
     """
-    y_c, tol = bf["y_sn"], bf["tol_sn"]
+    y_c, tol = bf["y_sn"], bf["tol_sn"]  # proportion-estimated Y centre and tolerance
 
     for x_tol in [0.04, 0.06, 0.09]:
+        # Candidate vertices: within X tolerance of midline, within Y band,
+        # and on the anterior surface (Z > -0.06 excludes the nape/back)
         mask = (
             (np.abs(verts[:, 0]) < x_tol) &
             (verts[:, 1] >= y_c - tol) &
@@ -142,12 +193,13 @@ def detect_sn(verts: np.ndarray, bf: dict) -> list:
         )
         cands = verts[mask]
         if len(cands) >= 5:
-            # Cluster around max-Z point (anterior face of sternum)
-            peak_idx = np.argmax(cands[:, 2])
+            # Step 2: cluster around the most anterior (max-Z) candidate
+            peak_idx = np.argmax(cands[:, 2])  # index of max-Z vertex
             peak = cands[peak_idx]
             dist = np.linalg.norm(cands - peak, axis=1)
-            cluster = cands[dist < 0.020]
-            pt = cluster.mean(axis=0)
+            cluster = cands[dist < 0.020]      # vertices within 20 mm of peak
+            pt = cluster.mean(axis=0)           # stable centre estimate
+            return [round(float(pt[0]), 4), round(float(pt[1]), 4), round(float(pt[2]), 4)]
             return [round(float(pt[0]), 4), round(float(pt[1]), 4), round(float(pt[2]), 4)]
 
     # Fallback: highest-Y midline vertex in the SN band
@@ -164,59 +216,89 @@ def detect_sn(verts: np.ndarray, bf: dict) -> list:
 
 def detect_imf(mesh: trimesh.Trimesh, bf: dict) -> dict:
     """
-    Angular-std sweep of face normals in the proportion-based IMF Y band.
-    IMF Y = the Y level with maximum angular standard deviation (fold peak).
+    Detect the inframammary fold (IMF) level using an angular-standard-deviation
+    sweep of face normals across the breast Y band.
 
-    L/R endpoints are capped at ±torso_hw to exclude arm / hip geometry.
+    The key insight:
+      The IMF is a sharp fold in the skin surface where the breast meets the
+      torso wall.  At this level, adjacent mesh faces point in very different
+      directions (some pointing downward/forward along the breast underside,
+      some pointing forward/upward on the torso wall).  This fold causes the
+      ANGULAR STANDARD DEVIATION of face normals to peak at the IMF Y level.
+
+    Algorithm:
+      1. Restrict to anterior torso surface faces (Z > -0.05, within torso width).
+      2. Sweep Y from y_imf - tol to y_imf + tol in 5 mm steps.
+      3. At each Y step, collect all faces within ±12 mm of that Y level.
+      4. Compute the standard deviation of face normal angles within that slab.
+      5. The Y level with the highest std = the fold — this is imf_y.
+      6. Prefer the peak within ±40 mm of the proportion estimate to avoid
+         picking up the belly button or bra-wire crease artifacts.
+
+    Slab parameters:
+      slab_hw = 12 mm  — wide enough to sample the fold but not so wide that
+                          it blurs the peak across anatomically distinct Y levels.
+      y_steps at 5 mm intervals — fine enough to resolve a typical 15-25 mm
+                                   fold width.
+
+    Returns:
+        dict with keys: imf_left, imf_right, imf_midpoint (each [x,y,z] in metres),
+                        _imf_std_peak (confidence), _imf_method (diagnostic string)
     """
-    verts = mesh.vertices
-    face_cents = verts[mesh.faces].mean(axis=1)
-    face_norms = mesh.face_normals
+    verts = mesh.vertices              # (V, 3) vertex positions
+    face_cents = verts[mesh.faces].mean(axis=1)   # (F, 3) face centroids
+    face_norms = mesh.face_normals     # (F, 3) per-face unit normal vectors
 
-    # Restrict to anterior torso surface
+    # Restrict to anterior torso: Z > -0.05 m and within lateral torso bounds
     front = (face_cents[:, 2] > -0.05) & (np.abs(face_cents[:, 0]) <= bf["torso_hw"] * 1.4)
 
-    y_c, tol = bf["y_imf"], bf["tol_imf"]
+    y_c, tol = bf["y_imf"], bf["tol_imf"]  # proportion-estimated IMF Y and search tolerance
     y_lo = y_c - tol
     y_hi = y_c + tol
-    slab_hw = 0.012   # ±12 mm slab half-width
-    y_steps = np.arange(y_lo, y_hi, 0.005)
-    std_profile = np.zeros(len(y_steps))
+    slab_hw = 0.012   # ±12 mm slab half-width for normal sampling
+    y_steps = np.arange(y_lo, y_hi, 0.005)  # 5 mm step sweep
+    std_profile = np.zeros(len(y_steps))     # angular std at each Y step
 
     for i, y in enumerate(y_steps):
+        # Select faces in the ±12 mm slab at this Y level
         slab = front & (face_cents[:, 1] >= y - slab_hw) & (face_cents[:, 1] < y + slab_hw)
         if slab.sum() < 10:
-            continue
-        norms = face_norms[slab]
-        mean_n = norms.mean(axis=0)
+            continue  # too few faces to estimate a stable standard deviation
+        norms = face_norms[slab]     # normals of faces in this slab
+        mean_n = norms.mean(axis=0)  # mean normal direction
         mn_len = np.linalg.norm(mean_n)
         if mn_len < 1e-6:
-            continue
-        mean_n /= mn_len
+            continue  # degenerate (normals cancel out)
+        mean_n /= mn_len  # normalise to unit vector
+        # Angle of each face normal relative to the mean (0 = aligned, 90 = perpendicular)
         dots = np.clip(norms @ mean_n, -1.0, 1.0)
-        std_profile[i] = float(np.std(np.degrees(np.arccos(dots))))
+        std_profile[i] = float(np.std(np.degrees(np.arccos(dots))))  # std in degrees
 
     # Prefer the max-std peak within ±40 mm of the body-proportion estimate.
-    # Only fall back to global max if nothing qualifies there.
+    # Only fall back to global max if nothing qualifies there (guards against
+    # the detector locking onto the belly button or other folds).
     sub = (y_steps >= y_c - 0.040) & (y_steps <= y_c + 0.040)
     if sub.any() and std_profile[sub].max() > 5.0:
+        # Use the highest-std Y within the ±40 mm preferred window
         sub_idx = np.where(sub)[0]
         best_i = int(sub_idx[np.argmax(std_profile[sub])])
     else:
+        # Fall back to the global maximum std across the whole sweep range
         best_i = int(np.argmax(std_profile))
-    imf_y = float(y_steps[best_i])
-    confidence = round(float(std_profile[best_i]), 2)
+    imf_y   = float(y_steps[best_i])   # detected IMF Y level in metres
+    confidence = round(float(std_profile[best_i]), 2)  # how sharp the fold peak is
 
-    # Vertices in ±18 mm band at detected IMF Y, within torso width
+    # ── Find the lateral IMF endpoints in a ±18 mm band around imf_y ────────
     hw = bf["torso_hw"]
     band_mask = (
-        (verts[:, 1] >= imf_y - 0.018) &
-        (verts[:, 1] <  imf_y + 0.018) &
-        (np.abs(verts[:, 0]) <= hw)
+        (verts[:, 1] >= imf_y - 0.018) &  # 18 mm below IMF
+        (verts[:, 1] <  imf_y + 0.018) &  # 18 mm above IMF
+        (np.abs(verts[:, 0]) <= hw)        # within torso lateral bounds
     )
     band_v = verts[band_mask]
 
     if len(band_v) < 6:
+        # No vertices in band — return proportion-estimated fallback positions
         return {
             "imf_left":      [-hw,  imf_y, 0.06],
             "imf_right":     [ hw,  imf_y, 0.06],
@@ -225,14 +307,30 @@ def detect_imf(mesh: trimesh.Trimesh, bf: dict) -> dict:
             "_imf_method":   "fallback_no_vertices",
         }
 
-    mid_z = round(float(np.median(band_v[:, 2])), 4)
+    mid_z = round(float(np.median(band_v[:, 2])), 4)  # median Z of the fold band
 
     def lateral_point(pts, side):
+        """
+        Find the lateral IMF endpoint on one side of the torso.
+
+        Why restrict to anterior-facing (Z > -0.005)?
+          The IMF band contains both anterior (breast/fold) and posterior
+          (back wall) vertices.  Posterior vertices would give a Z coordinate
+          behind the body, which is anatomically wrong for the IMF endpoint.
+          The Z > -0.005 filter keeps only the anterior-facing fold.
+
+        Why 8th / 92nd percentile X rather than absolute min/max?
+          Using the extreme X outlier vertex would give a single noisy point.
+          The 8th/92nd percentile is more stable: it picks the lateral-most
+          cluster edge while ignoring stray outlier vertices.
+        """
         # Only consider vertices on the anterior-facing surface (Z > -0.005).
         # This keeps IMF endpoints on the breast fold, not the posterior wall.
         ante = pts[pts[:, 2] > -0.005]
         if len(ante) == 0:
             ante = pts                       # fall back if nothing anterior
+        # 8th percentile X = near the leftmost cluster edge (right side of torso on screen)
+        # 92nd percentile X = near the rightmost cluster edge
         pct = np.percentile(ante[:, 0], 8 if side == "L" else 92)
         lat = ante[ante[:, 0] <= pct] if side == "L" else ante[ante[:, 0] >= pct]
         if len(lat) == 0:
@@ -243,14 +341,15 @@ def detect_imf(mesh: trimesh.Trimesh, bf: dict) -> dict:
             round(float(np.median(lat[:, 2])), 4),
         ]
 
+    # Split band vertices into left (X < -15 mm) and right (X > +15 mm) halves
     left_v  = band_v[band_v[:, 0] < -0.015]
     right_v = band_v[band_v[:, 0] >  0.015]
 
     return {
         "imf_left":      lateral_point(left_v,  "L"),
         "imf_right":     lateral_point(right_v, "R"),
-        "imf_midpoint":  [0.0, round(imf_y, 4), mid_z],
-        "_imf_std_peak": confidence,
+        "imf_midpoint":  [0.0, round(imf_y, 4), mid_z],  # midpoint at X=0 (midline)
+        "_imf_std_peak": confidence,                      # fold sharpness score
         "_imf_method":   "angular_std_sweep",
     }
 
@@ -261,34 +360,55 @@ def detect_imf(mesh: trimesh.Trimesh, bf: dict) -> dict:
 
 def detect_mal(verts: np.ndarray, bf: dict, imf_y: float) -> dict:
     """
-    Maximum anterior-facing lateral extent of the torso in the MAL Y band.
+    Detect the mid-axillary line (MAL) landmarks: the most lateral points on
+    the torso at bust level.  These mark the boundary between the breast cup
+    and the side panel of the bra.
 
-    Capped at ±torso_hw to exclude arm geometry in T-/A-pose meshes.
-    Z > -0.01 retains the anterior/side surface and discards the back.
+    Why top-15 most-lateral vertices rather than extreme outlier?
+      Taking the single most-lateral vertex would give a very noisy result
+      on scans where arm geometry intrudes slightly into the torso zone.
+      Using the top-15 most-lateral vertices and taking their median gives
+      a stable cluster centre that represents the true torso edge.
+
+    Constraints:
+      - Z > -0.01 m: anterior / side surface only (excludes back scan artefacts)
+      - |X| <= torso_hw: excludes arms in T-/A-pose scans
+      - Y band: [y_mal - tol, y_mal + tol] — bust height level
     """
     y_c, tol = bf["y_mal"], bf["tol_mal"]
     hw = bf["torso_hw"]
 
+    # Filter to the MAL Y band, within torso width, anterior/side surface only
     band_mask = (
         (verts[:, 1] >= y_c - tol) &
         (verts[:, 1] <  y_c + tol) &
         (np.abs(verts[:, 0]) <= hw) &
-        (verts[:, 2] > -0.01)
+        (verts[:, 2] > -0.01)    # Z > -10 mm: exclude posterior surface
     )
     band_v = verts[band_mask]
 
     if len(band_v) < 10:
+        # Too few vertices — return estimated positions from torso half-width
         return {"mal_left": [-hw, round(y_c, 4), 0.00],
                 "mal_right": [ hw, round(y_c, 4), 0.00]}
 
-    left_v  = band_v[band_v[:, 0] < 0]
-    right_v = band_v[band_v[:, 0] > 0]
+    left_v  = band_v[band_v[:, 0] < 0]  # left half: negative X
+    right_v = band_v[band_v[:, 0] > 0]  # right half: positive X
 
     def mal_point(pts, side):
+        """
+        Find the MAL point for one side.
+
+        Takes the top-15 most-lateral vertices (most-negative X on the left,
+        most-positive X on the right) and returns their median position.
+        Median is more outlier-robust than mean for noisy vertex clouds.
+        """
         if len(pts) < 3:
             return [-hw if side == "L" else hw, round(y_c, 4), 0.00]
-        n = min(15, len(pts))
+        n = min(15, len(pts))  # use at most 15 most-lateral vertices
         sorted_x = np.sort(pts[:, 0])
+        # For right side: threshold = the n-th most-positive X value
+        # For left side:  threshold = the n-th most-negative X value
         thresh = sorted_x[-n] if side == "R" else sorted_x[n - 1]
         lat = pts[pts[:, 0] >= thresh] if side == "R" else pts[pts[:, 0] <= thresh]
         if len(lat) == 0:
@@ -311,24 +431,46 @@ def detect_mal(verts: np.ndarray, bf: dict, imf_y: float) -> dict:
 
 def detect_nipple(verts: np.ndarray, bf: dict, imf_y: float, sn_y: float, mal_x: float) -> dict:
     """
-    Most anteriorly-projecting vertex per side in the breast Y band.
+    Detect the nipple (breast apex) on each side as the most anteriorly-
+    projecting point (maximum Z) in the breast Y band.
 
-    Key constraints:
-    - Y range: [max(imf_y + 25 mm, y_nipple - tol), y_nipple + tol]
-      The lower bound is pinned to actual detected IMF + 25 mm so the nipple
-      is never reported at or below the fold.
-    - Z > 0.025 m (25 mm minimum) — excludes arm/hip surface geometry
-    - Lateral bound: min(|mal_x| * 1.05, torso_hw) — stays within torso
-    - 20 mm neighbourhood median to suppress noise spikes
+    Design decisions:
+      1. Why max-Z (most anterior) rather than the literal nipple point?
+         In most scan formats the nipple IS the most-anterior point on the
+         breast mound, so max-Z gives the same result without needing a
+         specific "nipple detector".  It also gracefully handles scans where
+         the nipple anatomy is smoothed out.
+
+      2. The lower Y bound is pinned to max(imf_y + 25 mm, proportion_estimate).
+         This is critical: it prevents the IMF fold itself from being picked
+         as the "nipple" on meshes where the fold projects slightly forward.
+
+      3. Lateral bound = min(|mal_x| * 1.05, torso_hw).
+         The 5% overshoot beyond the MAL captures the breast tissue that
+         extends slightly past the torso wall, while still excluding the arms.
+
+      4. Z > 0.025 m minimum:  25 mm minimum forward projection ensures the
+         picked vertex is on the breast mound, not the armpit or hip surface.
+
+      5. 20 mm neighbourhood median: the single max-Z vertex can be a mesh
+         spike or noise.  Taking the median of all vertices within 20 mm of
+         that peak gives a stable, anatomically correct position.
+
+    Args:
+        imf_y:   detected IMF Y level (metres) — sets the lower Y bound
+        sn_y:    detected SN Y level (metres) — not directly used but available
+        mal_x:   right MAL X coordinate (metres) — sets the lateral X bound
     """
-    y_c   = bf["y_nipple"]
-    tol   = bf["tol_nipple"]
+    y_c   = bf["y_nipple"]   # proportion-estimated nipple Y centre
+    tol   = bf["tol_nipple"] # search tolerance
     hw    = bf["torso_hw"]
-    lat_b = min(abs(mal_x) * 1.05, hw)
+    lat_b = min(abs(mal_x) * 1.05, hw)  # lateral bound: just past the MAL
 
+    # Lower Y bound: pinned to IMF + 25 mm to exclude fold geometry
     y_lo = max(imf_y + 0.025, y_c - tol)
     y_hi = y_c + tol
 
+    # Primary search: strict Z > 25 mm (clearly projecting forward)
     breast_mask = (
         (verts[:, 1] >= y_lo) &
         (verts[:, 1] <  y_hi) &
@@ -337,7 +479,7 @@ def detect_nipple(verts: np.ndarray, bf: dict, imf_y: float, sn_y: float, mal_x:
     )
     breast_v = verts[breast_mask]
 
-    # If strict Z>25mm gives nothing, relax to Z>0
+    # If strict Z>25mm gives nothing, relax to Z>0 (still anterior hemisphere)
     if len(breast_v) < 6:
         breast_mask = (
             (verts[:, 1] >= y_lo) &
@@ -348,6 +490,7 @@ def detect_nipple(verts: np.ndarray, bf: dict, imf_y: float, sn_y: float, mal_x:
         breast_v = verts[breast_mask]
 
     if len(breast_v) < 6:
+        # No usable vertices at all — return anatomical estimate
         fallback_y = round(y_c, 4)
         return {
             "nipple_left":     [-0.09, fallback_y, 0.10],
@@ -355,16 +498,25 @@ def detect_nipple(verts: np.ndarray, bf: dict, imf_y: float, sn_y: float, mal_x:
             "nipple_midpoint": [ 0.00, fallback_y, 0.10],
         }
 
+    # Split by side: left (X < -5 mm), right (X > +5 mm)
     left_v  = breast_v[breast_v[:, 0] < -0.005]
     right_v = breast_v[breast_v[:, 0] >  0.005]
 
     def apex_point(pts, fallback_x):
+        """
+        Find the breast apex (nipple position) for one side.
+
+        Takes the max-Z vertex and computes the median of all vertices within
+        20 mm of it.  This 20 mm neighbourhood median step is key: it converts
+        a single potentially noisy peak vertex into a stable, anatomically
+        representative position for the nipple area.
+        """
         if len(pts) < 3:
             return [round(fallback_x, 4), round(y_c, 4), 0.10]
-        peak_idx = np.argmax(pts[:, 2])
+        peak_idx = np.argmax(pts[:, 2])   # index of most-anterior vertex
         peak = pts[peak_idx]
         dist = np.linalg.norm(pts - peak, axis=1)
-        neighbourhood = pts[dist < 0.020]
+        neighbourhood = pts[dist < 0.020]  # all vertices within 20 mm of peak
         if len(neighbourhood) == 0:
             neighbourhood = pts[[peak_idx]]
         return [
@@ -373,8 +525,9 @@ def detect_nipple(verts: np.ndarray, bf: dict, imf_y: float, sn_y: float, mal_x:
             round(float(np.median(neighbourhood[:, 2])), 4),
         ]
 
-    nl = apex_point(left_v,  -0.09)
-    nr = apex_point(right_v,  0.09)
+    nl = apex_point(left_v,  -0.09)  # left nipple
+    nr = apex_point(right_v,  0.09)  # right nipple
+    # Midpoint: same X as midline, Y and Z averaged between the two sides
     mid = [0.0, round((nl[1] + nr[1]) / 2, 4), round((nl[2] + nr[2]) / 2, 4)]
 
     return {"nipple_left": nl, "nipple_right": nr, "nipple_midpoint": mid}
@@ -393,11 +546,25 @@ def detect_upa(
     mal_x: float,
 ) -> dict:
     """
-    Upper Pole Apex (UPA): most anteriorly-projecting vertex per side in the
-    upper breast zone (Y > nipple level, Y < sternal notch).
+    Detect the Upper Pole Apex (UPA): the most anteriorly-projecting point on
+    the upper breast mound, in the zone above the nipple and below the sternal
+    notch.
 
-    Same algorithm as detect_nipple (max-Z with neighbourhood median) applied
-    to the upper half of the breast mound.  No additional landmarks required.
+    The UPA is distinct from the nipple:
+      - Nipple = highest-Z point at ~75% body height (lower breast mound)
+      - UPA    = highest-Z point in the upper breast zone (75–86% body height)
+
+    Why is this useful?
+      The UPA-to-nipple geodesic (IDs 67/68) traces the upper breast surface
+      arc.  This arc length drives the upper cup panel height in pattern making.
+      The UPA patch curvature (IDs 69/70) indicates how domed the upper pole
+      is — a more curved upper pole needs a rounder upper cup dart.
+
+    Same detection algorithm as detect_nipple (max-Z + 20 mm median), but
+    applied to the upper zone: [nipple_y + 10 mm, sn_y - 50 mm].
+
+    The 50 mm margin below SN avoids accidentally landing on the chest/neck
+    junction rather than the breast mound.
 
     Aligns with 100-pt spec:
       ID 46 — Left Upper Pole Apex Height  (uPA_left)
@@ -407,43 +574,49 @@ def detect_upa(
       ID 50/51 — Breast Fullness Ratio (UP:LP)
     """
     hw    = bf["torso_hw"]
-    lat_b = min(abs(mal_x) * 1.05, hw)
+    lat_b = min(abs(mal_x) * 1.05, hw)  # same lateral bound as nipple
 
-    # Upper breast zone: 10 mm above nipple level to 50 mm below SN
-    y_lo = nipple_y + 0.010
-    y_hi = sn_y    - 0.050
+    # Upper breast zone: just above nipple level to 50 mm below the SN
+    y_lo = nipple_y + 0.010  # 10 mm above the nipple Y level
+    y_hi = sn_y    - 0.050  # 50 mm below the SN (avoid neck geometry)
 
-    fallback_y = round((nipple_y + sn_y) / 2, 4)
+    fallback_y = round((nipple_y + sn_y) / 2, 4)  # midpoint as fallback
     if y_lo >= y_hi:
+        # Upper zone is degenerate (e.g. nipple and SN are too close) — fallback
         return {
             "uPA_left":  [-0.060, fallback_y, 0.080],
             "uPA_right": [ 0.060, fallback_y, 0.080],
         }
 
+    # Apply the same max-Z + neighbourhood median algorithm as nipple detection,
+    # but in the upper pole Y zone
     upper_mask = (
         (verts[:, 1] >= y_lo) &
         (verts[:, 1] <  y_hi) &
         (np.abs(verts[:, 0]) <= lat_b) &
-        (verts[:, 2] > 0.010)
+        (verts[:, 2] > 0.010)  # Z > 10 mm: must project forward
     )
     upper_v = verts[upper_mask]
 
     if len(upper_v) < 6:
+        # Too few vertices in upper pole zone — return anatomical estimate
         return {
             "uPA_left":  [-0.060, fallback_y, 0.080],
             "uPA_right": [ 0.060, fallback_y, 0.080],
         }
 
+    # Split by side: negative X = left, positive X = right
     left_v  = upper_v[upper_v[:, 0] < -0.005]
     right_v = upper_v[upper_v[:, 0] >  0.005]
 
     def apex_point(pts, fallback_x):
+        """Max-Z + 20mm neighbourhood median (same as nipple apex_point)."""
         if len(pts) < 3:
             return [round(fallback_x, 4), fallback_y, 0.080]
-        peak_idx = np.argmax(pts[:, 2])
+        peak_idx = np.argmax(pts[:, 2])    # most anterior vertex
         peak = pts[peak_idx]
         dist = np.linalg.norm(pts - peak, axis=1)
-        neighbourhood = pts[dist < 0.020]
+        neighbourhood = pts[dist < 0.020]  # within 20 mm of peak
         if len(neighbourhood) == 0:
             neighbourhood = pts[[peak_idx]]
         return [
@@ -464,10 +637,25 @@ def detect_upa(
 
 def detect_shoulder(verts: np.ndarray, bf: dict, sn_y: float) -> dict:
     """
-    Highest anterior-facing lateral surface in the shoulder-girdle Y band.
+    Detect the shoulder strap anchor points: the highest Y vertices on each
+    side of the upper torso in the shoulder-girdle Y band.
 
-    Capped below sn_y so raised arms (A-/HOH-pose) are never chosen.
-    X range: inner edge at ±30 mm from midline, outer edge at ±torso_hw.
+    These are used to:
+      1. Estimate shoulder slope (ID E5 = angle from horizontal)
+      2. Define the bra strap attachment offset from the centre back
+
+    Detection algorithm:
+      Take the top-8 highest-Y vertices (the "shoulder plateau") on each side
+      and return their median position.  Using top-8 and median rather than
+      single max-Y guards against hair / clothing artefacts and the arm being
+      slightly within the torso_hw cap.
+
+    Constraints:
+      - X inner edge: ±30 mm from midline (avoids picking the neck itself)
+      - X outer edge: ±torso_hw (avoids picking up raised arms)
+      - y_hi: capped at sn_y - 10 mm (never above the sternal notch — raised
+        arms in A-/HOH-pose would otherwise be selected as "shoulder")
+      - Z > -0.06 m (excludes extreme posterior/back geometry)
     """
     y_c  = bf["y_shoulder"]
     tol  = bf["tol_shoulder"]
@@ -475,11 +663,13 @@ def detect_shoulder(verts: np.ndarray, bf: dict, sn_y: float) -> dict:
     y_hi = min(y_c + tol, sn_y - 0.010)   # never above the sternal notch
     y_lo = y_c - tol
 
+    # Left shoulder: X in [-torso_hw, -30mm]
     left_mask = (
-        (verts[:, 0] < -0.030) & (verts[:, 0] >= -hw) &
-        (verts[:, 1] >= y_lo)  & (verts[:, 1] <  y_hi) &
-        (verts[:, 2] > -0.06)
+        (verts[:, 0] < -0.030) & (verts[:, 0] >= -hw) &  # left lateral zone
+        (verts[:, 1] >= y_lo)  & (verts[:, 1] <  y_hi) & # shoulder Y band
+        (verts[:, 2] > -0.06)                             # anterior hemisphere
     )
+    # Right shoulder: X in [+30mm, +torso_hw]
     right_mask = (
         (verts[:, 0] >  0.030) & (verts[:, 0] <= hw) &
         (verts[:, 1] >= y_lo)  & (verts[:, 1] <  y_hi) &
@@ -487,10 +677,17 @@ def detect_shoulder(verts: np.ndarray, bf: dict, sn_y: float) -> dict:
     )
 
     def shoulder_point(pts, default_x):
+        """
+        Return the shoulder anchor as the median of the top-8 highest-Y vertices.
+
+        Why top-8 median rather than global max-Y?
+          The highest single vertex could be a mesh spike or a stray arm vertex.
+          The top-8 median is a robust estimator of the upper shoulder plateau.
+        """
         if len(pts) < 3:
             return [round(default_x, 4), round(y_c, 4), 0.00]
-        n = min(8, len(pts))
-        top_idx = np.argsort(pts[:, 1])[-n:]
+        n = min(8, len(pts))          # top-8 highest-Y vertices
+        top_idx = np.argsort(pts[:, 1])[-n:]  # indices of the top-n by Y
         cluster = pts[top_idx]
         return [
             round(float(np.median(cluster[:, 0])), 4),
