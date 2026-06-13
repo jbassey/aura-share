@@ -57,7 +57,7 @@ from adapters.adapter_generic import GenericAdapter, FIELD_DISPLAY_NAMES, DEFERR
 MM = 1000.0
 
 SAMPLE_DIR = _ROOT / "sample objs"
-OUT_ROOT   = _SCRIPTS / "outputs" / "end_to_end_implementation_test
+OUT_ROOT   = _SCRIPTS / "outputs" / "end_to_end_implementation_test"
 
 SOURCE_100PT_XLSX = (
     _ROOT
