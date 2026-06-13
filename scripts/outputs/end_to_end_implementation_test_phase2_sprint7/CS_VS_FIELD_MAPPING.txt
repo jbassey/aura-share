@@ -1,0 +1,184 @@
+AURA PROJECT — COMFORT SPEC vs. VICTORIA'S SECRET TECH PACK FIELD MAPPING
+=========================================================================
+Generated: May 21, 2026
+Reference: Everywhere Bra Spec Sample 3_Tech Pack for MFG.pdf (34B base size)
+           Victoria's Secret / HOP LUN GARMENTS — Season 2024 Spring PINK BRAS
+Source:    my docs/copilot/cs_field_mapping.txt
+
+All Aura cs_* fields stored in MILLIMETRES.
+VS tech pack uses fractional inches. adapter_base.py converts on export.
+  1 inch = 25.4 mm  |  1/8" = 3.175 mm  |  3/16" = 4.7625 mm  |  1/4" = 6.35 mm
+
+WHY AURA HAS FIELDS VICTORIA'S SECRET DOES NOT
+───────────────────────────────────────────────
+VS produces a single graded spec applied across thousands of customers at each
+size. Their tech pack only needs to define the garment. Aura measures an
+individual person's body and must decide whether an off-the-shelf or custom
+garment will actually fit that person — which requires quantities VS never
+had to track. The seven Aura-only fields below each address a gap in the
+VS model when applied at an individual level.
+
+  cs_band_taper
+    VS assumes a roughly cylindrical underbust-to-bust transition and grades
+    band circumference by a fixed step per cup size. In reality, the underbust
+    and bust circumferences narrow or widen at different rates per person.
+    cs_band_taper is the ratio of underbust circumference to bust circumference
+    (Gate 3: A1 / A2). A value close to 1.0 means a parallel torso; values
+    below ~0.85 indicate a strongly tapered torso that will cause a straight
+    band to ride up at the back. VS has no equivalent because a single graded
+    pattern cannot respond to this — Aura uses it to flag band-shape mismatch
+    or recommend a contoured band construction.
+
+  cs_cup_base_mm
+    The horizontal width of the breast footprint at IMF level (imf_span, L to R).
+    VS specifies cup depth and neckline arc, which define how much fabric goes
+    into the cup, but not the footprint the cup must sit on. A cup with correct
+    depth but wrong base width will gape at the inner edge (too wide) or dig
+    into breast tissue (too narrow). cs_cup_base_mm is the primary input for
+    wire gauge selection and inner-gore width. VS does not need this because
+    their graded cup patterns already embed an assumed base width per size.
+
+  cs_cup_height_mm
+    The vertical distance from the inframammary fold to the nipple apex — the
+    pole height of the breast. VS measures cup depth (anterior projection,
+    front-to-back) and across-cup (lateral width), but not pole height. For a
+    given cup volume, a tall narrow breast and a short wide breast require
+    completely different cup pattern shapes. cs_cup_height_mm combined with
+    cs_cup_base_mm gives the aspect ratio of the breast mound, which drives
+    cup panel geometry. VS does not track this because their graded patterns
+    assume a population-average aspect ratio per cup letter.
+
+  cs_strap_slope_deg
+    The angle of the shoulder relative to horizontal, derived from the shoulder
+    anchor landmarks (Gate 4). VS specifies strap placement as a fixed distance
+    from the hook-and-eye (code 1240) but does not encode slope. A steeply
+    sloped shoulder has a fundamentally different strap geometry — straps set
+    at a shallow angle will slip outward no matter how tight. cs_strap_slope_deg
+    is used to adjust strap attachment point and angle so the strap line is
+    perpendicular to the shoulder surface, not just placed at a standard offset.
+
+  cs_asym_index
+    A single 0–1 score summarising total bilateral asymmetry across all
+    detectable landmarks (apex projection delta, IMF height delta, nipple
+    height delta). VS produces a symmetric spec by design — the left and right
+    cup are identical in a standard garment. cs_asym_index quantifies how
+    much a symmetric garment will deviate from each side of this individual's
+    body. A score above ~0.15 is the threshold at which a recommendation for
+    an asymmetric or adjustable construction is triggered. VS has no use for
+    this because their product is not person-specific.
+
+  cs_cup_delta_l_mm / cs_cup_delta_r_mm
+    The signed difference in anterior projection (depth) between each side
+    and the bilateral average for this scan. These are the per-side components
+    of cs_asym_index broken out into actionable mm values — i.e. "left cup
+    needs 8 mm more depth than right cup." VS does not expose per-side cup
+    depth because a standard bra is cut from a single bilateral pattern.
+    In Aura's output these values drive whether to recommend a padded insert
+    on the smaller side, an asymmetric moulded cup, or a different cup size
+    per side in a custom construction.
+
+────────────────────────────────────────────────────────────────────────────
+GROUP A — BAND
+────────────────────────────────────────────────────────────────────────────
+
+  Aura cs_* Field        VS Code  VS Name                                Base 34B    Status
+  ─────────────────────  ───────  ─────────────────────────────────────  ──────────  ──────────────
+  cs_band_relax_mm       1271     Bottom Band Relaxed (Hook to 1st Eye)  24 1/2"     ACTIVE Sp6
+  cs_band_extend_mm      1266     Bottom Band Extended (minimum)         30"         ACTIVE Sp6
+  cs_band_height_mm      1284     Wing Bottom Back (Cup Joint to Hook)   8 11/16"    APPROX Sp6
+  cs_band_taper          (none)   No VS equivalent                       —           ACTIVE Sp6
+
+  NOTE: 1290 Top Back Wing maps to same cs_band_height_mm (different edge path).
+        1277 Hook Up height is factory-set constant — not scan-derived (DEFERRED Sp7).
+
+────────────────────────────────────────────────────────────────────────────
+GROUP B — CUP
+────────────────────────────────────────────────────────────────────────────
+
+  Aura cs_* Field        VS Code  VS Name                                Base 34B    Status
+  ─────────────────────  ───────  ─────────────────────────────────────  ──────────  ──────────────
+  cs_cup_depth_mm        1250     Cup Depth incl Wire Channel            5 7/16"     ACTIVE Sp6
+  cs_across_cup_mm       1241     Across Cup incl Wire Channel           8 1/16"     ACTIVE Sp6
+  cs_cup_neckline_mm     1252     Cup Neckline incl Wire Channel         6 3/4"      DEFERRED Sp6
+  cs_cup_underarm_mm     1257     Cup Underarm incl Wire Channel         3 11/16"    DEFERRED Sp6
+  cs_cup_base_mm         (none)   No VS equivalent                       —           ACTIVE Sp6
+  cs_cup_height_mm       (none)   No VS equivalent                       —           ACTIVE Sp6
+
+  NOTE: 1258 Cup/Wing Seam Length requires back-wing arc extraction (DEFERRED Sp7).
+        cs_cup_neckline and cs_cup_underarm are null until live Gate 2 IMF+apex
+        detection is complete.
+
+────────────────────────────────────────────────────────────────────────────
+GROUP C — WIRE CHANNEL
+────────────────────────────────────────────────────────────────────────────
+
+  Aura cs_* Field        VS Code  VS Name                                Base 34B    Status
+  ─────────────────────  ───────  ─────────────────────────────────────  ──────────  ──────────────
+  cs_wire_arc_left_mm    1263     Wire Channel (outer stitch) — left     8 1/2"      ACTIVE Sp6
+  cs_wire_arc_right_mm   1263     Wire Channel (outer stitch) — right    8 1/2"      ACTIVE Sp6
+  cs_wire_play_mm        1264     Wire Play (end clearance)              3/8"        APPROX Sp6
+
+  NOTE: VS code 1263 is a single bilateral measurement. Aura splits it L/R to
+        capture asymmetry. Generic adapter averages or selects dominant side on export.
+
+────────────────────────────────────────────────────────────────────────────
+GROUP D — GORE
+────────────────────────────────────────────────────────────────────────────
+
+  Aura cs_* Field        VS Code  VS Name                                Base 34B    Status
+  ─────────────────────  ───────  ─────────────────────────────────────  ──────────  ──────────────
+  cs_gore_top_mm         1225     CF Gore - Top Width excl Wire Ch.      3/8"        DEFERRED Sp7
+  cs_gore_height_mm      1222     CF Gore - Height straight              1"          DEFERRED Sp7
+  cs_gore_base_mm        1219     Gore Bottom Width - Curved             1 3/4"      DEFERRED Sp7
+
+  NOTE: All gore fields deferred to Sprint 7. SN landmark is available now but
+        the gore gate (width from scan geometry) is not yet built.
+
+────────────────────────────────────────────────────────────────────────────
+GROUP E — STRAP
+────────────────────────────────────────────────────────────────────────────
+
+  Aura cs_* Field        VS Code  VS Name                                Base 34B    Status
+  ─────────────────────  ───────  ─────────────────────────────────────  ──────────  ──────────────
+  cs_strap_len_mm        1239     Total Strap Length (with 2.5" adj)     16"         DEFERRED Sp7
+  cs_strap_place_mm      1240     Wing Back Strap Placement to H&E       2 1/4"      DEFERRED Sp7
+  cs_strap_slope_deg     (none)   No VS equivalent                       —           DEFERRED Sp7
+
+  NOTE: All strap fields are RC-3 deferred. Gate 4 requires Fit Graph lock +
+        real FitMatch landmark calibration.
+
+────────────────────────────────────────────────────────────────────────────
+GROUP F — ASYMMETRY  (Aura-only additions, no VS equivalent)
+────────────────────────────────────────────────────────────────────────────
+
+  Aura cs_* Field        VS Code  VS Name                                Base 34B    Status
+  ─────────────────────  ───────  ─────────────────────────────────────  ──────────  ──────────────
+  cs_asym_index          (none)   Not in VS tech pack                    —           ACTIVE Sp6
+  cs_cup_delta_l_mm      (none)   Not in VS tech pack                    —           ACTIVE Sp6
+  cs_cup_delta_r_mm      (none)   Not in VS tech pack                    —           ACTIVE Sp6
+
+  NOTE: VS produces graded sizing (same spec both sides). Aura's individual-scan
+        model captures person-specific L/R differences. These can be exposed as
+        delta notes or suppressed per partner preference on export.
+
+────────────────────────────────────────────────────────────────────────────
+SUMMARY
+────────────────────────────────────────────────────────────────────────────
+
+  Status          Count  Fields
+  ──────────────  ─────  ──────────────────────────────────────────────────────
+  ACTIVE Sp6        11   cs_band_relax, cs_band_extend, cs_band_taper,
+                         cs_cup_depth, cs_cup_base, cs_cup_height,
+                         cs_across_cup, cs_wire_arc_left, cs_wire_arc_right,
+                         cs_asym_index, cs_cup_delta_l, cs_cup_delta_r
+  APPROX Sp6         3   cs_band_height, cs_wire_play, cs_band_extend
+  DEFERRED Sp6       2   cs_cup_neckline, cs_cup_underarm
+  DEFERRED Sp7       9   cs_gore_top, cs_gore_height, cs_gore_base,
+                         cs_strap_len, cs_strap_place, cs_strap_slope,
+                         cs_band_height (full), 1277 hook-up, 1258 cup/wing seam
+  ──────────────  ─────
+  TOTAL             25
+
+  VS codes with no Aura mapping:
+    1277  Hook Up height — factory constant, not scan-derived
+    1258  Cup/Wing Seam — requires back-wing arc extraction (Stage 2)

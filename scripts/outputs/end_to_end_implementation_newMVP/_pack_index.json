@@ -1,0 +1,70 @@
+{
+  "generated": "2026-06-08T15:25:29",
+  "pipeline_ver": "0.3.2",
+  "scans": {
+    "T-pose": {
+      "status": "PASS",
+      "scan_dir": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\T-pose",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\T-pose\\T-pose_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\T-pose\\T-pose_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\T-pose\\T-pose_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\T-pose\\T-pose_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\T-pose\\T-pose_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\T-pose\\T-pose_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\T-pose\\T-pose_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\T-pose\\T-pose_100pt_fit_system.xlsx"
+      }
+    },
+    "A-pose": {
+      "status": "FAIL",
+      "scan_dir": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\A-pose",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\A-pose\\A-pose_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\A-pose\\A-pose_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\A-pose\\A-pose_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\A-pose\\A-pose_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\A-pose\\A-pose_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\A-pose\\A-pose_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\A-pose\\A-pose_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\A-pose\\A-pose_100pt_fit_system.xlsx"
+      }
+    },
+    "FitWomanHOH": {
+      "status": "PASS",
+      "scan_dir": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\FitWomanHOH",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\FitWomanHOH\\FitWomanHOH_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\FitWomanHOH\\FitWomanHOH_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\FitWomanHOH\\FitWomanHOH_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\FitWomanHOH\\FitWomanHOH_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\FitWomanHOH\\FitWomanHOH_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\FitWomanHOH\\FitWomanHOH_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\FitWomanHOH\\FitWomanHOH_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\FitWomanHOH\\FitWomanHOH_100pt_fit_system.xlsx"
+      }
+    },
+    "AthleticWomanHOH": {
+      "status": "PASS",
+      "scan_dir": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\AthleticWomanHOH",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\AthleticWomanHOH\\AthleticWomanHOH_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\AthleticWomanHOH\\AthleticWomanHOH_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\AthleticWomanHOH\\AthleticWomanHOH_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\AthleticWomanHOH\\AthleticWomanHOH_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\AthleticWomanHOH\\AthleticWomanHOH_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\AthleticWomanHOH\\AthleticWomanHOH_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\AthleticWomanHOH\\AthleticWomanHOH_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\end_to_end_implementation_newMVP\\AthleticWomanHOH\\AthleticWomanHOH_100pt_fit_system.xlsx"
+      }
+    }
+  }
+}
