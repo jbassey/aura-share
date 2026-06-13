@@ -11,6 +11,7 @@ Usage:
 
 import argparse
 import sys
+import json
 from pathlib import Path
 
 from services import FitGraphService
@@ -57,6 +58,10 @@ Examples:
         help="Path to output JSON file (default: scripts/outputs/fit_graph/<mesh_base>_fit_graph.json)",
     )
     parser.add_argument(
+        "--fitmatch-measurements",
+        help="Optional JSON file containing FitMatch measurement key/value pairs",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Print detailed diagnostic output",
@@ -76,7 +81,6 @@ Examples:
             print(f"Using demo landmarks ({len(landmarks)} landmarks)")
     elif args.landmarks:
         try:
-            import json
             with open(args.landmarks) as f:
                 raw = json.load(f)
             # Support both flat {name: [x,y,z], ...} and detect_landmarks.py
@@ -90,6 +94,25 @@ Examples:
     else:
         print("Error: Must provide --landmarks or --demo flag", file=sys.stderr)
         sys.exit(1)
+
+    fitmatch_measurements = None
+    if args.fitmatch_measurements:
+        try:
+            with open(args.fitmatch_measurements) as f:
+                raw_fitmatch = json.load(f)
+
+            fitmatch_measurements = raw_fitmatch.get("measurements", raw_fitmatch)
+            if not isinstance(fitmatch_measurements, dict):
+                raise ValueError("FitMatch measurements payload must be a JSON object")
+
+            if args.verbose:
+                print(
+                    f"Loaded FitMatch measurement payload from {args.fitmatch_measurements} "
+                    f"({len(fitmatch_measurements)} keys)"
+                )
+        except Exception as e:
+            print(f"Error loading FitMatch measurements: {e}", file=sys.stderr)
+            sys.exit(1)
 
     # Structural validation catches missing/invalid keys before gate execution.
     try:
@@ -110,7 +133,11 @@ Examples:
         # Execute extraction pipeline.
         if args.verbose:
             print(f"Extracting Fit Graph from {args.mesh}...")
-        payload = service.extract(args.mesh, landmarks)
+        payload = service.extract(
+            args.mesh,
+            landmarks,
+            fitmatch_measurements=fitmatch_measurements,
+        )
 
         # Persist output JSON using explicit path or default naming scheme.
         output_path = service.save_payload(payload, args.output)

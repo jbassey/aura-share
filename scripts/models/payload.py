@@ -86,6 +86,7 @@ class FitGraphPayload:
     version: str
     mesh_filename: str
     measurements: Dict[str, Optional[float]]
+    field_provenance: Dict[str, str] = field(default_factory=dict)
     quality: QualityMetadata
 
     def to_dict(self) -> Dict[str, Any]:
@@ -93,5 +94,6 @@ class FitGraphPayload:
             "version": self.version,
             "mesh_filename": self.mesh_filename,
             "measurements": self.measurements,
+          "field_provenance": self.field_provenance,
             "quality": self.quality.to_dict(),
         }
