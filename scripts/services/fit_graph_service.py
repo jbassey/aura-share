@@ -80,6 +80,13 @@ class FitGraphService:
         "physique_metrics.bri": ("bri", 1.0),
         "physique_metrics.weight": ("weight_kg_est", 1.0),
         "user_inputs.weight": ("weight_lb_input", 1.0),
+        # Underbust aliases are included so Aura-specific personalized outputs
+        # can populate the canonical underbust field even without mesh landmarks.
+        "torso.underbust_circumference": ("underbust_circ_mm", 1000.0),
+        "torso.under_bust_circumference": ("underbust_circ_mm", 1000.0),
+        "aura.underbust_circumference": ("underbust_circ_mm", 1000.0),
+        "underbust_circumference": ("underbust_circ_mm", 1000.0),
+        "underbust_circ_mm": ("underbust_circ_mm", 1.0),
       }
 
       def _map_fitmatch_measurements(self, fitmatch_measurements: Dict[str, Any]) -> Dict[str, float]:
