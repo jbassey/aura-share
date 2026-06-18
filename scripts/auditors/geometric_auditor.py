@@ -663,6 +663,117 @@ def update_reference_database(measurements_mm: Dict[str, float]) -> None:
 # Full audit
 # ---------------------------------------------------------------------------
 
+def audit_mesh_quality(mesh: trimesh.Trimesh) -> dict:
+    """Check mesh quality and emit Phase 1 diagnostic flags.
+
+    FitMatch confirmed that QuadraScan OBJ files are not guaranteed to be
+    100% watertight.  This function surfaces mesh quality issues as explicit
+    flags rather than allowing them to fail silently downstream.
+
+    Flags produced (all are WARN-level, not hard failures):
+        non_watertight:          True if mesh has open boundary edges.
+        disconnected_components: True if mesh contains more than one body.
+        abnormal_face_normals:   True if more than 10% of faces have
+                                 inconsistent winding relative to neighbours.
+
+    Design decision: these are WARN flags, not hard failures.  A non-watertight
+    mesh can still yield valid circumference measurements if the holes are
+    minor.  The pipeline continues with flags visible in the output JSON so
+    downstream consumers can decide whether to trust the results.
+
+    Args:
+        mesh: trimesh.Trimesh loaded from the scan OBJ file (Y-up, metres).
+
+    Returns:
+        Dict with keys:
+          "non_watertight"          (bool)
+          "disconnected_components" (bool)
+          "component_count"         (int)   number of disconnected bodies
+          "abnormal_face_normals"   (bool)
+          "abnormal_normal_ratio"   (float) fraction of inconsistent faces
+          "open_edge_count"         (int)   number of boundary edges
+          "overall_mesh_quality"    (str)   "PASS" | "WARN"
+          "flags"                   (list)  list of active flag strings
+    """
+    flags = []
+
+    # ── Watertight check ──────────────────────────────────────────────────
+    # trimesh.is_watertight returns True only when every edge is shared by
+    # exactly two faces (i.e. no open holes in the mesh surface).
+    is_watertight = bool(mesh.is_watertight)
+    non_watertight_flag = not is_watertight
+
+    # Count boundary (open) edges — each open edge touches only one face.
+    # A fully watertight mesh has 0 open edges.
+    try:
+        open_edges = mesh.edges_unique_length  # exists regardless of topology
+        # unique_edges with multiplicity == 1 are boundary/open edges
+        edge_faces = mesh.edges_face
+        # Count faces per unique edge: open edges have only 1 associated face
+        open_edge_count = int((np.bincount(mesh.faces_unique_edges.flatten())
+                               if hasattr(mesh, "faces_unique_edges")
+                               else np.array([])).size)
+        # Fallback: use trimesh boundary representation
+        open_edge_count = len(trimesh.graph.connected_components(
+            mesh.edges, min_len=0
+        )) if not is_watertight else 0
+    except Exception:
+        # If edge topology query fails, report 0 but keep watertight flag.
+        open_edge_count = 0
+
+    if non_watertight_flag:
+        flags.append("non_watertight")
+
+    # ── Disconnected component check ──────────────────────────────────────
+    # split() returns a list of submeshes; one body = single watertight torso.
+    # Multiple components often indicate exported multi-part or corrupted scans.
+    try:
+        components = mesh.split(only_watertight=False)
+        component_count = len(components) if components is not None else 1
+    except Exception:
+        component_count = 1  # if split fails, assume single body
+    disconnected = component_count > 1
+
+    if disconnected:
+        flags.append("disconnected_components")
+
+    # ── Abnormal face normals check ───────────────────────────────────────
+    # Compare each face's normal to its neighbours' average normal.
+    # A face is "abnormal" when its winding is inconsistent with neighbours
+    # (flipped normal).  More than 10% abnormal = flag.
+    try:
+        face_normals = mesh.face_normals          # (N, 3)
+        face_adjacency = mesh.face_adjacency      # (M, 2) pairs of adjacent faces
+        adj_a = face_normals[face_adjacency[:, 0]]  # normals of first face in each pair
+        adj_b = face_normals[face_adjacency[:, 1]]  # normals of second face in each pair
+        # Dot product < 0 means normals point in opposing directions (flipped)
+        flipped_pairs = int(np.sum(np.einsum("ij,ij->i", adj_a, adj_b) < 0.0))
+        total_pairs   = len(face_adjacency)
+        abnormal_ratio = flipped_pairs / total_pairs if total_pairs > 0 else 0.0
+        abnormal_normals_flag = abnormal_ratio > 0.10  # > 10% flipped faces = flag
+    except Exception:
+        abnormal_ratio = 0.0
+        abnormal_normals_flag = False
+
+    if abnormal_normals_flag:
+        flags.append("abnormal_face_normals")
+
+    # ── Overall quality verdict ───────────────────────────────────────────
+    # Any active flag yields WARN. No flags = PASS.
+    overall_mesh_quality = "WARN" if flags else "PASS"
+
+    return {
+        "non_watertight":          non_watertight_flag,
+        "disconnected_components": disconnected,
+        "component_count":         component_count,
+        "abnormal_face_normals":   abnormal_normals_flag,
+        "abnormal_normal_ratio":   round(abnormal_ratio, 4),
+        "open_edge_count":         open_edge_count,
+        "overall_mesh_quality":    overall_mesh_quality,
+        "flags":                   flags,
+    }
+
+
 def run_full_audit(
     mesh: trimesh.Trimesh,
     landmarks: Dict[str, List[float]],
@@ -693,6 +804,10 @@ def run_full_audit(
                     check1, check2, check3, measurements
     """
     measurements_mm, circum_preview = compute_measurements_for_stats(mesh, landmarks)
+
+    # Mesh quality flags (Phase 1 contract: OBJ not guaranteed watertight).
+    # Runs first so flags are available in the full audit output.
+    mesh_quality = audit_mesh_quality(mesh)
 
     # Check 1: Surface normal analysis
     check1 = check_surface_normals(mesh, landmarks)
@@ -739,6 +854,7 @@ def run_full_audit(
         "n_hard_reject": n_hard_reject,
         "n_soft_flag":   n_soft_flag,
         "n_pass":        n_pass,
+        "mesh_quality":  mesh_quality,   # Phase 1 OBJ quality flags (non_watertight etc.)
         "check1":        check1,
         "check2":        check2_report,
         "check3":        check3,

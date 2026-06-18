@@ -560,3 +560,100 @@ class AdapterBase(ABC):
             Partner field name string.
         """
         return self._mapping.get(cs_field, {}).get("mfg_name", cs_field)
+
+    def audit_standard_keys(
+        self, measurements: dict[str, Any]
+    ) -> dict[str, list[str]]:
+        """Audit a measurement payload against the 59-key QuadraScan standard list.
+
+        Compares the incoming measurement keys against the confirmed standard
+        output list from GoAura_QuadraScan Measurement List_061726.xlsx.
+        Returns which keys are present, missing, and which are extras outside
+        the standard list (Aura-internal or personalized fields).
+
+        This is Phase 1 contract enforcement: the pipeline should flag
+        missing standard keys as warnings so scan quality is always visible.
+
+        Args:
+            measurements: Flat dict of incoming measurement keys and values
+                          (from FitMatch payload or merged pipeline output).
+
+        Returns:
+            Dict with three lists:
+              "present":  standard keys found in measurements.
+              "missing":  standard keys absent from measurements.
+              "extra":    keys in measurements not in the standard list.
+        """
+        # The 59 keys confirmed from the attached QuadraScan measurement list.
+        quadrascan_standard: frozenset = frozenset({
+            "torso.shoulder_breadth",
+            "torso.anterior_posterior_chest_breadth",
+            "torso.transverse_chest_breadth",
+            "torso.waist_breadth",
+            "torso.hip_breadth",
+            "arm.elbow_breadth",
+            "arm.elbow_breadth_left",
+            "arm.elbow_breadth_right",
+            "user_inputs.height_ft",
+            "user_inputs.height_in",
+            "height.body_height",
+            "user_inputs.weight",
+            "physique_metrics.weight",
+            "physique_metrics.bmi",
+            "physique_metrics.bri",
+            "ratios.waist_to_height_ratio",
+            "ratios.waist_to_hip_ratio",
+            "physique_metrics.phv",
+            "height.predicted_adult_height_parents",
+            "height.seated_height",
+            "ratios.seated_to_standing_ratio",
+            "physique_metrics.lean_mass",
+            "physique_metrics.total_fat",
+            "physique_metrics.total_fat_percent",
+            "physique_metrics.bone_mineral_content",
+            "ratios.muscle_to_bone_ratio",
+            "arm.wingspan",
+            "height.shoulder_height",
+            "ratios.shoulder_to_hip_ratio",
+            "legs.leg_length",
+            "legs.leg_length_left",
+            "legs.leg_length_right",
+            "arm.arm_length",
+            "arm.arm_length_left",
+            "arm.arm_length_right",
+            "torso.hip_circumference",
+            "legs.upper_thigh_circumference",
+            "legs.upper_thigh_circumference_left",
+            "legs.upper_thigh_circumference_right",
+            "legs.mid_thigh_circumference",
+            "legs.mid_thigh_circumference_left",
+            "legs.mid_thigh_circumference_right",
+            "legs.calf_circumference",
+            "legs.calf_circumference_left",
+            "legs.calf_circumference_right",
+            "legs.ankle_circumference",
+            "legs.ankle_circumference_left",
+            "legs.ankle_circumference_right",
+            "torso.chest_circumference",
+            "torso.waist_circumference",
+            "torso.narrowest_waist_circumference",
+            "arm.upper_arm_circumference",
+            "arm.upper_arm_circumference_left",
+            "arm.upper_arm_circumference_right",
+            "arm.forearm_circumference",
+            "arm.forearm_circumference_left",
+            "arm.forearm_circumference_right",
+            "arm.wrist_circumference_left",
+            "arm.wrist_circumference_right",
+        })
+
+        incoming_keys = set(measurements.keys())
+        present = sorted(quadrascan_standard & incoming_keys)
+        missing = sorted(quadrascan_standard - incoming_keys)
+        extra   = sorted(incoming_keys - quadrascan_standard)
+
+        return {
+            "present": present,
+            "missing": missing,
+            "extra": extra,
+        }
