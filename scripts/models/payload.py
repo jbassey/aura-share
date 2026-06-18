@@ -170,8 +170,10 @@ class FitGraphPayload:
     version: str
     mesh_filename: str
     measurements: Dict[str, Optional[float]]
-    field_provenance: Dict[str, str] = field(default_factory=dict)
+    # quality must come before field_provenance so non-default follows
+    # non-default in Python 3.9 dataclass ordering rules.
     quality: QualityMetadata
+    field_provenance: Dict[str, str] = field(default_factory=dict)
 
     @property
     def field_classification(self) -> Dict[str, List[str]]:

@@ -71,8 +71,13 @@ def _infer_pose_from_mesh(mesh_path: str) -> Optional[str]:
 def _resolve_pose(explicit_pose: Optional[str], mesh_path: str) -> Tuple[Optional[str], str]:
     """Resolve pose from explicit argument first, then filename inference."""
     normalized = _normalize_pose(explicit_pose)
-    if normalized:
-        return normalized, "explicit"
+    if explicit_pose is not None:
+        # If user passed --pose explicitly and it does not normalize,
+        # treat it as invalid instead of silently inferring from filename.
+        if normalized:
+            return normalized, "explicit"
+        return "__invalid_explicit_pose__", "explicit"
+
     inferred = _infer_pose_from_mesh(mesh_path)
     if inferred:
         return inferred, "inferred"
