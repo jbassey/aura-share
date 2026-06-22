@@ -1,5 +1,5 @@
 {
-  "version": "0.3.2",
+  "version": "0.3.3",
   "mesh_filename": "Sarah Tester Jun12 (1).obj",
   "measurements": {
     "base_height_mm": 249.5,
@@ -182,13 +182,22 @@
       },
       "gate4_shoulder": {
         "status": "DEFERRED",
-        "failure_code": "GATE_IV_DEFERRED_TO_SPRINT_7",
-        "method": null,
+        "failure_code": "GATE4_PROVISIONAL_UNAVAILABLE",
+        "method": "top_y_lateral_region",
         "confidence": 0.0,
         "details": {
-          "left_anchor": null,
-          "right_anchor": null,
-          "reason": "Requires real FitMatch landmark calibration"
+          "left_anchor": [
+            -0.099087,
+            0.727781,
+            -0.015923
+          ],
+          "right_anchor": [
+            0.099087,
+            0.727781,
+            -0.015923
+          ],
+          "mode": "mesh_only_provisional",
+          "provisional_note": "Mesh-only shoulder heuristic could not produce a plausible slope"
         }
       }
     }

@@ -46,7 +46,7 @@ class FitGraphService:
         "underbust_circ_mm": ("underbust_circ_mm", 1.0),
     }
 
-    def __init__(self, version: str = "0.3.2"):
+    def __init__(self, version: str = "0.3.3"):
         # Schema version string written into every JSON output.
         self.version = version
         # Executor starts empty; caller must register gates before calling extract().

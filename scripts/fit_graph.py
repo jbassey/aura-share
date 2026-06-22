@@ -44,7 +44,7 @@ from extractors.gate2_imf_arc import extract_gate2_measurements
 from extractors.gate4_shoulder_anchor import extract_gate4_measurements
 
 
-FIT_GRAPH_VERSION = "0.3.2"  # Deferred E5 (Gate 4) to Sprint 7
+FIT_GRAPH_VERSION = "0.3.3"  # Gate 4 mesh-only provisional mode enabled
 
 
 def compute_core_measurements(
@@ -214,18 +214,17 @@ def build_fit_graph_payload(
         "loop_vertices": gate2_results.get("gate2_loop_vertices"),
     }
 
-    # Gate 4 is intentionally emitted as deferred so schema stays stable while
-    # the extraction logic remains blocked on real-world calibration data.
-    gate4_results = None
-    shoulder_slope_deg = None
+    # Gate 4: Shoulder anchor extraction (mesh-only provisional mode).
+    gate4_results = extract_gate4_measurements(mesh, landmarks)
+    shoulder_slope_deg = gate4_results.get("shoulder_slope_deg")
 
     gate4_diag: Dict[str, Any] = {
-        "status": "DEFERRED",
-        "failure_code": "GATE_IV_DEFERRED_TO_SPRINT_7",
-        "method": None,
-        "confidence": 0.0,
-        "left_anchor": None,
-        "right_anchor": None,
+        "status": gate4_results.get("gate4_status"),
+        "failure_code": gate4_results.get("gate4_failure_code"),
+        "method": gate4_results.get("gate4_method"),
+        "confidence": gate4_results.get("gate4_confidence"),
+        "left_anchor": gate4_results.get("left_anchor"),
+        "right_anchor": gate4_results.get("right_anchor"),
     }
 
     payload = {

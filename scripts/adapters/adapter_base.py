@@ -298,8 +298,8 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
     #   Lateral arc from IMF anchor to apex. No FitMatch data gap.
 
     # cs_cup_base_mm: horizontal width of the cup base at IMF level.
-    #   Sourced from Gate 2 imf_span_mm (D4). Directly corresponds to
-    #   VS tech pack code 1219 (Gore Bottom Width Curved) at the cup level.
+    #   Primary source: Gate 2 imf_span_mm (D4).
+    #   Provisional fallback: 0.90 * average wire arc when IMF span is missing.
 
     cup_base = m_horiz.get("imf_span_mm")  # horizontal_distances.imf_span_mm
 
@@ -309,7 +309,8 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
     cup_height = m_vert.get("base_height_mm")  # vertical_distances.base_height_mm
 
     # cs_across_cup_mm: horizontal span across both cups (nipple to nipple).
-    #   Sourced from Gate 1 / C1 nipple_span_mm.
+    #   Primary source: Gate 1 / C1 nipple_span_mm.
+    #   Provisional fallback: 1.15 * cup_base.
 
     across_cup = m_horiz.get("nipple_span_mm")  # horizontal_distances.nipple_span_mm
 
@@ -330,30 +331,60 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
     #   a material/channel-specific study determines scan-derived values.
     wire_play = 10.0  # mm — factory default per VS tech pack code 1264 (~9.5mm)
 
+    # Provisional cup fallbacks if primary landmarks are missing.
+    if cup_base is None and wire_left is not None and wire_right is not None:
+        cup_base = round(((wire_left + wire_right) / 2.0) * 0.90, 1)
+
+    if across_cup is None and cup_base is not None:
+        across_cup = round(cup_base * 1.15, 1)
+
     # ── Group D: Gore ─────────────────────────────────────────────────────
-    # Gore fields are NOT yet in the Fit Graph payload.
-    # These require a new gate or Gate 2 extension (Sprint 7 decision pending).
+    # Provisional mesh-only estimates for center-front gore geometry.
+    # These are advisory and should be validated with partner tech-pack rules.
     # VS tech pack reference codes: 1225 (top width), 1222 (height), 1219 (base).
-    gore_top    = None  # DEFERRED RC-4: Client decision required at April 23 meeting (D7)
-    #   before gate can be scoped. Then Sprint 7 Gate 5. No FitMatch data gap.
-    gore_height = None  # DEFERRED RC-4: Same as gore_top + Sprint 6 SN detection required.
-    gore_base   = None  # DEFERRED RC-4: Same as gore_top.
+    sn_to_imf_vertical = m_vert.get("sn_to_imf_vertical_mm")
+
+    gore_base = None
+    if cup_base is not None:
+        # Center-front base is typically a fraction of cup base width.
+        gore_base = round(max(12.0, min(45.0, cup_base * 0.30)), 1)
+
+    gore_top = None
+    if gore_base is not None:
+        # Gore narrows toward top on most constructions.
+        gore_top = round(max(8.0, min(gore_base, gore_base * 0.70)), 1)
+
+    gore_height = None
+    if sn_to_imf_vertical is not None:
+        # Approximate center-front height as a portion of SN->IMF vertical.
+        gore_height = round(max(18.0, min(90.0, sn_to_imf_vertical * 0.30)), 1)
+    elif cup_height is not None:
+        # Fallback when SN landmark is unavailable in flat payload format.
+        gore_height = round(max(18.0, min(90.0, cup_height * 0.30)), 1)
 
     # ── Group E: Strap ────────────────────────────────────────────────────
     # cs_strap_slope_deg: shoulder slope angle.
-    #   Sourced from Gate 4 E5 shoulder_slope_deg — DEFERRED to Sprint 7.
-    #   Will be None until Gate 4 is calibrated with real FitMatch landmarks.
+    #   Source: Gate 4 shoulder_slope_deg. In this sprint it is computed by a
+    #   mesh-only heuristic and should be treated as provisional.
 
     strap_slope = m_derived.get("shoulder_slope_deg")  # None until Gate 4 Sprint 7
 
     # cs_strap_place_mm: back strap placement offset from hook-and-eye.
-    #   Derived from shoulder slope and MAL geometry — also Gate 4 dependent.
-    strap_place = None  # DEFERRED RC-3: Sprint 7 — Gate 4 shoulder anchor required.
-    #   FitMatch must provide real scan with shoulder geometry (not demo only).
+    #   Provisional estimate from rib cage width + shoulder slope.
+    rib_cage_width = m_circ.get("rib_cage_width_mm") or m_derived.get("rib_cage_width_mm")
+    strap_place = None
+    if rib_cage_width is not None:
+        slope_factor = 1.0
+        if isinstance(strap_slope, (int, float)):
+            slope_factor = max(0.85, min(1.15, float(strap_slope) / 20.0))
+        strap_place = round(max(35.0, min(140.0, rib_cage_width * 0.30 * slope_factor)), 1)
 
     # cs_strap_len_mm: advisory total strap length.
-    #   Estimate: shoulder-to-apex arc. Gate 4 dependent.
-    strap_len = None  # DEFERRED RC-3: Sprint 7 — Gate 4 dependent + Sprint 6 apex landmark.
+    #   Provisional estimate based on cup geometry and strap placement proxy.
+    strap_len = None
+    if cup_height is not None and cup_depth is not None:
+        place_component = strap_place if strap_place is not None else 80.0
+        strap_len = round(max(220.0, min(650.0, cup_height + cup_depth + (0.5 * place_component))), 1)
 
     # ── Group F: Asymmetry ────────────────────────────────────────────────
     # cs_asym_index: overall left-right asymmetry score (0=symmetric).

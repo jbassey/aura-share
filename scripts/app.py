@@ -215,7 +215,7 @@ Examples:
             _reject_intake("INVALID_LANDMARKS", f"Invalid landmarks: {exc}")
 
     # Service orchestrates gate execution and payload normalization.
-    service = FitGraphService(version="0.3.2")
+    service = FitGraphService(version="0.3.3")
 
     # Register gates in deterministic order for stable diagnostics.
     service.executor.register(Gate1Apex())

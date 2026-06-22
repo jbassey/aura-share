@@ -108,6 +108,19 @@ DEFERRED_FIELDS: set[str] = {
     "cs_strap_len_mm",      # Sprint 7 / Gate 4
 }
 
+# Fields that can be populated by mesh-only heuristics when primary landmarks
+# are missing. These should remain clearly labeled as advisory.
+PROVISIONAL_FIELDS: set[str] = {
+    "cs_cup_base_mm",
+    "cs_across_cup_mm",
+    "cs_gore_top_mm",
+    "cs_gore_height_mm",
+    "cs_gore_base_mm",
+    "cs_strap_place_mm",
+    "cs_strap_slope_deg",
+    "cs_strap_len_mm",
+}
+
 
 class GenericAdapter(AdapterBase):
     """Canonical passthrough adapter — mm output, no partner codes.
@@ -177,6 +190,8 @@ class GenericAdapter(AdapterBase):
                 # Build the note string
                 if cs_field in DEFERRED_FIELDS and value is None:
                     note = "DEFERRED - Sprint 7"
+                elif cs_field in PROVISIONAL_FIELDS and value is not None:
+                    note = "PROVISIONAL - mesh-only estimate; validate with production scans"
                 elif cs_field == "cs_wire_play_mm":
                     # Wire play is a hardcoded factory engineering default,
                     # not scan-derived. Flag it so the factory knows to verify.
