@@ -248,8 +248,16 @@ def export_pdf(rows: list[dict], metadata: dict, out_path: Path) -> Path:
         if g in grouped:
             grouped[g].append(row)
 
-    # Column widths: name(80), code(20), value+unit(30), tol(25), note(35)
-    col_w = [80, 18, 30, 25, 37]
+    # Column widths are sized to the printable page width so rows never clip.
+    # Effective page width on A4 with 15mm margins is ~180mm.
+    epw = pdf.w - pdf.l_margin - pdf.r_margin
+    col_w = [
+        epw * 0.31,  # Measurement
+        epw * 0.10,  # Code
+        epw * 0.16,  # Value
+        epw * 0.16,  # Tolerance
+        epw * 0.27,  # Note (wraps)
+    ]
 
     for group_key, group_label in group_labels.items():
         group_rows = grouped.get(group_key, [])
@@ -274,6 +282,8 @@ def export_pdf(rows: list[dict], metadata: dict, out_path: Path) -> Path:
         pdf.set_font("Helvetica", "", 7.5)
         pdf.set_text_color(0, 0, 0)
         for row in group_rows:
+            line_h = 4.5
+
             val = row["value"]
             # Format value string
             if isinstance(val, float):
@@ -298,12 +308,35 @@ def export_pdf(rows: list[dict], metadata: dict, out_path: Path) -> Path:
             else:
                 pdf.set_text_color(0, 0, 0)
 
-            pdf.cell(col_w[0], 5, f"  {row['name'][:52]}", border=0)
-            pdf.cell(col_w[1], 5, row["code"] or "-", border=0, align="C")
-            pdf.cell(col_w[2], 5, val_str, border=0, align="R")
-            pdf.cell(col_w[3], 5, tol_str, border=0, align="C")
-            note_display = row["note"][:34] if row["note"] else ""
-            pdf.cell(col_w[4], 5, note_display, ln=True)
+            # Keep row content inside page width; let note wrap to extra lines.
+            row_y = pdf.get_y()
+            row_x = pdf.l_margin
+            note_display = row["note"] or ""
+
+            # Add a page before row if near bottom, so wrapped notes don't split badly.
+            if row_y > (pdf.page_break_trigger - 12):
+                pdf.add_page()
+                row_y = pdf.get_y()
+
+            pdf.set_xy(row_x, row_y)
+            pdf.cell(col_w[0], line_h, f"  {row['name'][:46]}", border=0)
+
+            pdf.set_xy(row_x + col_w[0], row_y)
+            pdf.cell(col_w[1], line_h, row["code"] or "-", border=0, align="C")
+
+            pdf.set_xy(row_x + col_w[0] + col_w[1], row_y)
+            pdf.cell(col_w[2], line_h, val_str, border=0, align="R")
+
+            pdf.set_xy(row_x + col_w[0] + col_w[1] + col_w[2], row_y)
+            pdf.cell(col_w[3], line_h, tol_str, border=0, align="C")
+
+            note_x = row_x + col_w[0] + col_w[1] + col_w[2] + col_w[3]
+            pdf.set_xy(note_x, row_y)
+            pdf.multi_cell(col_w[4], line_h, note_display, border=0)
+
+            # Advance to the tallest cell height for the next row.
+            row_h = max(line_h, pdf.get_y() - row_y)
+            pdf.set_y(row_y + row_h)
 
         pdf.ln(2)
 
