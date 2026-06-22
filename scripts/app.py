@@ -20,6 +20,7 @@ from gates.gate2_imf_arc import Gate2IMFArc
 from gates.gate3_circumference import Gate3Circumference
 from gates.gate4_shoulder import Gate4Shoulder
 from services import FitGraphService
+from services.fitmatch_measurement_loader import load_fitmatch_measurements
 from validators.landmark_validator import DEMO_LANDMARKS, validate_landmarks
 
 # Intake contract constants are centralized so behavior stays deterministic
@@ -184,11 +185,7 @@ Examples:
     fitmatch_measurements: Optional[Dict[str, Any]] = None
     if args.fitmatch_measurements:
         try:
-            with open(args.fitmatch_measurements) as f:
-                raw_fitmatch = json.load(f)
-            fitmatch_measurements = raw_fitmatch.get("measurements", raw_fitmatch)
-            if not isinstance(fitmatch_measurements, dict):
-                raise ValueError("FitMatch measurements payload must be a JSON object")
+            fitmatch_measurements = load_fitmatch_measurements(args.fitmatch_measurements)
             if args.verbose:
                 print(
                     f"Loaded FitMatch measurement payload from {args.fitmatch_measurements} "

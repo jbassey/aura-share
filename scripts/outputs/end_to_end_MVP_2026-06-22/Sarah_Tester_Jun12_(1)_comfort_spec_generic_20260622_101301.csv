@@ -1,0 +1,32 @@
+# AURA COMFORT SPEC — CANONICAL OUTPUT
+# Generated,2026-06-22 10:13:01
+# Scan ID,Sarah Tester Jun12 (1).obj
+# Fit Graph Ver,0.3.2
+# QA Verdict,PASS
+# Adapter,"GenericAdapter v1.0.0 - canonical mm, no partner codes"
+# Partner ID,generic
+# Maddie Offsets,none
+
+field,code,name,value,unit,tol_plus,tol_minus,note
+cs_band_relax_mm,,Band Circumference - Relaxed,689.90,mm,2.00,2.00,
+cs_band_extend_mm,,Band Circumference - Extended (est.),862.40,mm,2.00,2.00,ESTIMATE: relaxed × 1.25 (verify stretch ratio)
+cs_band_height_mm,,Band Height (back wing),DEFERRED,mm,2.00,2.00,DEFERRED - Sprint 7
+cs_band_taper,,Torso Taper Index (underbust/bust),1.02,ratio,0.00,0.00,
+cs_cup_depth_mm,,Cup Depth,228.70,mm,2.00,2.00,
+cs_cup_neckline_mm,,Cup Neckline Arc,DEFERRED,mm,2.00,2.00,DEFERRED - Sprint 7
+cs_cup_underarm_mm,,Cup Underarm Seam,DEFERRED,mm,2.00,2.00,DEFERRED - Sprint 7
+cs_cup_base_mm,,Cup Base Width (at IMF),DEFERRED,mm,2.00,2.00,
+cs_cup_height_mm,,Cup Height (IMF to Apex),249.50,mm,2.00,2.00,
+cs_across_cup_mm,,Across Cup (nipple span),DEFERRED,mm,2.00,2.00,
+cs_wire_arc_left_mm,,Wire Channel - Left Arc,95.90,mm,2.00,2.00,
+cs_wire_arc_right_mm,,Wire Channel - Right Arc,80.90,mm,2.00,2.00,
+cs_wire_play_mm,,Wire End Play (factory default),10.00,mm,2.00,2.00,FACTORY DEFAULT (10mm) - verify with partner
+cs_gore_top_mm,,Gore Top Width,DEFERRED,mm,2.00,2.00,DEFERRED - Sprint 7
+cs_gore_height_mm,,Gore Height,DEFERRED,mm,2.00,2.00,DEFERRED - Sprint 7
+cs_gore_base_mm,,Gore Base Width (curved),DEFERRED,mm,2.00,2.00,DEFERRED - Sprint 7
+cs_strap_place_mm,,Strap Placement - Back Offset,DEFERRED,mm,2.00,2.00,DEFERRED - Sprint 7
+cs_strap_slope_deg,,Shoulder Slope Angle (deg),DEFERRED,deg,2.00,2.00,DEFERRED - Sprint 7
+cs_strap_len_mm,,Strap Length (advisory),DEFERRED,mm,2.00,2.00,DEFERRED - Sprint 7
+cs_asym_index,,Asymmetry Index (0=symmetric),0.17,ratio,0.00,0.00,
+cs_cup_delta_l_mm,,Cup Delta - Left,7.50,mm,2.00,2.00,
+cs_cup_delta_r_mm,,Cup Delta - Right,-7.50,mm,2.00,2.00,

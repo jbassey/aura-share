@@ -1,0 +1,39 @@
+Field,Value,Unit
+First Name,Sarah,
+Last Name,Tester,
+Scan ID,3a3395e1-cb79-4261-a8cd-df133b7895b0,
+Team,FIT,
+Environment,prod-wl,
+Ant Pos Chest,9.24,inches
+Transverse Chest,12.24,inches
+Waist,10.80,inches
+Hip Breadth,14.47,inches
+Body Roundness Index (BRI),2.29,
+Waist to Hip Ratio,0.74,
+Estimated Age at PHV,N/A,years
+Predicted Adult Height,N/A,inches
+Seated Height,35.52,inches
+Wing Span,66.84,inches
+Leg Length (Left),36.16,inches
+Leg Length (Right),36.14,inches
+Hip Circumference,37.51,inches
+Upper Thigh (Left),22.85,inches
+Upper Thigh (Right),22.81,inches
+Mid Thigh,19.01,inches
+Mid Thigh (Left),19.11,inches
+Mid Thigh (Right),18.92,inches
+Calf (Left),13.92,inches
+Calf (Right),13.82,inches
+Chest,37.56,inches
+Waist (Narrowest),27.73,inches
+Low Waist,29.41,inches
+Neck,12.46,inches
+Upper Arm (Left),9.72,inches
+Upper Arm (Right),9.40,inches
+Forearm (Left),10.12,inches
+Forearm (Right),10.26,inches
+Wrist (Left),5.88,inches
+Wrist (Right),5.96,inches
+Body Height (ft),5,ft
+Body Height (in),7,in
+Body Weight (lb),145.00,pounds
