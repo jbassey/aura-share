@@ -15,6 +15,7 @@ Data reality today:
 1. FitMatch inputs expected: OBJ mesh plus 3D measurements
 2. Landmark support from FitMatch may be partial/limited
 3. FitMatch pose direction is A-pose (with or without hands on hips), not T-pose
+4. Aura main CLI now auto-detects landmarks from mesh when no landmark payload is supplied
 
 Implication:
 1. Pipeline is fully viable
@@ -42,7 +43,7 @@ If you are an engineer/operator, read in this order:
    `python scripts/tooling/gen_end_to_end_packs.py`
 3. Open one generated `*_fit_graph.json` and inspect `quality.gate_diagnostics`.
 4. Run one hybrid fallback command with FitMatch sample payload:
-   `python scripts/app.py --mesh "sample objs/FitWomanHOH.obj" --demo --fitmatch-measurements "my docs/copilot/fitmatch_measurements_sample_2026-06-13.json" --output "scripts/outputs/fit_graph/fitwoman_fallback_sample.json" --verbose`
+   `python scripts/app.py --mesh "sample objs/tester/Sarah Tester Jun12 (1).obj" --fitmatch-measurements "scripts/outputs/runtime_auto_landmark_smoke_2026-07-06.json" --pose hands-on-hips --verbose`
 5. Verify `field_provenance` appears in output and contains expected source tags.
 6. Review the fallback process doc:
    [my docs/copilot/fitmatch_fallback_process_2026-06-13.txt](my%20docs/copilot/fitmatch_fallback_process_2026-06-13.txt)
@@ -113,12 +114,18 @@ When to use:
 1. Fast per-mesh iteration.
 2. Targeted debugging.
 3. Hybrid merge with FitMatch measurements.
+4. Production-style landmark auto-detection when no landmarks JSON is passed.
 
 Commands:
 
 Demo landmarks:
 ```powershell
 python scripts/app.py --mesh "sample objs/FitWomanHOH.obj" --demo --verbose
+```
+
+Automatic landmark detection from mesh:
+```powershell
+python scripts/app.py --mesh "sample objs/tester/Sarah Tester Jun12 (1).obj" --fitmatch-measurements "scripts/outputs/runtime_auto_landmark_smoke_2026-07-06.json" --pose hands-on-hips --verbose
 ```
 
 External landmarks JSON:
@@ -128,12 +135,14 @@ python scripts/app.py --mesh "sample objs/FitWomanHOH.obj" --landmarks "scripts/
 
 Hybrid fallback (OBJ plus FitMatch measurements):
 ```powershell
-python scripts/app.py --mesh "sample objs/FitWomanHOH.obj" --demo --fitmatch-measurements "my docs/copilot/fitmatch_measurements_sample_2026-06-13.json" --output "scripts/outputs/fit_graph/fitwoman_fallback_sample.json" --verbose
+python scripts/app.py --mesh "sample objs/tester/Sarah Tester Jun12 (1).obj" --fitmatch-measurements "scripts/outputs/runtime_auto_landmark_smoke_2026-07-06.json" --pose hands-on-hips --output "scripts/outputs/fit_graph/Sarah Tester Jun12 (1)_fit_graph.json" --verbose
 ```
 
 Current route behavior:
-1. Registers Gate 1, Gate 2, Gate 4.
-2. Gate 3 exists but is not registered in this entry point by default.
+1. Registers Gate 1, Gate 2, Gate 3, and Gate 4.
+2. If `--landmarks` is omitted and `--demo` is not used, the CLI auto-detects landmarks from the mesh.
+3. Auto-detected landmarks are validated and saved to `scripts/outputs/landmarks/<scan>_landmarks.json` before gate execution.
+4. `HARD_REJECT` auto-detected landmark sets are blocked at intake.
 
 ### Route C: Landmark Detection Only
 Entry: [scripts/tooling/detect_landmarks.py](scripts/tooling/detect_landmarks.py)
@@ -173,6 +182,10 @@ Note:
 ## Hybrid Fallback Mode (Implemented 2026-06-13)
 Use when FitMatch can provide OBJ plus measurements but landmarks are incomplete.
 
+Current behavior:
+1. The preferred runtime path is now OBJ plus FitMatch measurements with Aura landmark auto-detection.
+2. External landmark JSON remains supported when a reviewed landmark payload already exists.
+
 Implementation files:
 1. [scripts/models/payload.py](scripts/models/payload.py)
 2. [scripts/services/fit_graph_service.py](scripts/services/fit_graph_service.py)
@@ -185,6 +198,7 @@ Output additions:
    - `fitmatch_measurement`
    - `hybrid`
    - `deferred`
+3. Auto-detected landmark artifact saved to `scripts/outputs/landmarks`
 
 Merge rules:
 1. Keep Aura value when both Aura and FitMatch provide non-null values.

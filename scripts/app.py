@@ -12,6 +12,7 @@ Usage:
 import argparse
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
@@ -21,6 +22,7 @@ from gates.gate3_circumference import Gate3Circumference
 from gates.gate4_shoulder import Gate4Shoulder
 from services import FitGraphService
 from services.fitmatch_measurement_loader import load_fitmatch_measurements
+from tooling.detect_landmarks import compute_measurements, detect_all_landmarks
 from validators.landmark_validator import DEMO_LANDMARKS, validate_landmarks
 
 # Intake contract constants are centralized so behavior stays deterministic
@@ -44,6 +46,9 @@ UNDERBUST_KEYS = (
     "underbust_circ_mm",
     "underbust",
 )
+
+LANDMARK_OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "landmarks"
+FIT_GRAPH_OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "fit_graph"
 
 
 def _reject_intake(reason_code: str, message: str) -> None:
@@ -98,6 +103,36 @@ def _extract_underbust(measurements: Dict[str, Any]) -> Tuple[Optional[str], Opt
         if value > 0:
             return key, value
     return None, None
+
+
+def _persist_detected_landmarks(
+    mesh_path: Path,
+    detection_result: Dict[str, Any],
+    validation_report: Any,
+) -> Path:
+    """Save runtime-detected landmarks and validation metadata to disk."""
+    LANDMARK_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    output_path = LANDMARK_OUTPUT_DIR / f"{mesh_path.stem}_landmarks.json"
+
+    payload = {
+        "landmarks": detection_result["landmarks"],
+        "measurements": compute_measurements(detection_result["landmarks"]),
+        "meta": {
+            **detection_result.get("_meta", {}),
+            "saved_at": datetime.now().isoformat(timespec="seconds"),
+            "source": "auto_detected_runtime",
+        },
+        "validation": {
+            "overall": validation_report.overall,
+            "missing_landmarks": validation_report.missing_landmarks,
+            "results": validation_report.results,
+        },
+    }
+
+    with open(output_path, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2)
+
+    return output_path
 
 
 def main():
@@ -178,9 +213,30 @@ Examples:
         except Exception as exc:
             _reject_intake("INVALID_LANDMARK_PAYLOAD", f"Error loading landmarks: {exc}")
     else:
-        landmarks = {}
-        if args.verbose:
-            print("No landmark payload provided; proceeding with empty landmark dict")
+        try:
+            detection_result = detect_all_landmarks(Path(args.mesh))
+            landmarks = detection_result["landmarks"]
+            validation_report = validate_landmarks(landmarks, scan_id=Path(args.mesh).stem)
+            detected_landmark_path = _persist_detected_landmarks(
+                Path(args.mesh), detection_result, validation_report
+            )
+
+            if validation_report.overall == "HARD_REJECT":
+                _reject_intake(
+                    "AUTO_DETECTED_LANDMARKS_HARD_REJECT",
+                    f"Auto-detected landmarks failed validation; review {detected_landmark_path}",
+                )
+
+            if args.verbose:
+                print(
+                    f"Auto-detected landmarks for {args.mesh} "
+                    f"({len(landmarks)} landmarks, verdict={validation_report.overall})"
+                )
+                print(f"Saved auto-detected landmarks: {detected_landmark_path}")
+        except SystemExit:
+            raise
+        except Exception as exc:
+            _reject_intake("AUTO_LANDMARK_DETECTION_FAILED", f"Error auto-detecting landmarks: {exc}")
 
     fitmatch_measurements: Optional[Dict[str, Any]] = None
     if args.fitmatch_measurements:
@@ -238,7 +294,11 @@ Examples:
         )
 
         # Persist output JSON using explicit path or default naming scheme.
-        output_path = service.save_payload(payload, args.output)
+        output_path = args.output
+        if output_path is None:
+            FIT_GRAPH_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+            output_path = str(FIT_GRAPH_OUTPUT_DIR / f"{Path(args.mesh).stem}_fit_graph.json")
+        output_path = service.save_payload(payload, output_path)
         print(f"Fit Graph JSON written: {output_path}")
 
         # Verbose summary is intended for QA runs and sprint demos.
