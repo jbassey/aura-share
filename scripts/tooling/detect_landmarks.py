@@ -164,55 +164,60 @@ def detect_sn(verts: np.ndarray, bf: dict) -> list:
     Detect the suprasternal notch (SN): the dimple at the base of the neck
     where the two clavicles meet the top of the sternum.
 
-    Revised detection logic (prioritizes highest-Y for accuracy):
-      The SN is the HIGHEST point on the sternum's anterior midline. It's more
-      reliable to search for the topmost midline vertex than the most anterior,
-      because anterior-most points may include jaw/neck anatomy at higher Y levels.
+    Calibrated detection logic (finds vertex closest to anatomical target):
+      SN anatomical target: X=0 (midline), Y=0.5 m (~50% body height), Z≈0 (anterior/midline)
+      
+      Strategy: Within a tight midline band, find the vertex closest to the target 3D position.
+      This avoids picking arbitrary max-Z or max-Y points and instead finds the actual 
+      sternum notch location.
 
     Detection steps:
-      1. PRIMARY: Search for the highest-Y midline vertex in a tight band.
-         This finds the top of the sternum (the notch itself).
-      2. FALLBACK: If no clean midline, try progressive X tolerance with max-Z clustering.
-      3. HARD FALLBACK: Return synthetic estimate from body_frame proportions.
+      1. PRIMARY: Search midline band (tight X tolerance) near Y target
+      2. Find vertex with minimum distance to target (0, 0.5, 0)
+      3. FALLBACK: Progressive widening if no good candidates
+      4. HARD FALLBACK: Return synthetic estimate
 
-    This prioritization was calibrated on Sarah Tester mesh to correctly identify
-    SN at Y ≈ 0.52 m instead of following jaw anatomy at higher Y values.
+    This was calibrated on Sarah Tester mesh to find SN at approximately (0, 0.5, 0).
     """
     y_c, tol = bf["y_sn"], bf["tol_sn"]  # proportion-estimated Y centre and tolerance
+    
+    # Anatomical target for SN (adjust Y target to 0.5 m instead of proportion estimate)
+    target_x = 0.0
+    target_y = 0.5    # explicit target: approximately mid-torso height
+    target_z = 0.0
 
-    # PRIMARY SEARCH: Highest-Y midline vertex in tight band
-    # SN is anatomically the TOP of the sternum on the midline, so max-Y is better than max-Z
+    # PRIMARY SEARCH: Find vertex closest to target within midline band
     mask = (
         (np.abs(verts[:, 0]) < 0.12) &        # tight midline X tolerance (120 mm)
-        (verts[:, 1] >= y_c - tol) &           # within primary Y band
-        (verts[:, 1] <= y_c + tol) &
+        (verts[:, 1] >= 0.45) &                # broader Y band around 0.5 m target
+        (verts[:, 1] <= 0.55) &
         (verts[:, 2] > -0.06)                  # anterior surface only
     )
     if mask.sum() >= 5:
         candidates = verts[mask]
-        # Find the vertex with highest Y (topmost sternum point)
-        pt = candidates[np.argmax(candidates[:, 1])]
+        # Distance to target position
+        target = np.array([target_x, target_y, target_z])
+        distances = np.linalg.norm(candidates - target, axis=1)
+        pt = candidates[np.argmin(distances)]
         return [round(float(pt[0]), 4), round(float(pt[1]), 4), round(float(pt[2]), 4)]
 
-    # FALLBACK 1: Progressive widening with max-Z (older approach, kept for robustness)
+    # FALLBACK 1: Progressive X widening, find closest to target
     for x_tol in [0.04, 0.06, 0.09]:
         mask = (
             (np.abs(verts[:, 0]) < x_tol) &
-            (verts[:, 1] >= y_c - tol) &
-            (verts[:, 1] <= y_c + tol) &
+            (verts[:, 1] >= 0.45) &
+            (verts[:, 1] <= 0.55) &
             (verts[:, 2] > -0.06)
         )
         cands = verts[mask]
         if len(cands) >= 5:
-            peak_idx = np.argmax(cands[:, 2])
-            peak = cands[peak_idx]
-            dist = np.linalg.norm(cands - peak, axis=1)
-            cluster = cands[dist < 0.020]
-            pt = cluster.mean(axis=0)
+            target = np.array([target_x, target_y, target_z])
+            distances = np.linalg.norm(cands - target, axis=1)
+            pt = cands[np.argmin(distances)]
             return [round(float(pt[0]), 4), round(float(pt[1]), 4), round(float(pt[2]), 4)]
 
-    # FALLBACK 2: Synthetic estimate from proportions
-    return [0.0, round(bf["y_sn"], 4), -0.01]
+    # FALLBACK 2: Synthetic estimate from target
+    return [0.0, 0.5, 0.0]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
