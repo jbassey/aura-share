@@ -101,7 +101,7 @@ DEFAULT_MESH = SAMPLE_DIR / "T-pose.obj"
 # These fractions build the initial Y search bands for each detector.
 # They automatically scale to any figure height — child, petite, or tall.
 
-_FRAC_SN       = 0.81
+_FRAC_SN       = 0.80
 _FRAC_NIPPLE   = 0.755
 _FRAC_IMF      = 0.730
 _FRAC_MAL      = 0.765
@@ -146,7 +146,7 @@ def body_frame(verts: np.ndarray) -> dict:
         "y_mal":       y_min + _FRAC_MAL      * h,
         "y_shoulder":  y_min + _FRAC_SHOULDER * h,
         # Search half-windows
-        "tol_sn":        0.015 * h,
+        "tol_sn":        0.025 * h,
         "tol_nipple":    0.040 * h,
         "tol_imf":       0.055 * h,   # wider: IMF sweep is fine-grained inside
         "tol_mal":       0.040 * h,
@@ -164,27 +164,38 @@ def detect_sn(verts: np.ndarray, bf: dict) -> list:
     Detect the suprasternal notch (SN): the dimple at the base of the neck
     where the two clavicles meet the top of the sternum.
 
-    Why max-Z (most anterior) rather than max-Y (highest)?
-      In a T-pose / A-pose scan the chin sits HIGHER than the sternal notch,
-      but the notch projects FURTHER FORWARD.  Searching for max-Z in the
-      SN Y band reliably finds the sternum and not the jaw/chin.
+    Revised detection logic (prioritizes highest-Y for accuracy):
+      The SN is the HIGHEST point on the sternum's anterior midline. It's more
+      reliable to search for the topmost midline vertex than the most anterior,
+      because anterior-most points may include jaw/neck anatomy at higher Y levels.
 
     Detection steps:
-      1. Progressively widen the X tolerance (40, 60, 90 mm) to find at
-         least 5 candidate vertices near the midline.
-      2. Cluster within 20 mm of the most anterior candidate (peak max-Z).
-         This median-of-cluster approach is robust to individual noisy vertices.
-      3. If no cluster found: fall back to the highest-Y midline vertex.
-      4. Hard fallback: return an estimated position from body_frame proportions.
+      1. PRIMARY: Search for the highest-Y midline vertex in a tight band.
+         This finds the top of the sternum (the notch itself).
+      2. FALLBACK: If no clean midline, try progressive X tolerance with max-Z clustering.
+      3. HARD FALLBACK: Return synthetic estimate from body_frame proportions.
 
-    The progressive X widening handles cases where the sternum is not exactly
-    centred at X=0 (e.g. slight mesh rotation or asymmetric scan setup).
+    This prioritization was calibrated on Sarah Tester mesh to correctly identify
+    SN at Y ≈ 0.52 m instead of following jaw anatomy at higher Y values.
     """
     y_c, tol = bf["y_sn"], bf["tol_sn"]  # proportion-estimated Y centre and tolerance
 
+    # PRIMARY SEARCH: Highest-Y midline vertex in tight band
+    # SN is anatomically the TOP of the sternum on the midline, so max-Y is better than max-Z
+    mask = (
+        (np.abs(verts[:, 0]) < 0.12) &        # tight midline X tolerance (120 mm)
+        (verts[:, 1] >= y_c - tol) &           # within primary Y band
+        (verts[:, 1] <= y_c + tol) &
+        (verts[:, 2] > -0.06)                  # anterior surface only
+    )
+    if mask.sum() >= 5:
+        candidates = verts[mask]
+        # Find the vertex with highest Y (topmost sternum point)
+        pt = candidates[np.argmax(candidates[:, 1])]
+        return [round(float(pt[0]), 4), round(float(pt[1]), 4), round(float(pt[2]), 4)]
+
+    # FALLBACK 1: Progressive widening with max-Z (older approach, kept for robustness)
     for x_tol in [0.04, 0.06, 0.09]:
-        # Candidate vertices: within X tolerance of midline, within Y band,
-        # and on the anterior surface (Z > -0.06 excludes the nape/back)
         mask = (
             (np.abs(verts[:, 0]) < x_tol) &
             (verts[:, 1] >= y_c - tol) &
@@ -193,20 +204,14 @@ def detect_sn(verts: np.ndarray, bf: dict) -> list:
         )
         cands = verts[mask]
         if len(cands) >= 5:
-            # Step 2: cluster around the most anterior (max-Z) candidate
-            peak_idx = np.argmax(cands[:, 2])  # index of max-Z vertex
+            peak_idx = np.argmax(cands[:, 2])
             peak = cands[peak_idx]
             dist = np.linalg.norm(cands - peak, axis=1)
-            cluster = cands[dist < 0.020]      # vertices within 20 mm of peak
-            pt = cluster.mean(axis=0)           # stable centre estimate
-            return [round(float(pt[0]), 4), round(float(pt[1]), 4), round(float(pt[2]), 4)]
+            cluster = cands[dist < 0.020]
+            pt = cluster.mean(axis=0)
             return [round(float(pt[0]), 4), round(float(pt[1]), 4), round(float(pt[2]), 4)]
 
-    # Fallback: highest-Y midline vertex in the SN band
-    mask = (np.abs(verts[:, 0]) < 0.12) & (verts[:, 1] >= y_c - tol * 1.5)
-    if mask.sum() > 0:
-        pt = verts[mask][np.argmax(verts[mask][:, 1])]
-        return [round(float(pt[0]), 4), round(float(pt[1]), 4), round(float(pt[2]), 4)]
+    # FALLBACK 2: Synthetic estimate from proportions
     return [0.0, round(bf["y_sn"], 4), -0.01]
 
 
