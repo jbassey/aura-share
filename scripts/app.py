@@ -14,7 +14,7 @@ import json
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from gates.gate1_apex import Gate1Apex
 from gates.gate2_imf_arc import Gate2IMFArc
@@ -49,6 +49,7 @@ UNDERBUST_KEYS = (
 
 LANDMARK_OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "landmarks"
 FIT_GRAPH_OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "fit_graph"
+LANDMARK_SCHEMA_VERSION = "landmark_contract_v1"
 
 
 def _reject_intake(reason_code: str, message: str) -> None:
@@ -105,18 +106,130 @@ def _extract_underbust(measurements: Dict[str, Any]) -> Tuple[Optional[str], Opt
     return None, None
 
 
+def _approx_equal(a: float, b: float, tol: float = 1e-3) -> bool:
+    return abs(float(a) - float(b)) <= tol
+
+
+def _flagged_rule_names(validation_report: Any) -> List[str]:
+    flagged = []
+    for result in validation_report.results:
+        if result.get("result") != "PASS":
+            flagged.append(str(result.get("rule", "")).lower())
+    return flagged
+
+
+def _build_landmark_quality(
+    landmarks: Dict[str, Any],
+    measurements: Dict[str, Any],
+    detection_result: Dict[str, Any],
+    validation_report: Any,
+) -> Dict[str, Dict[str, Any]]:
+    flagged_rules = _flagged_rule_names(validation_report)
+    imf_method = str(detection_result.get("_meta", {}).get("_imf_method", ""))
+    imf_peak = float(detection_result.get("_meta", {}).get("_imf_std_peak", 0.0) or 0.0)
+
+    flagged_landmark_keys = set()
+    for rule in flagged_rules:
+        if "imf" in rule:
+            flagged_landmark_keys.update({"imf_left", "imf_right", "imf_midpoint"})
+        if "nipple" in rule:
+            flagged_landmark_keys.update({"nipple_left", "nipple_right", "nipple_midpoint"})
+        if "mal" in rule:
+            flagged_landmark_keys.update({"mal_left", "mal_right"})
+        if "sn " in f"{rule} ":
+            flagged_landmark_keys.add("suprasternal_notch")
+
+    quality: Dict[str, Dict[str, Any]] = {}
+    global_base = 0.92
+    if validation_report.overall == "SOFT_FLAG":
+        global_base = 0.78
+    elif validation_report.overall == "HARD_REJECT":
+        global_base = 0.45
+
+    for name, coords in landmarks.items():
+        score = global_base
+        fallback_used = False
+        fallback_reason = None
+
+        if name in flagged_landmark_keys:
+            score -= 0.18
+
+        if name.startswith("imf_"):
+            # Fold-sharpness-driven confidence for IMF family.
+            imf_score = min(max((imf_peak - 8.0) / 22.0, 0.25), 0.98)
+            score = 0.5 * score + 0.5 * imf_score
+            if "fallback" in imf_method:
+                fallback_used = True
+                fallback_reason = imf_method
+
+        if name in {"nipple_left", "nipple_right"}:
+            if _approx_equal(abs(coords[0]), 0.09) and _approx_equal(coords[2], 0.10):
+                fallback_used = True
+                fallback_reason = "nipple_default_apex"
+                score = min(score, 0.55)
+
+        if name in {"uPA_left", "uPA_right"}:
+            if _approx_equal(abs(coords[0]), 0.06) and _approx_equal(coords[2], 0.08):
+                fallback_used = True
+                fallback_reason = "upa_default_apex"
+                score = min(score, 0.55)
+
+        if name == "nipple_midpoint":
+            asym_y = float(measurements.get("nipple_asym_y_mm", 0.0) or 0.0)
+            asym_z = float(measurements.get("nipple_asym_z_mm", 0.0) or 0.0)
+            score -= min((asym_y + asym_z) / 60.0, 0.15)
+
+        quality[name] = {
+            "confidence": round(max(min(score, 0.99), 0.05), 3),
+            "fallback_used": fallback_used,
+            "fallback_reason": fallback_reason,
+        }
+
+    return quality
+
+
 def _persist_detected_landmarks(
     mesh_path: Path,
     detection_result: Dict[str, Any],
     validation_report: Any,
 ) -> Path:
     """Save runtime-detected landmarks and validation metadata to disk."""
-    LANDMARK_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    output_path = LANDMARK_OUTPUT_DIR / f"{mesh_path.stem}_landmarks.json"
+    scan_output_dir = LANDMARK_OUTPUT_DIR / mesh_path.stem
+    scan_output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = scan_output_dir / f"{mesh_path.stem}_landmarks.json"
+
+    landmarks = detection_result["landmarks"]
+    measurements = compute_measurements(landmarks)
+    landmark_quality = _build_landmark_quality(
+        landmarks=landmarks,
+        measurements=measurements,
+        detection_result=detection_result,
+        validation_report=validation_report,
+    )
 
     payload = {
-        "landmarks": detection_result["landmarks"],
-        "measurements": compute_measurements(detection_result["landmarks"]),
+        "scan_id": mesh_path.stem,
+        "schema_version": LANDMARK_SCHEMA_VERSION,
+        "coordinates_unit": "metres",
+        "source": "deterministic_auto_detect",
+        "landmarks": landmarks,
+        "measurements": measurements,
+        "landmark_quality": landmark_quality,
+        "routing": {
+            "overall_validation": validation_report.overall,
+            "policy": {
+                "PASS": "allow",
+                "SOFT_FLAG": "allow_with_flag",
+                "HARD_REJECT": "block",
+            },
+            "decision": (
+                "block"
+                if validation_report.overall == "HARD_REJECT"
+                else "allow_with_flag"
+                if validation_report.overall == "SOFT_FLAG"
+                else "allow"
+            ),
+        },
         "meta": {
             **detection_result.get("_meta", {}),
             "saved_at": datetime.now().isoformat(timespec="seconds"),
@@ -126,6 +239,10 @@ def _persist_detected_landmarks(
             "overall": validation_report.overall,
             "missing_landmarks": validation_report.missing_landmarks,
             "results": validation_report.results,
+        },
+        "provenance": {
+            "detector_version": "track_a_v1",
+            "label_schema_version": LANDMARK_SCHEMA_VERSION,
         },
     }
 

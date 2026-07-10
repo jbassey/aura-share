@@ -101,7 +101,7 @@ DEFAULT_MESH = SAMPLE_DIR / "T-pose.obj"
 # These fractions build the initial Y search bands for each detector.
 # They automatically scale to any figure height — child, petite, or tall.
 
-_FRAC_SN       = 0.857
+_FRAC_SN       = 0.81
 _FRAC_NIPPLE   = 0.755
 _FRAC_IMF      = 0.730
 _FRAC_MAL      = 0.765
@@ -146,7 +146,7 @@ def body_frame(verts: np.ndarray) -> dict:
         "y_mal":       y_min + _FRAC_MAL      * h,
         "y_shoulder":  y_min + _FRAC_SHOULDER * h,
         # Search half-windows
-        "tol_sn":        0.030 * h,
+        "tol_sn":        0.015 * h,
         "tol_nipple":    0.040 * h,
         "tol_imf":       0.055 * h,   # wider: IMF sweep is fine-grained inside
         "tol_mal":       0.040 * h,

@@ -1,0 +1,247 @@
+{
+  "scan_id": "Sarah Tester Jun12 (1)",
+  "schema_version": "landmark_contract_v1",
+  "coordinates_unit": "metres",
+  "source": "deterministic_auto_detect",
+  "landmarks": {
+    "suprasternal_notch": [
+      -0.0172,
+      0.635,
+      0.0959
+    ],
+    "imf_left": [
+      -0.1617,
+      0.3519,
+      0.0068
+    ],
+    "imf_right": [
+      0.1268,
+      0.346,
+      0.005
+    ],
+    "imf_midpoint": [
+      0.0,
+      0.3457,
+      -0.0171
+    ],
+    "nipple_left": [
+      -0.0923,
+      0.3793,
+      0.0942
+    ],
+    "nipple_right": [
+      0.0513,
+      0.3793,
+      0.0951
+    ],
+    "nipple_midpoint": [
+      0.0,
+      0.3793,
+      0.0947
+    ],
+    "uPA_left": [
+      -0.0991,
+      0.3944,
+      0.0789
+    ],
+    "uPA_right": [
+      0.0308,
+      0.3971,
+      0.0786
+    ],
+    "mal_left": [
+      -0.1743,
+      0.4339,
+      0.0025
+    ],
+    "mal_right": [
+      0.1674,
+      0.4237,
+      -0.0078
+    ],
+    "shoulder_left": [
+      -0.0683,
+      0.6003,
+      0.0342
+    ],
+    "shoulder_right": [
+      0.0444,
+      0.5994,
+      0.0
+    ]
+  },
+  "measurements": {
+    "sn_to_imf_mm": 289.3,
+    "sn_to_nipple_mm": 255.7,
+    "nipple_to_imf_mm": 33.6,
+    "nipple_span_mm": 143.6,
+    "imf_width_mm": 288.5,
+    "mal_span_mm": 341.7,
+    "proj_depth_left_mm": 94.2,
+    "proj_depth_right_mm": 95.1,
+    "nipple_asym_y_mm": 0.0,
+    "nipple_asym_z_mm": 0.9,
+    "upper_pole_height_left_mm": 15.1,
+    "upper_pole_height_right_mm": 17.8,
+    "lower_pole_height_left_mm": 27.4,
+    "lower_pole_height_right_mm": 33.3,
+    "fullness_ratio_left": 0.551,
+    "fullness_ratio_right": 0.535
+  },
+  "landmark_quality": {
+    "suprasternal_notch": {
+      "confidence": 0.78,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "imf_left": {
+      "confidence": 0.755,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "imf_right": {
+      "confidence": 0.755,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "imf_midpoint": {
+      "confidence": 0.755,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "nipple_left": {
+      "confidence": 0.78,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "nipple_right": {
+      "confidence": 0.78,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "nipple_midpoint": {
+      "confidence": 0.765,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "uPA_left": {
+      "confidence": 0.78,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "uPA_right": {
+      "confidence": 0.78,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "mal_left": {
+      "confidence": 0.78,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "mal_right": {
+      "confidence": 0.78,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "shoulder_left": {
+      "confidence": 0.78,
+      "fallback_used": false,
+      "fallback_reason": null
+    },
+    "shoulder_right": {
+      "confidence": 0.78,
+      "fallback_used": false,
+      "fallback_reason": null
+    }
+  },
+  "routing": {
+    "overall_validation": "SOFT_FLAG",
+    "policy": {
+      "PASS": "allow",
+      "SOFT_FLAG": "allow_with_flag",
+      "HARD_REJECT": "block"
+    },
+    "decision": "allow_with_flag"
+  },
+  "meta": {
+    "mesh": "Sarah Tester Jun12 (1).obj",
+    "vertex_count": 54179,
+    "face_count": 108357,
+    "detected_at": "2026-07-06T21:49:51",
+    "_imf_std_peak": 28.03,
+    "_imf_method": "angular_std_sweep",
+    "saved_at": "2026-07-06T21:49:51",
+    "source": "auto_detected_runtime"
+  },
+  "validation": {
+    "overall": "SOFT_FLAG",
+    "missing_landmarks": [],
+    "results": [
+      {
+        "rule": "SN to IMF vertical distance",
+        "result": "PASS",
+        "value_mm": 289.3,
+        "pass_range_mm": [
+          150.0,
+          380.0
+        ],
+        "notes": "Primary vertical integrity check. SN must be above the IMF. Values outside PASS range may indicate post-surgical anatomy, extreme ptosis (stage 3+), or a landmarking error."
+      },
+      {
+        "rule": "SN to Nipple vertical distance",
+        "result": "PASS",
+        "value_mm": 255.7,
+        "pass_range_mm": [
+          150.0,
+          310.0
+        ],
+        "notes": "Core strap-length reference. Suprasternal Notch must be above the nipple projection point. Used to validate SN position relative to breast tissue centre."
+      },
+      {
+        "rule": "Nipple to IMF vertical distance (ptosis grade)",
+        "result": "PASS",
+        "value_mm": 33.6,
+        "pass_range_mm": [
+          -20.0,
+          100.0
+        ],
+        "notes": "Ptosis indicator. Negative = nipple above IMF (no ptosis). Positive = nipple below IMF (Grade 1-3 ptosis). This measurement is not used for rejection but shapes the cradle curvature and underwire depth in the manufacturing spec."
+      },
+      {
+        "rule": "Nipple to Nipple horizontal distance",
+        "result": "PASS",
+        "value_mm": 143.6,
+        "pass_range_mm": [
+          140.0,
+          280.0
+        ],
+        "notes": "Horizontal symmetry check and cup separation reference. Significant left-right asymmetry in nipple height (>15mm Y-axis delta) should also be flagged separately."
+      },
+      {
+        "rule": "MAL to MAL horizontal width (torso at axilla)",
+        "result": "PASS",
+        "value_mm": 341.7,
+        "pass_range_mm": [
+          220.0,
+          400.0
+        ],
+        "notes": "Lateral boundary check. MAL defines where the side-wing of the bra starts. Too narrow or too wide suggests the landmark was placed on the arm rather than the mid-axillary line."
+      },
+      {
+        "rule": "IMF left to IMF right horizontal span",
+        "result": "SOFT_FLAG",
+        "value_mm": 288.5,
+        "pass_range_mm": [
+          100.0,
+          230.0
+        ],
+        "notes": "Checks that the left and right ends of the IMF are within a plausible horizontal span. Too wide suggests the IMF point has been placed on the lateral rib rather than at the breast boundary."
+      }
+    ]
+  },
+  "provenance": {
+    "detector_version": "track_a_v1",
+    "label_schema_version": "landmark_contract_v1"
+  }
+}

@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 from textwrap import wrap
 
 from fpdf import FPDF
@@ -83,6 +84,22 @@ def _normalize_line(line: str) -> str:
     return out.encode("latin-1", errors="replace").decode("latin-1")
 
 
+def _strip_inline_markdown(text: str) -> str:
+    """Remove common inline markdown markers for cleaner PDF text rendering."""
+    out = text
+    # [label](url) -> label
+    out = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1", out)
+    # `code` -> code
+    out = re.sub(r"`([^`]+)`", r"\1", out)
+    # **bold** or __bold__ -> bold
+    out = re.sub(r"\*\*([^*]+)\*\*", r"\1", out)
+    out = re.sub(r"__([^_]+)__", r"\1", out)
+    # *italic* or _italic_ -> italic
+    out = re.sub(r"\*([^*]+)\*", r"\1", out)
+    out = re.sub(r"_([^_]+)_", r"\1", out)
+    return out
+
+
 def export() -> None:
     text = INPUT_PATH.read_text(encoding="utf-8")
     lines = text.splitlines()
@@ -152,7 +169,7 @@ def export() -> None:
 
     def safe_write(line: str) -> None:
         """Write a line with fallbacks for rare fpdf wrapping errors."""
-        line = _normalize_line(line)
+        line = _normalize_line(_strip_inline_markdown(line))
 
         # Always pre-wrap lines so nothing can run off the page horizontally.
         chunks = wrap(
@@ -172,6 +189,57 @@ def export() -> None:
                 for sub in wrap(chunk, width=70, break_long_words=True):
                     pdf.set_x(pdf.l_margin)
                     pdf.multi_cell(text_width, 5, sub)
+
+    def write_markdown_line(raw_line: str) -> None:
+        """Render one markdown line with basic semantic styling."""
+        line = raw_line.rstrip()
+        stripped = line.strip()
+
+        # #, ##, ###... heading handling
+        heading = re.match(r"^(#{1,6})\s+(.*)$", stripped)
+        if heading:
+            level = len(heading.group(1))
+            text = _strip_inline_markdown(heading.group(2)).strip()
+            size = {1: 16, 2: 14, 3: 12, 4: 11, 5: 10, 6: 10}.get(level, 11)
+            if level <= 2 and started_content and pdf.get_y() > 24:
+                pdf.ln(2)
+            pdf.set_font("Helvetica", "B", size)
+            safe_write(text)
+            _set_body_font(pdf)
+            pdf.ln(1)
+            return
+
+        # Horizontal rule markdown lines
+        if re.match(r"^\s*[-*_]{3,}\s*$", stripped):
+            y = pdf.get_y() + 1
+            pdf.set_draw_color(170, 170, 170)
+            pdf.set_line_width(0.3)
+            pdf.line(pdf.l_margin, y, pdf.l_margin + text_width, y)
+            pdf.ln(3)
+            return
+
+        # Unordered list
+        bullet = re.match(r"^(\s*)[-*]\s+(.*)$", line)
+        if bullet:
+            indent_spaces = len(bullet.group(1))
+            indent_mm = min(18, (indent_spaces // 2) * 4)
+            text = "- " + _strip_inline_markdown(bullet.group(2)).strip()
+            pdf.set_x(pdf.l_margin + indent_mm)
+            safe_write(text)
+            return
+
+        # Ordered list
+        ordered = re.match(r"^(\s*)(\d+\.)\s+(.*)$", line)
+        if ordered:
+            indent_spaces = len(ordered.group(1))
+            indent_mm = min(18, (indent_spaces // 2) * 4)
+            text = f"{ordered.group(2)} {_strip_inline_markdown(ordered.group(3)).strip()}"
+            pdf.set_x(pdf.l_margin + indent_mm)
+            safe_write(text)
+            return
+
+        # Plain paragraph
+        safe_write(stripped)
 
     i = 0
     while i < len(lines):
@@ -214,8 +282,7 @@ def export() -> None:
             continue
 
         if line_stripped:
-            # Use multiline cells with robust fallback handling.
-            safe_write(line)
+            write_markdown_line(line)
         else:
             pdf.ln(2)
 

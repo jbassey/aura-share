@@ -1,0 +1,10 @@
+{
+  "sample_id": "sarah_tester_jun12_1_pose01",
+  "subject_id": "sarah_tester_jun12_1",
+  "split": "train",
+  "source_type": "pseudo_real",
+  "mesh_path": "sarah_tester_jun12_1_pose01/mesh.obj",
+  "registration_confidence": 0.773,
+  "label_schema_version": "landmark_contract_v1",
+  "generator_version": "label_pipeline_v1_2026-07-06"
+}

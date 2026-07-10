@@ -1,0 +1,265 @@
+{
+  "scan_id": "Sarah Tester Jun12 (1)",
+  "schema_version": "landmark_contract_v1",
+  "coordinates_unit": "metres",
+  "source": "pseudo_label",
+  "landmarks": {
+    "suprasternal_notch": [
+      -0.0172,
+      0.635,
+      0.0959
+    ],
+    "imf_left": [
+      -0.1617,
+      0.3519,
+      0.0068
+    ],
+    "imf_right": [
+      0.1268,
+      0.346,
+      0.005
+    ],
+    "imf_midpoint": [
+      0.0,
+      0.3457,
+      -0.0171
+    ],
+    "nipple_left": [
+      -0.0923,
+      0.3793,
+      0.0942
+    ],
+    "nipple_right": [
+      0.0513,
+      0.3793,
+      0.0951
+    ],
+    "nipple_midpoint": [
+      0.0,
+      0.3793,
+      0.0947
+    ],
+    "uPA_left": [
+      -0.0991,
+      0.3944,
+      0.0789
+    ],
+    "uPA_right": [
+      0.0308,
+      0.3971,
+      0.0786
+    ],
+    "mal_left": [
+      -0.1743,
+      0.4339,
+      0.0025
+    ],
+    "mal_right": [
+      0.1674,
+      0.4237,
+      -0.0078
+    ],
+    "shoulder_left": [
+      -0.0683,
+      0.6003,
+      0.0342
+    ],
+    "shoulder_right": [
+      0.0444,
+      0.5994,
+      0.0
+    ],
+    "upa_left": [
+      -0.0991,
+      0.3944,
+      0.0789
+    ],
+    "upa_right": [
+      0.0308,
+      0.3971,
+      0.0786
+    ]
+  },
+  "curves": {
+    "imf_polyline": {
+      "representation": "ordered_points",
+      "points": [
+        [
+          -0.1617,
+          0.3519,
+          0.0068
+        ],
+        [
+          -0.1473,
+          0.3513,
+          0.0047
+        ],
+        [
+          -0.1328,
+          0.3508,
+          0.0025
+        ],
+        [
+          -0.1184,
+          0.3502,
+          0.0004
+        ],
+        [
+          -0.1039,
+          0.3497,
+          -0.0017
+        ],
+        [
+          -0.0895,
+          0.3491,
+          -0.0039
+        ],
+        [
+          -0.075,
+          0.3486,
+          -0.006
+        ],
+        [
+          -0.0606,
+          0.348,
+          -0.0081
+        ],
+        [
+          -0.0461,
+          0.3475,
+          -0.0103
+        ],
+        [
+          -0.0317,
+          0.3469,
+          -0.0124
+        ],
+        [
+          -0.0172,
+          0.3464,
+          -0.0146
+        ],
+        [
+          -0.0028,
+          0.3458,
+          -0.0167
+        ],
+        [
+          0.0116,
+          0.3457,
+          -0.0151
+        ],
+        [
+          0.026,
+          0.3458,
+          -0.0126
+        ],
+        [
+          0.0404,
+          0.3458,
+          -0.0101
+        ],
+        [
+          0.0548,
+          0.3458,
+          -0.0075
+        ],
+        [
+          0.0692,
+          0.3459,
+          -0.005
+        ],
+        [
+          0.0836,
+          0.3459,
+          -0.0025
+        ],
+        [
+          0.098,
+          0.3459,
+          -0.0
+        ],
+        [
+          0.1124,
+          0.346,
+          0.0025
+        ],
+        [
+          0.1268,
+          0.346,
+          0.005
+        ]
+      ]
+    }
+  },
+  "validation": {
+    "overall": "SOFT_FLAG",
+    "missing_landmarks": [],
+    "results": [
+      {
+        "rule": "SN to IMF vertical distance",
+        "result": "PASS",
+        "value_mm": 289.3,
+        "pass_range_mm": [
+          150.0,
+          380.0
+        ],
+        "notes": "Primary vertical integrity check. SN must be above the IMF. Values outside PASS range may indicate post-surgical anatomy, extreme ptosis (stage 3+), or a landmarking error."
+      },
+      {
+        "rule": "SN to Nipple vertical distance",
+        "result": "PASS",
+        "value_mm": 255.7,
+        "pass_range_mm": [
+          150.0,
+          310.0
+        ],
+        "notes": "Core strap-length reference. Suprasternal Notch must be above the nipple projection point. Used to validate SN position relative to breast tissue centre."
+      },
+      {
+        "rule": "Nipple to IMF vertical distance (ptosis grade)",
+        "result": "PASS",
+        "value_mm": 33.6,
+        "pass_range_mm": [
+          -20.0,
+          100.0
+        ],
+        "notes": "Ptosis indicator. Negative = nipple above IMF (no ptosis). Positive = nipple below IMF (Grade 1-3 ptosis). This measurement is not used for rejection but shapes the cradle curvature and underwire depth in the manufacturing spec."
+      },
+      {
+        "rule": "Nipple to Nipple horizontal distance",
+        "result": "PASS",
+        "value_mm": 143.6,
+        "pass_range_mm": [
+          140.0,
+          280.0
+        ],
+        "notes": "Horizontal symmetry check and cup separation reference. Significant left-right asymmetry in nipple height (>15mm Y-axis delta) should also be flagged separately."
+      },
+      {
+        "rule": "MAL to MAL horizontal width (torso at axilla)",
+        "result": "PASS",
+        "value_mm": 341.7,
+        "pass_range_mm": [
+          220.0,
+          400.0
+        ],
+        "notes": "Lateral boundary check. MAL defines where the side-wing of the bra starts. Too narrow or too wide suggests the landmark was placed on the arm rather than the mid-axillary line."
+      },
+      {
+        "rule": "IMF left to IMF right horizontal span",
+        "result": "SOFT_FLAG",
+        "value_mm": 288.5,
+        "pass_range_mm": [
+          100.0,
+          230.0
+        ],
+        "notes": "Checks that the left and right ends of the IMF are within a plausible horizontal span. Too wide suggests the IMF point has been placed on the lateral rib rather than at the breast boundary."
+      }
+    ]
+  },
+  "provenance": {
+    "detector_version": "track_a_v1",
+    "label_schema_version": "landmark_contract_v1"
+  }
+}

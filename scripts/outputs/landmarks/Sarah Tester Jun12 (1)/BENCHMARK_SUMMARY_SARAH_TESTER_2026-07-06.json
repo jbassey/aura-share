@@ -1,0 +1,28 @@
+﻿{
+    "scan_id":  "Sarah Tester Jun12 (1)",
+    "benchmark_date":  "2026-07-06",
+    "landmark_schema_version":  "landmark_contract_v1",
+    "landmark_validation_overall":  "SOFT_FLAG",
+    "landmark_routing_decision":  "allow_with_flag",
+    "fallback_landmark_count":  0,
+    "min_landmark_confidence":  0.755,
+    "max_landmark_confidence":  0.78,
+    "soft_flag_rules":  [
+                            "IMF left to IMF right horizontal span"
+                        ],
+    "fit_graph_overall_verdict":  "PASS",
+    "fit_graph_gate_status":  {
+                                  "gate1_apex":  "PASS",
+                                  "gate2_imf_arc":  "PASS",
+                                  "gate3_circumference":  "PASS",
+                                  "gate4_shoulder":  "DEFERRED"
+                              },
+    "key_measurements_mm":  {
+                                "sn_to_imf":  289.3,
+                                "sn_to_nipple":  255.7,
+                                "nipple_to_imf":  33.6,
+                                "imf_width":  288.5,
+                                "nipple_span":  143.6,
+                                "mal_span":  341.7
+                            }
+}
