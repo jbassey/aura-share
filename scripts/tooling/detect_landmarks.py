@@ -37,7 +37,7 @@ Detection strategy overview:
       4. A 20 mm neighbourhood median is applied to suppress noise spikes.
 
 Detection algorithms (per landmark):
-    SN    — max-Z vertex near midline in SN Y band (most anterior point of sternum)
+    SN    — highest-Y vertex near midline in SN Y band (true top of sternum notch)
     IMF   — angular-std sweep of face normals; IMF Y = level with most normal scatter
     MAL   — top-15 most-lateral vertices on each side in the bust Y band
     Nipple— max-Z vertex per side in breast zone, 20 mm neighbourhood median
@@ -164,60 +164,82 @@ def detect_sn(verts: np.ndarray, bf: dict) -> list:
     Detect the suprasternal notch (SN): the dimple at the base of the neck
     where the two clavicles meet the top of the sternum.
 
-    Calibrated detection logic (finds vertex closest to anatomical target):
-      SN anatomical target: X=0 (midline), Y=0.5 m (~50% body height), Z≈0 (anterior/midline)
+    Generalizable detection algorithm (works across body types):
+      The SN is anatomically the TOP of the sternum notch, sitting at the
+      base of the neck, anterior midline, between the clavicles.
+
+    Key insight: Use ANATOMY, not hard-coded targets
+      - SN Y position: proportion-based (body_frame estimates ~80.5% of height)
+      - SN X position: midline (X≈0), but may deviate slightly per anatomy
+      - SN Z position: anterior/midline surface (Z near the anterior-most band)
       
-      Strategy: Within a tight midline band, find the vertex closest to the target 3D position.
-      This avoids picking arbitrary max-Z or max-Y points and instead finds the actual 
-      sternum notch location.
+      IMPORTANT: The proportion fractions (_FRAC_SN) automatically scale to
+      any figure height — child, petite, tall.  Don't override with hard
+      targets like Y=0.5m; instead, use body_frame() estimates and trust them.
 
-    Detection steps:
-      1. PRIMARY: Search midline band (tight X tolerance) near Y target
-      2. Find vertex with minimum distance to target (0, 0.5, 0)
-      3. FALLBACK: Progressive widening if no good candidates
-      4. HARD FALLBACK: Return synthetic estimate
+    Detection strategy:
+      1. PRIMARY: Search midline band (X±120mm) around proportion-estimated Y
+      2. Within band, find the HIGHEST-Y vertex (true anatomical top of sternum)
+      3. If multiple vertices at same highest-Y, pick the most anterior (max-Z)
+      4. FALLBACK 1: Progressive X widening (X±40mm, ±60mm, ±90mm) with same logic
+      5. FALLBACK 2: Return proportion-based estimate if no mesh vertices found
 
-    This was calibrated on Sarah Tester mesh to find SN at approximately (0, 0.5, 0).
+    Why highest-Y instead of closest-to-target?
+      - Hard targets like (0, 0.5, 0) overfit to individual body shapes
+      - The SN is definitionally the TOP of the sternum fold — highest-Y is always correct
+      - Using body_frame() proportions + highest-Y works for diverse anatomies
     """
     y_c, tol = bf["y_sn"], bf["tol_sn"]  # proportion-estimated Y centre and tolerance
-    
-    # Anatomical target for SN (adjust Y target to 0.5 m instead of proportion estimate)
-    target_x = 0.0
-    target_y = 0.5    # explicit target: approximately mid-torso height
-    target_z = 0.0
+    hw = bf["torso_hw"]                   # proportion-estimated torso half-width
 
-    # PRIMARY SEARCH: Find vertex closest to target within midline band
+    # PRIMARY SEARCH: Tight midline band (X±120 mm)
+    x_tol_primary = 0.120
     mask = (
-        (np.abs(verts[:, 0]) < 0.12) &        # tight midline X tolerance (120 mm)
-        (verts[:, 1] >= 0.45) &                # broader Y band around 0.5 m target
-        (verts[:, 1] <= 0.55) &
-        (verts[:, 2] > -0.06)                  # anterior surface only
+        (np.abs(verts[:, 0]) < x_tol_primary) &
+        (verts[:, 1] >= y_c - tol) &
+        (verts[:, 1] <  y_c + tol) &
+        (verts[:, 2] > -0.06)  # anterior surface only
     )
-    if mask.sum() >= 5:
-        candidates = verts[mask]
-        # Distance to target position
-        target = np.array([target_x, target_y, target_z])
-        distances = np.linalg.norm(candidates - target, axis=1)
-        pt = candidates[np.argmin(distances)]
+    candidates = verts[mask]
+
+    if len(candidates) >= 5:
+        # Find the HIGHEST-Y vertex (true top of sternum notch)
+        highest_y_idx = np.argmax(candidates[:, 1])
+        highest_y_val = candidates[highest_y_idx, 1]
+        
+        # Among vertices at the same highest-Y (within ±1 mm), pick most anterior
+        at_top = candidates[np.abs(candidates[:, 1] - highest_y_val) < 0.001]
+        if len(at_top) > 0:
+            most_anterior = at_top[np.argmax(at_top[:, 2])]
+        else:
+            most_anterior = candidates[highest_y_idx]
+        
+        pt = most_anterior
         return [round(float(pt[0]), 4), round(float(pt[1]), 4), round(float(pt[2]), 4)]
 
-    # FALLBACK 1: Progressive X widening, find closest to target
-    for x_tol in [0.04, 0.06, 0.09]:
+    # FALLBACK 1: Progressive X band widening (60 mm, 90 mm, 120+ mm)
+    for x_tol in [0.060, 0.090, 0.120]:
         mask = (
             (np.abs(verts[:, 0]) < x_tol) &
-            (verts[:, 1] >= 0.45) &
-            (verts[:, 1] <= 0.55) &
+            (verts[:, 1] >= y_c - tol) &
+            (verts[:, 1] <  y_c + tol) &
             (verts[:, 2] > -0.06)
         )
-        cands = verts[mask]
-        if len(cands) >= 5:
-            target = np.array([target_x, target_y, target_z])
-            distances = np.linalg.norm(cands - target, axis=1)
-            pt = cands[np.argmin(distances)]
+        candidates = verts[mask]
+        if len(candidates) >= 5:
+            highest_y_idx = np.argmax(candidates[:, 1])
+            highest_y_val = candidates[highest_y_idx, 1]
+            at_top = candidates[np.abs(candidates[:, 1] - highest_y_val) < 0.001]
+            if len(at_top) > 0:
+                pt = at_top[np.argmax(at_top[:, 2])]
+            else:
+                pt = candidates[highest_y_idx]
             return [round(float(pt[0]), 4), round(float(pt[1]), 4), round(float(pt[2]), 4)]
 
-    # FALLBACK 2: Synthetic estimate from target
-    return [0.0, 0.5, 0.0]
+    # FALLBACK 2: Return proportion-based estimate
+    # At this point, either the mesh has very few vertices or the neck geometry
+    # is severely anomalous.  Fall back to the body_frame proportional estimate.
+    return [0.0, round(y_c, 4), 0.01]
 
 
 # ─────────────────────────────────────────────────────────────────────────────

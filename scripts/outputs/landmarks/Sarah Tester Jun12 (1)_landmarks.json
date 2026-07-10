@@ -1,9 +1,9 @@
 {
   "landmarks": {
     "suprasternal_notch": [
-      0.0034,
-      0.5023,
-      0.001
+      0.0239,
+      0.5339,
+      -0.0103
     ],
     "imf_left": [
       -0.1617,
@@ -56,19 +56,19 @@
       -0.0078
     ],
     "shoulder_left": [
-      -0.1072,
-      0.5615,
-      0.0
+      -0.1196,
+      0.5228,
+      -0.0502
     ],
     "shoulder_right": [
-      0.1072,
-      0.5615,
-      0.0
+      0.0472,
+      0.5228,
+      -0.0287
     ]
   },
   "measurements": {
-    "sn_to_imf_mm": 156.6,
-    "sn_to_nipple_mm": 123.0,
+    "sn_to_imf_mm": 188.2,
+    "sn_to_nipple_mm": 154.6,
     "nipple_to_imf_mm": 33.6,
     "nipple_span_mm": 143.6,
     "imf_width_mm": 288.5,
@@ -88,6 +88,6 @@
     "mesh": "Sarah Tester Jun12 (1).obj",
     "vertex_count": 54179,
     "face_count": 108357,
-    "detected_at": "2026-07-09T20:34:47"
+    "detected_at": "2026-07-09T20:53:32"
   }
 }
