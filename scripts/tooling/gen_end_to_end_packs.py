@@ -440,6 +440,8 @@ def run_pipeline(scan_name: str, mesh_path: Path) -> dict:
     # ── Step 4: Comfort Spec ─────────────────────────────────────────────────
     print("\n[4/4] Building Comfort Spec...")
     try:
+        # Include landmarks in fit_graph for fallback comfort spec computations
+        result["fit_graph"]["landmarks"] = result["landmarks"]
         cs = build_comfort_spec(result["fit_graph"])
         adapter = GenericAdapter()
         rows = adapter.translate(cs)

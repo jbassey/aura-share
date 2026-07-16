@@ -1,6 +1,6 @@
 {
   "scan_id": "Sarah_Tester_Jun12",
-  "generated": "2026-07-16T14:25:48",
+  "generated": "2026-07-16T14:43:53",
   "landmarks": {
     "suprasternal_notch": [
       0.0239,
@@ -72,7 +72,7 @@
     "mesh": "Sarah Tester Jun12 (1).obj",
     "vertex_count": 54179,
     "face_count": 108357,
-    "detected_at": "2026-07-16T14:25:19",
+    "detected_at": "2026-07-16T14:43:20",
     "_imf_std_peak": 28.03,
     "_imf_method": "angular_std_sweep"
   }

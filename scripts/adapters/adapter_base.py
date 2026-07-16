@@ -266,9 +266,12 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
     band_extend = (band_relax * 1.25) if band_relax else None
 
     # cs_band_height_mm: vertical height of the back band.
-    #   Not yet extracted by any gate. Placeholder — Sprint 7 mesh section.
-    band_height = None  # DEFERRED RC-1: Sprint 7 — build back-band mesh section extractor.
-    #   FitMatch must also deliver clean posterior torso geometry (not just demo OBJ).
+    #   Not yet extracted by any gate. Fallback: heuristic based on underbust circumference.
+    #   Industry standard: 0.08–0.10 × underbust_circ_mm (typically 80–100mm for sizes 34–44).
+    band_height = None
+    if band_relax is not None:
+        # Fallback heuristic: 9% of underbust circumference
+        band_height = round(band_relax * 0.09, 1)
 
     # cs_band_taper: torso taper index = underbust / bust circumference.
     #   Values < 1.0 = normal taper. Values > 1.0 = reverse taper (rare).
@@ -286,16 +289,31 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
     cup_depth = m_breast.get("projection_depth_mm")  # breast_geometry.projection_depth_mm
 
     # cs_cup_neckline_mm: arc length of cup neckline edge (incl wire channel).
-    #   Not yet directly extracted. Approximated from Gate 2 + apex geometry.
-    #   TODO: Sprint 7 — derive from IMF arc + apex position.
-    cup_neckline = None  # DEFERRED RC-2: Sprint 6 — live IMF anchor + apex landmarks required.
-    #   Sprint 7 — geodesic arc trace from IMF anchor to apex. No FitMatch data gap.
+    #   Fallback: estimate from shoulder span at SN level.
+    #   Uses landmarks if available; otherwise defaults to cup_base estimate.
+    cup_neckline = None
+    lm = fit_graph_payload.get("landmarks", {})
+    if lm.get("shoulder_left") and lm.get("shoulder_right"):
+        # Shoulder span at SN level (X coordinates, in metres)
+        shoulder_left_x = lm["shoulder_left"][0]
+        shoulder_right_x = lm["shoulder_right"][0]
+        cup_neckline = round(abs(shoulder_left_x - shoulder_right_x) * 1000, 1)
+    elif cup_base is not None:
+        # Fallback: neckline ≈ 0.85 × cup base (typical proportion)
+        cup_neckline = round(cup_base * 0.85, 1)
 
     # cs_cup_underarm_mm: cup underarm seam length.
-    #   Not yet directly extracted. Similar derivation to neckline.
-    #   TODO: Sprint 7 — lateral arc from IMF anchor to apex.
-    cup_underarm = None  # DEFERRED RC-2: Sprint 6+7 — same unblock path as cup_neckline.
-    #   Lateral arc from IMF anchor to apex. No FitMatch data gap.
+    #   Fallback: estimate from MAL (mid-axillary line) lateral distances.
+    #   Uses landmarks if available; otherwise proportional fallback.
+    cup_underarm = None
+    if lm.get("mal_left") and lm.get("mal_right"):
+        # Average distance from midline (X=0) to each MAL, in millimetres
+        mal_left_x = abs(lm["mal_left"][0]) * 1000
+        mal_right_x = abs(lm["mal_right"][0]) * 1000
+        cup_underarm = round((mal_left_x + mal_right_x) / 2.0, 1)
+    elif cup_base is not None:
+        # Fallback: underarm arc ≈ 0.9 × cup base (typical proportion)
+        cup_underarm = round(cup_base * 0.9, 1)
 
     # cs_cup_base_mm: horizontal width of the cup base at IMF level.
     #   Primary source: Gate 2 imf_span_mm (D4).
@@ -364,10 +382,32 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
 
     # ── Group E: Strap ────────────────────────────────────────────────────
     # cs_strap_slope_deg: shoulder slope angle.
-    #   Source: Gate 4 shoulder_slope_deg. In this sprint it is computed by a
-    #   mesh-only heuristic and should be treated as provisional.
-
+    #   Fallback: compute from UPA to shoulder landmarks (atan2 from vertical).
+    #   Uses landmarks if available; otherwise None until Gate 4 is live.
     strap_slope = m_derived.get("shoulder_slope_deg")  # None until Gate 4 Sprint 7
+    if strap_slope is None and lm.get("shoulder_left") and lm.get("uPA_left") and \
+                               lm.get("shoulder_right") and lm.get("uPA_right"):
+        import numpy as np
+        # Left strap angle: from UPA_left to shoulder_left
+        upa_left_x = lm["uPA_left"][0]
+        upa_left_y = lm["uPA_left"][1]
+        shoulder_left_x = lm["shoulder_left"][0]
+        shoulder_left_y = lm["shoulder_left"][1]
+        delta_x_left = abs(shoulder_left_x - upa_left_x) * 1000  # mm
+        delta_y_left = abs(shoulder_left_y - upa_left_y) * 1000  # mm
+        angle_left = float(np.degrees(np.arctan2(delta_x_left, delta_y_left)))
+        
+        # Right strap angle: from UPA_right to shoulder_right
+        upa_right_x = lm["uPA_right"][0]
+        upa_right_y = lm["uPA_right"][1]
+        shoulder_right_x = lm["shoulder_right"][0]
+        shoulder_right_y = lm["shoulder_right"][1]
+        delta_x_right = abs(shoulder_right_x - upa_right_x) * 1000  # mm
+        delta_y_right = abs(shoulder_right_y - upa_right_y) * 1000  # mm
+        angle_right = float(np.degrees(np.arctan2(delta_x_right, delta_y_right)))
+        
+        # Average of left and right
+        strap_slope = round((angle_left + angle_right) / 2.0, 1)
 
     # cs_strap_place_mm: back strap placement offset from hook-and-eye.
     #   Provisional estimate from rib cage width + shoulder slope.
