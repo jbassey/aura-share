@@ -1,15 +1,16 @@
 # AURA - Project Overview and Operator Runbook
 
-Status: Active MVP development with phase-2/sprint-8 artifacts in repo outputs.
+Status: Active Sprint 0 development. Landmark detection algorithm improved (96.8% error reduction on SN detector). Full end-to-end pipeline validated on Sarah Tester mesh. Ready for Track B data pipeline generation.
 
 ## What This Project Does
 Aura converts 3D body data into fit intelligence and manufacturing-ready bra specification artifacts.
 
 Primary outputs:
-1. Landmark and validation artifacts
-2. Fit Graph JSON (gate-based geometry extraction)
-3. Comfort Spec outputs (JSON, CSV, PDF, XLSX)
-4. 100-point coverage workbook updates for QA and planning
+1. **Landmark detection & validation artifacts** — 13-point anatomical landmarks with generalized detector (proportion-based, works across body types)
+2. **Fit Graph JSON** — Gate-based geometry extraction (Gates 1-4: apex, IMF arc, circumference, shoulder)
+3. **Comfort Spec outputs** — JSON, CSV, PDF, XLSX manufacturing-ready tech packs
+4. **100-point coverage workbook** — QA analysis and planning tool
+5. **Landmark visualization** — 2D orthogonal plots (frontal + side views for all 13 landmarks)
 
 Data reality today:
 1. FitMatch inputs expected: OBJ mesh plus 3D measurements
@@ -41,12 +42,13 @@ If you are an engineer/operator, read in this order:
 1. Read `What This Project Does`, `System Architecture`, and `Current Constraints and Decisions`.
 2. Run one full batch command to generate baseline artifacts:
    `python scripts/tooling/gen_end_to_end_packs.py`
-3. Open one generated `*_fit_graph.json` and inspect `quality.gate_diagnostics`.
-4. Run one hybrid fallback command with FitMatch sample payload:
-   `python scripts/app.py --mesh "sample objs/tester/Sarah Tester Jun12 (1).obj" --fitmatch-measurements "scripts/outputs/runtime_auto_landmark_smoke_2026-07-06.json" --pose hands-on-hips --verbose`
-5. Verify `field_provenance` appears in output and contains expected source tags.
-6. Review the fallback process doc:
-   [my docs/copilot/fitmatch_fallback_process_2026-06-13.txt](my%20docs/copilot/fitmatch_fallback_process_2026-06-13.txt)
+3. Inspect the Sarah Tester example output (validation test case for generalized detector):
+   `scripts/outputs/end_to_end_implementation_test/Sarah_Tester_Jun12/` (8 files including comfort spec XLSX, PDF, 100-point workbook)
+4. Open one generated `*_fit_graph.json` and inspect `quality.gate_diagnostics`.
+5. Review landmark detection quality:
+   `my docs/copilot/2026-07-16/SARAH_TESTER_END_TO_END_SUMMARY_2026-07-16.md` (measurement breakdown + QA verdict)
+6. Review the landmark detector improvements (2026-07-09):
+   `my docs/copilot/2026-07-09/ITERATIVE_MODEL_REFINEMENT_STRATEGY_2026-07-09.md` (5-phase validation framework for 10+ ground truths)
 7. If you are shipping/partner-facing, read:
    [my docs/copilot/fitmatch_measurements_vs_landmarks_executive_note_2026-06-12.txt](my%20docs/copilot/fitmatch_measurements_vs_landmarks_executive_note_2026-06-12.txt)
 
@@ -59,7 +61,7 @@ Core flow:
 5. Comfort Spec translation/export
 
 Primary modules:
-1. Landmark detection: [scripts/tooling/detect_landmarks.py](scripts/tooling/detect_landmarks.py)
+1. **Landmark detection** (generalized, 2026-07-09+): [scripts/tooling/detect_landmarks.py](scripts/tooling/detect_landmarks.py) — Proportion-based body frame with anatomical heuristics (highest-Y for SN, max-Z for nipples, angular-std for IMF)
 2. Landmark validation: [scripts/validators/landmark_validator.py](scripts/validators/landmark_validator.py)
 3. Orchestration: [scripts/services/fit_graph_service.py](scripts/services/fit_graph_service.py)
 4. Gate registry/execution: [scripts/services/gate_executor.py](scripts/services/gate_executor.py)
@@ -104,8 +106,9 @@ python scripts/tooling/gen_end_to_end_packs.py 2>&1 | Tee-Object -FilePath "scri
 
 Notes:
 1. Most complete route for project-level validation.
-2. Uses sample meshes in `sample objs`.
+2. Uses sample meshes in `sample objs` plus Sarah Tester test case.
 3. Output root is controlled by `OUT_ROOT` in script.
+4. Example output (Sarah Tester): `scripts/outputs/end_to_end_implementation_test/Sarah_Tester_Jun12/` (QA Verdict: PASS, 31/33 fit graph fields live, 18/22 comfort spec fields).
 
 ### Route B: Single Mesh Fit Graph CLI
 Entry: [scripts/app.py](scripts/app.py)
@@ -276,6 +279,18 @@ aura/
 ```
 
 ## Important Reference Docs
+
+### Recent Work (2026-07-09 to 2026-07-16)
+1. **Landmark Detector Improvements (2026-07-09)**:
+   - [my docs/copilot/2026-07-09/SN_CALIBRATION_RESULTS.md](my%20docs/copilot/2026-07-09/SN_CALIBRATION_RESULTS.md) — SN detection: 115mm error → 3.7mm (96.8% improvement)
+   - [my docs/copilot/2026-07-09/ITERATIVE_MODEL_REFINEMENT_STRATEGY_2026-07-09.md](my%20docs/copilot/2026-07-09/ITERATIVE_MODEL_REFINEMENT_STRATEGY_2026-07-09.md) — 5-phase framework for validation with 10+ ground truths
+   - [my docs/copilot/2026-07-09/SESSION_HANDOFF_2026-07-09.txt](my%20docs/copilot/2026-07-09/SESSION_HANDOFF_2026-07-09.txt) — Detailed calibration and generalization work
+
+2. **Sarah Tester End-to-End Validation (2026-07-16)**:
+   - [my docs/copilot/2026-07-16/SARAH_TESTER_END_TO_END_SUMMARY_2026-07-16.md](my%20docs/copilot/2026-07-16/SARAH_TESTER_END_TO_END_SUMMARY_2026-07-16.md) — Complete measurement breakdown, QA verdict PASS
+   - [my docs/copilot/2026-07-16/SESSION_HANDOFF_2026-07-16.txt](my%20docs/copilot/2026-07-16/SESSION_HANDOFF_2026-07-16.txt) — Session notes and next steps
+
+### Prior Documentation (FitMatch Integration)
 1. Executive posture update:
    - [my docs/copilot/fitmatch_measurements_vs_landmarks_executive_note_2026-06-12.txt](my%20docs/copilot/fitmatch_measurements_vs_landmarks_executive_note_2026-06-12.txt)
 2. Landmark request list for FitMatch:
