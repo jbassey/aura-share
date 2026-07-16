@@ -1,0 +1,22 @@
+{
+  "scan_id": "Sarah_Tester_Jun12",
+  "generated": "2026-07-16T14:25:48",
+  "measurements": {
+    "sn_to_imf_mm": 188.2,
+    "sn_to_nipple_mm": 154.6,
+    "nipple_to_imf_mm": 33.6,
+    "nipple_span_mm": 143.6,
+    "imf_width_mm": 288.5,
+    "mal_span_mm": 341.7,
+    "proj_depth_left_mm": 94.2,
+    "proj_depth_right_mm": 95.1,
+    "nipple_asym_y_mm": 0.0,
+    "nipple_asym_z_mm": 0.9,
+    "upper_pole_height_left_mm": 15.1,
+    "upper_pole_height_right_mm": 17.8,
+    "lower_pole_height_left_mm": 27.4,
+    "lower_pole_height_right_mm": 33.3,
+    "fullness_ratio_left": 0.551,
+    "fullness_ratio_right": 0.535
+  }
+}

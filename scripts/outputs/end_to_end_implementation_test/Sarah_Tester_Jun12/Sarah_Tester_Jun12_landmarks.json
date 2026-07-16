@@ -1,0 +1,79 @@
+{
+  "scan_id": "Sarah_Tester_Jun12",
+  "generated": "2026-07-16T14:25:48",
+  "landmarks": {
+    "suprasternal_notch": [
+      0.0239,
+      0.5339,
+      -0.0103
+    ],
+    "imf_left": [
+      -0.1617,
+      0.3519,
+      0.0068
+    ],
+    "imf_right": [
+      0.1268,
+      0.346,
+      0.005
+    ],
+    "imf_midpoint": [
+      0.0,
+      0.3457,
+      -0.0171
+    ],
+    "nipple_left": [
+      -0.0923,
+      0.3793,
+      0.0942
+    ],
+    "nipple_right": [
+      0.0513,
+      0.3793,
+      0.0951
+    ],
+    "nipple_midpoint": [
+      0.0,
+      0.3793,
+      0.0947
+    ],
+    "uPA_left": [
+      -0.0991,
+      0.3944,
+      0.0789
+    ],
+    "uPA_right": [
+      0.0308,
+      0.3971,
+      0.0786
+    ],
+    "mal_left": [
+      -0.1743,
+      0.4339,
+      0.0025
+    ],
+    "mal_right": [
+      0.1674,
+      0.4237,
+      -0.0078
+    ],
+    "shoulder_left": [
+      -0.1196,
+      0.5228,
+      -0.0502
+    ],
+    "shoulder_right": [
+      0.0472,
+      0.5228,
+      -0.0287
+    ]
+  },
+  "_meta": {
+    "mesh": "Sarah Tester Jun12 (1).obj",
+    "vertex_count": 54179,
+    "face_count": 108357,
+    "detected_at": "2026-07-16T14:25:19",
+    "_imf_std_peak": 28.03,
+    "_imf_method": "angular_std_sweep"
+  }
+}
