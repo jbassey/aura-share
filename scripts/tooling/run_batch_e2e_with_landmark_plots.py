@@ -113,9 +113,9 @@ def generate_landmark_plots(mesh_path: Path, landmarks: dict, out_dir: Path) -> 
                 plot_vertices[:, 0],
                 plot_vertices[:, 1],
                 plot_vertices[:, 2],
-                c="lightgray",
-                s=0.2,
-                alpha=0.20,
+                c="#999999",
+                s=0.8,
+                alpha=0.55,
                 marker=".",
             )
 
