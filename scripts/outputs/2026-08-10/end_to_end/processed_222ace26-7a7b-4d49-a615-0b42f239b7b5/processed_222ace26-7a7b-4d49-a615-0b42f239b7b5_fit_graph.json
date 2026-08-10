@@ -1,0 +1,245 @@
+{
+  "version": "0.3.2",
+  "mesh_filename": "processed_222ace26-7a7b-4d49-a615-0b42f239b7b5.obj",
+  "measurements": {
+    "base_height_mm": 115.7,
+    "projection_depth_mm": 180.0,
+    "cup_band_ratio": 1.556,
+    "base_height_left_mm": 218.8,
+    "base_height_right_mm": 115.7,
+    "projection_depth_left_mm": 102.8,
+    "projection_depth_right_mm": 180.0,
+    "sn_to_nipple_geodesic_left_mm": 322.8,
+    "sn_to_nipple_geodesic_right_mm": 236.7,
+    "upa_to_nipple_geodesic_left_mm": 21.6,
+    "upa_to_nipple_geodesic_right_mm": 20.9,
+    "upper_pole_patch_curvature_left_deg": 11.72,
+    "upper_pole_patch_curvature_right_deg": 12.6,
+    "side_seam_curvature_left_deg": 13.51,
+    "side_seam_curvature_right_deg": 13.25,
+    "imf_arc_left_mm": 184.7,
+    "imf_arc_right_mm": 244.3,
+    "imf_span_mm": null,
+    "imf_curvature_radius_left_mm": 76.4,
+    "imf_curvature_radius_right_mm": 79.3,
+    "imf_patch_curvature_left_deg": 34.26,
+    "imf_patch_curvature_right_deg": 38.93,
+    "underbust_circ_mm": 1062.0,
+    "bust_circ_mm": 1112.0,
+    "band_size_inches": 46.0,
+    "rib_cage_width_mm": 361.3,
+    "rib_cage_ap_depth_mm": 260.0,
+    "underbust_area_mm2": 72296.3,
+    "underbust_area_left_mm2": 8448.9,
+    "underbust_area_right_mm2": 229.3,
+    "waist_circ_mm": 740.8,
+    "waist_y_mm": 183.5,
+    "shoulder_slope_deg": null
+  },
+  "field_provenance": {
+    "base_height_mm": "aura_mesh_derived",
+    "projection_depth_mm": "aura_mesh_derived",
+    "cup_band_ratio": "aura_mesh_derived",
+    "base_height_left_mm": "aura_mesh_derived",
+    "base_height_right_mm": "aura_mesh_derived",
+    "projection_depth_left_mm": "aura_mesh_derived",
+    "projection_depth_right_mm": "aura_mesh_derived",
+    "sn_to_nipple_geodesic_left_mm": "aura_mesh_derived",
+    "sn_to_nipple_geodesic_right_mm": "aura_mesh_derived",
+    "upa_to_nipple_geodesic_left_mm": "aura_mesh_derived",
+    "upa_to_nipple_geodesic_right_mm": "aura_mesh_derived",
+    "upper_pole_patch_curvature_left_deg": "aura_mesh_derived",
+    "upper_pole_patch_curvature_right_deg": "aura_mesh_derived",
+    "side_seam_curvature_left_deg": "aura_mesh_derived",
+    "side_seam_curvature_right_deg": "aura_mesh_derived",
+    "imf_arc_left_mm": "aura_mesh_derived",
+    "imf_arc_right_mm": "aura_mesh_derived",
+    "imf_span_mm": "deferred",
+    "imf_curvature_radius_left_mm": "aura_mesh_derived",
+    "imf_curvature_radius_right_mm": "aura_mesh_derived",
+    "imf_patch_curvature_left_deg": "aura_mesh_derived",
+    "imf_patch_curvature_right_deg": "aura_mesh_derived",
+    "underbust_circ_mm": "aura_mesh_derived",
+    "bust_circ_mm": "aura_mesh_derived",
+    "band_size_inches": "aura_mesh_derived",
+    "rib_cage_width_mm": "aura_mesh_derived",
+    "rib_cage_ap_depth_mm": "aura_mesh_derived",
+    "underbust_area_mm2": "aura_mesh_derived",
+    "underbust_area_left_mm2": "aura_mesh_derived",
+    "underbust_area_right_mm2": "aura_mesh_derived",
+    "waist_circ_mm": "aura_mesh_derived",
+    "waist_y_mm": "aura_mesh_derived",
+    "shoulder_slope_deg": "deferred"
+  },
+  "field_classification": {
+    "standard": [],
+    "personalized": [
+      "band_size_inches",
+      "underbust_area_left_mm2",
+      "underbust_area_mm2",
+      "underbust_area_right_mm2",
+      "underbust_circ_mm"
+    ],
+    "unclassified": [
+      "base_height_left_mm",
+      "base_height_mm",
+      "base_height_right_mm",
+      "bust_circ_mm",
+      "cup_band_ratio",
+      "imf_arc_left_mm",
+      "imf_arc_right_mm",
+      "imf_curvature_radius_left_mm",
+      "imf_curvature_radius_right_mm",
+      "imf_patch_curvature_left_deg",
+      "imf_patch_curvature_right_deg",
+      "imf_span_mm",
+      "projection_depth_left_mm",
+      "projection_depth_mm",
+      "projection_depth_right_mm",
+      "rib_cage_ap_depth_mm",
+      "rib_cage_width_mm",
+      "shoulder_slope_deg",
+      "side_seam_curvature_left_deg",
+      "side_seam_curvature_right_deg",
+      "sn_to_nipple_geodesic_left_mm",
+      "sn_to_nipple_geodesic_right_mm",
+      "upa_to_nipple_geodesic_left_mm",
+      "upa_to_nipple_geodesic_right_mm",
+      "upper_pole_patch_curvature_left_deg",
+      "upper_pole_patch_curvature_right_deg",
+      "waist_circ_mm",
+      "waist_y_mm"
+    ]
+  },
+  "quality": {
+    "overall_verdict": "PASS",
+    "gate_diagnostics": {
+      "gate1_apex": {
+        "status": "PASS",
+        "failure_code": null,
+        "method": "local_curvature_maximum",
+        "confidence": 0.746,
+        "details": {
+          "apex_coords_mm": [
+            73.98129999637604,
+            433.86998772621155,
+            54.63549867272377
+          ],
+          "apex_curvature": 0.004764929200763507,
+          "fallback_used": false
+        }
+      },
+      "gate2_imf_arc": {
+        "status": "PASS",
+        "failure_code": "NONE",
+        "method": "imf_section_loop",
+        "confidence": 0.485,
+        "details": {
+          "left_arc_vertices": null,
+          "right_arc_vertices": null
+        }
+      },
+      "gate3_circumference": {
+        "status": "PASS",
+        "failure_code": null,
+        "method": "horizontal_plane_slice",
+        "confidence": 2.1,
+        "details": {
+          "y_underbust_mm": 318.5,
+          "y_bust_mm": 351.6,
+          "torso_hw_mm": 188.5,
+          "underbust_segments": 420,
+          "bust_segments": 446,
+          "rib_cage_ap_depth_mm": 260.0
+        }
+      },
+      "gate4_shoulder": {
+        "status": "DEFERRED",
+        "failure_code": "GATE4_PROVISIONAL_UNAVAILABLE",
+        "method": "top_y_lateral_region",
+        "confidence": 0.0,
+        "details": {
+          "left_anchor": [
+            -0.117823,
+            0.626702,
+            -0.022497
+          ],
+          "right_anchor": [
+            0.118913,
+            0.49172,
+            -0.004416
+          ],
+          "mode": "mesh_only_provisional",
+          "provisional_note": "Mesh-only shoulder heuristic could not produce a plausible slope"
+        }
+      }
+    }
+  },
+  "landmarks": {
+    "suprasternal_notch": [
+      0.0611,
+      0.5028,
+      -0.0289
+    ],
+    "imf_left": [
+      -0.1652,
+      0.3117,
+      0.0803
+    ],
+    "imf_right": [
+      0.1233,
+      0.3246,
+      0.0161
+    ],
+    "imf_midpoint": [
+      0.0,
+      0.3185,
+      0.0032
+    ],
+    "nipple_left": [
+      -0.0996,
+      0.3503,
+      0.1382
+    ],
+    "nipple_right": [
+      0.0482,
+      0.3528,
+      0.1391
+    ],
+    "nipple_midpoint": [
+      0.0,
+      0.3516,
+      0.1386
+    ],
+    "uPA_left": [
+      -0.0996,
+      0.369,
+      0.1313
+    ],
+    "uPA_right": [
+      0.0482,
+      0.3696,
+      0.1318
+    ],
+    "mal_left": [
+      -0.1639,
+      0.4013,
+      0.0675
+    ],
+    "mal_right": [
+      0.1639,
+      0.421,
+      0.0044
+    ],
+    "shoulder_left": [
+      -0.1478,
+      0.4923,
+      -0.0418
+    ],
+    "shoulder_right": [
+      0.1286,
+      0.492,
+      -0.0092
+    ]
+  }
+}

@@ -1,0 +1,358 @@
+================================================================================
+AURA PROJECT — OBJ BATCH CLIENT REPORT   2026-08-10
+================================================================================
+
+------------------------------------------------------------------------
+EXECUTIVE SUMMARY
+------------------------------------------------------------------------
+  Total scans processed   : 28
+  Landmark HARD_REJECT    : 8
+  Landmark SOFT_FLAG      : 20
+  Fit Graph PASS          : 27
+  Fit Graph FAIL          : 1
+
+  Landmark validation checks biological plausibility of detected landmark
+  positions.  SOFT_FLAG = at least one measurement outside PASS range but
+  no hard anatomical implausibility.  HARD_REJECT = one or more measurements
+  so far outside range that downstream comfort-spec reliability is at risk.
+
+  Fit graph PASS/FAIL reflects Gate 1–4 geometric pipeline quality, which is
+  largely independent of landmark validation.  A scan can be HARD_REJECT on
+  landmarks while still producing a PASS fit graph (and vice versa).
+
+------------------------------------------------------------------------
+DOMINANT FAILING VALIDATION RULES (across 28 scans)
+------------------------------------------------------------------------
+  [28/28]  IMF left to IMF right horizontal span
+          SOFT_FLAG: 23  HARD_REJECT: 5
+  [21/28]  SN to Nipple vertical distance
+          SOFT_FLAG: 21
+  [15/28]  Nipple to Nipple horizontal distance
+          SOFT_FLAG: 11  HARD_REJECT: 4
+  [10/28]  SN to IMF vertical distance
+          SOFT_FLAG: 10
+
+------------------------------------------------------------------------
+HARD REJECT SCANS — Detailed Breakdown
+------------------------------------------------------------------------
+
+  ► processed_01044ba0-541d-4e31-8d7b-5009315870af
+      [HARD_REJECT ]  Nipple to Nipple horizontal distance
+                    value: 34.2 mm   pass range: 140–280 mm
+                    Note: Horizontal symmetry check and cup separation reference.
+                    Note: Significant left-right asymmetry in nipple height (>15mm Y-axis
+                    Note: delta) should also be flagged separately.
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span
+                    value: 273.6 mm   pass range: 100–230 mm
+                    Note: Checks that the left and right ends of the IMF are within a
+                    Note: plausible horizontal span. Too wide suggests the IMF point has
+                    Note: been placed on the lateral rib rather than at the breast boundary.
+      Fit Graph: PASS  |  Underbust: 1144 mm  Bust: 1066 mm  Band: 50 in
+
+  ► processed_105386a9-0ad0-41b1-8786-00807eb8fc4c
+      [SOFT_FLAG   ]  SN to Nipple vertical distance
+                    value: 142.0 mm   pass range: 150–310 mm
+                    Note: Core strap-length reference. Suprasternal Notch must be above the
+                    Note: nipple projection point. Used to validate SN position relative to
+                    Note: breast tissue centre.
+      [HARD_REJECT ]  IMF left to IMF right horizontal span
+                    value: 305.4 mm   pass range: 100–230 mm
+                    Note: Checks that the left and right ends of the IMF are within a
+                    Note: plausible horizontal span. Too wide suggests the IMF point has
+                    Note: been placed on the lateral rib rather than at the breast boundary.
+      Fit Graph: PASS  |  Underbust: 1072 mm  Bust: 1087 mm  Band: 46 in
+
+  ► processed_4238aba3-a207-49de-97c5-e21c63ab6947
+      [SOFT_FLAG   ]  SN to Nipple vertical distance
+                    value: 141.5 mm   pass range: 150–310 mm
+                    Note: Core strap-length reference. Suprasternal Notch must be above the
+                    Note: nipple projection point. Used to validate SN position relative to
+                    Note: breast tissue centre.
+      [HARD_REJECT ]  Nipple to Nipple horizontal distance
+                    value: 34.2 mm   pass range: 140–280 mm
+                    Note: Horizontal symmetry check and cup separation reference.
+                    Note: Significant left-right asymmetry in nipple height (>15mm Y-axis
+                    Note: delta) should also be flagged separately.
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span
+                    value: 280.3 mm   pass range: 100–230 mm
+                    Note: Checks that the left and right ends of the IMF are within a
+                    Note: plausible horizontal span. Too wide suggests the IMF point has
+                    Note: been placed on the lateral rib rather than at the breast boundary.
+      Fit Graph: PASS  |  Underbust: 1003 mm  Bust: 975 mm  Band: 44 in
+
+  ► processed_71024ced-3bc9-484a-bb64-88847e57eaf6
+      [HARD_REJECT ]  IMF left to IMF right horizontal span
+                    value: 320.9 mm   pass range: 100–230 mm
+                    Note: Checks that the left and right ends of the IMF are within a
+                    Note: plausible horizontal span. Too wide suggests the IMF point has
+                    Note: been placed on the lateral rib rather than at the breast boundary.
+      Fit Graph: PASS  |  Underbust: 1152 mm  Bust: 1072 mm  Band: 50 in
+
+  ► processed_ada9137a-b1c3-424a-9a61-c2b587174f21
+      [SOFT_FLAG   ]  Nipple to Nipple horizontal distance
+                    value: 123.1 mm   pass range: 140–280 mm
+                    Note: Horizontal symmetry check and cup separation reference.
+                    Note: Significant left-right asymmetry in nipple height (>15mm Y-axis
+                    Note: delta) should also be flagged separately.
+      [HARD_REJECT ]  IMF left to IMF right horizontal span
+                    value: 301.7 mm   pass range: 100–230 mm
+                    Note: Checks that the left and right ends of the IMF are within a
+                    Note: plausible horizontal span. Too wide suggests the IMF point has
+                    Note: been placed on the lateral rib rather than at the breast boundary.
+      Fit Graph: PASS  |  Underbust: 1228 mm  Bust: 1215 mm  Band: 50 in
+
+  ► processed_b7b2216f-449c-4c3b-b0cf-021d4a747937
+      [SOFT_FLAG   ]  Nipple to Nipple horizontal distance
+                    value: 116.2 mm   pass range: 140–280 mm
+                    Note: Horizontal symmetry check and cup separation reference.
+                    Note: Significant left-right asymmetry in nipple height (>15mm Y-axis
+                    Note: delta) should also be flagged separately.
+      [HARD_REJECT ]  IMF left to IMF right horizontal span
+                    value: 300.3 mm   pass range: 100–230 mm
+                    Note: Checks that the left and right ends of the IMF are within a
+                    Note: plausible horizontal span. Too wide suggests the IMF point has
+                    Note: been placed on the lateral rib rather than at the breast boundary.
+      Fit Graph: PASS  |  Underbust: 1199 mm  Bust: 1180 mm  Band: 50 in
+
+  ► processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82
+      [SOFT_FLAG   ]  SN to Nipple vertical distance
+                    value: 145.7 mm   pass range: 150–310 mm
+                    Note: Core strap-length reference. Suprasternal Notch must be above the
+                    Note: nipple projection point. Used to validate SN position relative to
+                    Note: breast tissue centre.
+      [HARD_REJECT ]  Nipple to Nipple horizontal distance
+                    value: 54.7 mm   pass range: 140–280 mm
+                    Note: Horizontal symmetry check and cup separation reference.
+                    Note: Significant left-right asymmetry in nipple height (>15mm Y-axis
+                    Note: delta) should also be flagged separately.
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span
+                    value: 275.0 mm   pass range: 100–230 mm
+                    Note: Checks that the left and right ends of the IMF are within a
+                    Note: plausible horizontal span. Too wide suggests the IMF point has
+                    Note: been placed on the lateral rib rather than at the breast boundary.
+      Fit Graph: PASS  |  Underbust: 1226 mm  Bust: 1264 mm  Band: 50 in
+
+  ► processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e
+      [SOFT_FLAG   ]  SN to Nipple vertical distance
+                    value: 130.5 mm   pass range: 150–310 mm
+                    Note: Core strap-length reference. Suprasternal Notch must be above the
+                    Note: nipple projection point. Used to validate SN position relative to
+                    Note: breast tissue centre.
+      [HARD_REJECT ]  Nipple to Nipple horizontal distance
+                    value: 41.0 mm   pass range: 140–280 mm
+                    Note: Horizontal symmetry check and cup separation reference.
+                    Note: Significant left-right asymmetry in nipple height (>15mm Y-axis
+                    Note: delta) should also be flagged separately.
+      [HARD_REJECT ]  IMF left to IMF right horizontal span
+                    value: 328.1 mm   pass range: 100–230 mm
+                    Note: Checks that the left and right ends of the IMF are within a
+                    Note: plausible horizontal span. Too wide suggests the IMF point has
+                    Note: been placed on the lateral rib rather than at the breast boundary.
+      Fit Graph: PASS  |  Underbust: 1403 mm  Bust: 1351 mm  Band: 50 in
+
+------------------------------------------------------------------------
+SOFT FLAG SCANS — Failed Rules Summary
+------------------------------------------------------------------------
+
+  ► processed_01fe9964-ac33-433c-95fd-05212f508f86
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 149.8 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 285.8 mm  range: 100–230 mm)
+
+  ► processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c
+      [SOFT_FLAG   ]  SN to IMF vertical distance  (value: 128.9 mm  range: 150–380 mm)
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 96.5 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 299.1 mm  range: 100–230 mm)
+
+  ► processed_12809454-f641-4f7c-91df-7b9ee6587103
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 136.1 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  Nipple to Nipple horizontal distance  (value: 102.5 mm  range: 140–280 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 273.5 mm  range: 100–230 mm)
+
+  ► processed_222ace26-7a7b-4d49-a615-0b42f239b7b5
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 288.5 mm  range: 100–230 mm)
+
+  ► processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25
+      [SOFT_FLAG   ]  SN to IMF vertical distance  (value: 143.8 mm  range: 150–380 mm)
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 109.1 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 283.5 mm  range: 100–230 mm)
+
+  ► processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af
+      [SOFT_FLAG   ]  SN to IMF vertical distance  (value: 118.2 mm  range: 150–380 mm)
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 86.0 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  Nipple to Nipple horizontal distance  (value: 124.1 mm  range: 140–280 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 253.1 mm  range: 100–230 mm)
+
+  ► processed_2f68ccab-6ecb-4e28-8724-cda6626e008b
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 127.4 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  Nipple to Nipple horizontal distance  (value: 116.2 mm  range: 140–280 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 298.9 mm  range: 100–230 mm)
+
+  ► processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a
+      [SOFT_FLAG   ]  SN to IMF vertical distance  (value: 129.5 mm  range: 150–380 mm)
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 92.4 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 291.0 mm  range: 100–230 mm)
+
+  ► processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 128.6 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  Nipple to Nipple horizontal distance  (value: 109.4 mm  range: 140–280 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 279.4 mm  range: 100–230 mm)
+
+  ► processed_53096169-89ab-4079-be1a-8ab6a56b376c
+      [SOFT_FLAG   ]  SN to IMF vertical distance  (value: 128.4 mm  range: 150–380 mm)
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 91.8 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 291.1 mm  range: 100–230 mm)
+
+  ► processed_6844766b-8939-4477-9527-24d2c3182950
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 112.0 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 286.8 mm  range: 100–230 mm)
+
+  ► processed_6e4938b2-6f36-4fee-845f-7e914d444b4e
+      [SOFT_FLAG   ]  SN to IMF vertical distance  (value: 124.9 mm  range: 150–380 mm)
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 93.1 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 299.3 mm  range: 100–230 mm)
+
+  ► processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 122.8 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  Nipple to Nipple horizontal distance  (value: 123.0 mm  range: 140–280 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 278.0 mm  range: 100–230 mm)
+
+  ► processed_91eb993b-9f0d-4288-9537-0042336ce886
+      [SOFT_FLAG   ]  Nipple to Nipple horizontal distance  (value: 129.9 mm  range: 140–280 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 292.5 mm  range: 100–230 mm)
+
+  ► processed_9f795e64-9729-4c97-bebf-8256a53cc365
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 291.5 mm  range: 100–230 mm)
+
+  ► processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6
+      [SOFT_FLAG   ]  SN to IMF vertical distance  (value: 118.0 mm  range: 150–380 mm)
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 82.3 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  Nipple to Nipple horizontal distance  (value: 124.0 mm  range: 140–280 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 260.2 mm  range: 100–230 mm)
+
+  ► processed_c216dd8b-524f-4f2d-9909-01affabbcf5e
+      [SOFT_FLAG   ]  SN to IMF vertical distance  (value: 128.5 mm  range: 150–380 mm)
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 95.3 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 296.8 mm  range: 100–230 mm)
+
+  ► processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 142.1 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  Nipple to Nipple horizontal distance  (value: 123.1 mm  range: 140–280 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 298.6 mm  range: 100–230 mm)
+
+  ► processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b
+      [SOFT_FLAG   ]  SN to IMF vertical distance  (value: 125.7 mm  range: 150–380 mm)
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 94.7 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 297.1 mm  range: 100–230 mm)
+
+  ► processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59
+      [SOFT_FLAG   ]  SN to IMF vertical distance  (value: 134.7 mm  range: 150–380 mm)
+      [SOFT_FLAG   ]  SN to Nipple vertical distance  (value: 101.9 mm  range: 150–310 mm)
+      [SOFT_FLAG   ]  Nipple to Nipple horizontal distance  (value: 116.2 mm  range: 140–280 mm)
+      [SOFT_FLAG   ]  IMF left to IMF right horizontal span  (value: 283.5 mm  range: 100–230 mm)
+
+------------------------------------------------------------------------
+FIT GRAPH VERDICTS — Gate-by-Gate
+------------------------------------------------------------------------
+  …5009315870af  LM=HARD_REJECT   FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …05212f508f86  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …e7fe0176ff9c  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …00807eb8fc4c  LM=HARD_REJECT   FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …7b9ee6587103  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …0b42f239b7b5  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …55cdba9e6c25  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …65ac01fe25af  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …cda6626e008b  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …0bd815642c6a  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …e21c63ab6947  LM=HARD_REJECT   FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …fb9ade517a7c  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …8ab6a56b376c  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …24d2c3182950  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …7e914d444b4e  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …88847e57eaf6  LM=HARD_REJECT   FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …03bcc1b0855f  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …0042336ce886  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …8256a53cc365  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …b499ba54a0e6  LM=SOFT_FLAG     FG=FAIL  |  GATE11_: FAIL  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …c2b587174f21  LM=HARD_REJECT   FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …021d4a747937  LM=HARD_REJECT   FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …01affabbcf5e  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …d7e4cc994c82  LM=HARD_REJECT   FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …e92e7ef3b76e  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …785dd8a9fc5b  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …4f6b02d40c5e  LM=HARD_REJECT   FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+  …0fd890f97b59  LM=SOFT_FLAG     FG=PASS  |  GATE11_: PASS  GATE22_: PASS  GATE33_: PASS  GATE44_: DEFERRED
+
+------------------------------------------------------------------------
+BODY MEASUREMENTS OVERVIEW (key fields)
+------------------------------------------------------------------------
+            Scan   Underbust      Bust   Band(in)   CupDepth   AsymIdx
+  ----------------------------------------------------------------
+   …5009315870af        1144      1066         50        239     0.259
+   …05212f508f86         901      1190         40        194     0.113
+   …e7fe0176ff9c        1049      1134         46          —     0.053
+   …00807eb8fc4c        1072      1087         46         89     0.012
+   …7b9ee6587103         802      1136         36        150     0.043
+   …0b42f239b7b5        1062      1112         46        180     0.278
+   …55cdba9e6c25        1001      1161         44        218     0.259
+   …65ac01fe25af         843       990         38        158     0.046
+   …cda6626e008b        1027       969         44        187     0.003
+   …0bd815642c6a        1074      1034         46        173     0.252
+   …e21c63ab6947        1003       975         44        247     0.223
+   …fb9ade517a7c        1126       957         48        301     0.338
+   …8ab6a56b376c         924      1062         40         97     0.078
+   …24d2c3182950         866      1030         38        281     0.017
+   …7e914d444b4e        1127      1032         48        211     0.172
+   …88847e57eaf6        1152      1072         50        212     0.276
+   …03bcc1b0855f        1170      1030         50        136     0.245
+   …0042336ce886        1143      1048         48        161     0.180
+   …8256a53cc365        1022      1198         44          —     0.255
+   …b499ba54a0e6         845      1089         38        189     0.004
+   …c2b587174f21        1228      1215         50        185     0.165
+   …021d4a747937        1199      1180         50        254     0.069
+   …01affabbcf5e         942      1030         42        216     0.019
+   …d7e4cc994c82        1226      1264         50        246     0.037
+   …e92e7ef3b76e        1198      1150         50        132     0.046
+   …785dd8a9fc5b        1137      1035         48        228     0.224
+   …4f6b02d40c5e        1403      1351         50        144     0.986
+   …0fd890f97b59        1024       992         44        182     0.034
+
+------------------------------------------------------------------------
+RECOMMENDATIONS
+------------------------------------------------------------------------
+
+  1. QUARANTINE (8 scans — HARD_REJECT)
+       • processed_01044ba0-541d-4e31-8d7b-5009315870af
+       • processed_105386a9-0ad0-41b1-8786-00807eb8fc4c
+       • processed_4238aba3-a207-49de-97c5-e21c63ab6947
+       • processed_71024ced-3bc9-484a-bb64-88847e57eaf6
+       • processed_ada9137a-b1c3-424a-9a61-c2b587174f21
+       • processed_b7b2216f-449c-4c3b-b0cf-021d4a747937
+       • processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82
+       • processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e
+
+     Action: Exclude from downstream comfort-spec deliverables.
+     Request rescans with tighter acquisition protocol before including.
+     The dominant hard-reject rule is 'Nipple to Nipple horizontal distance'
+     (value ~34 mm vs 140–280 mm pass range), strongly suggesting a
+     systematic acquisition or landmark detection issue on these scans.
+
+  2. THRESHOLD SENSITIVITY (20 scans — SOFT_FLAG)
+     The 'IMF left to IMF right horizontal span' rule flags 28/28 scans,
+     with values consistently in the 200–290 mm range vs a 100–230 mm
+     pass threshold.  This suggests the threshold is too tight for this
+     capture domain — consider relaxing the upper bound to ~310 mm.
+
+  3. PIPELINE FAIL INVESTIGATION (1 scan)
+       • processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6
+     Fit Graph returned FAIL with only 27/33 measurement fields populated.
+     Inspect gate diagnostics in the fit_graph.json artifact for this scan.
+
+  4. ARTIFACT DELIVERY
+     All 28 scans have complete artifact sets (8 files each) in:
+     scripts/outputs/2026-08-10/end_to_end/<scan_id>/
+     Landmark plots (52 per scan) in:
+     my docs/copilot/2026-08-09/Tester_Landmark_Plots/<scan_id>/
+
+================================================================================
+END OF REPORT — generated 2026-08-10 01:03
+================================================================================

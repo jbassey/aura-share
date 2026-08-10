@@ -1,0 +1,338 @@
+{
+  "batch_dir": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001",
+  "total_meshes": 28,
+  "counts": {
+    "PASS": 0,
+    "SOFT_FLAG": 20,
+    "HARD_REJECT": 8,
+    "ERROR": 0
+  },
+  "results": [
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_01044ba0-541d-4e31-8d7b-5009315870af.obj",
+      "scan_id": "processed_01044ba0-541d-4e31-8d7b-5009315870af",
+      "landmark_count": 13,
+      "overall": "HARD_REJECT",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_01fe9964-ac33-433c-95fd-05212f508f86.obj",
+      "scan_id": "processed_01fe9964-ac33-433c-95fd-05212f508f86",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to Nipple vertical distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c.obj",
+      "scan_id": "processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to IMF vertical distance",
+        "SN to Nipple vertical distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c.obj",
+      "scan_id": "processed_105386a9-0ad0-41b1-8786-00807eb8fc4c",
+      "landmark_count": 13,
+      "overall": "HARD_REJECT",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to Nipple vertical distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_12809454-f641-4f7c-91df-7b9ee6587103.obj",
+      "scan_id": "processed_12809454-f641-4f7c-91df-7b9ee6587103",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to Nipple vertical distance",
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5.obj",
+      "scan_id": "processed_222ace26-7a7b-4d49-a615-0b42f239b7b5",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25.obj",
+      "scan_id": "processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to IMF vertical distance",
+        "SN to Nipple vertical distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af.obj",
+      "scan_id": "processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to IMF vertical distance",
+        "SN to Nipple vertical distance",
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b.obj",
+      "scan_id": "processed_2f68ccab-6ecb-4e28-8724-cda6626e008b",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to Nipple vertical distance",
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a.obj",
+      "scan_id": "processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to IMF vertical distance",
+        "SN to Nipple vertical distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_4238aba3-a207-49de-97c5-e21c63ab6947.obj",
+      "scan_id": "processed_4238aba3-a207-49de-97c5-e21c63ab6947",
+      "landmark_count": 13,
+      "overall": "HARD_REJECT",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to Nipple vertical distance",
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c.obj",
+      "scan_id": "processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to Nipple vertical distance",
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_53096169-89ab-4079-be1a-8ab6a56b376c.obj",
+      "scan_id": "processed_53096169-89ab-4079-be1a-8ab6a56b376c",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to IMF vertical distance",
+        "SN to Nipple vertical distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_6844766b-8939-4477-9527-24d2c3182950.obj",
+      "scan_id": "processed_6844766b-8939-4477-9527-24d2c3182950",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to Nipple vertical distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e.obj",
+      "scan_id": "processed_6e4938b2-6f36-4fee-845f-7e914d444b4e",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to IMF vertical distance",
+        "SN to Nipple vertical distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6.obj",
+      "scan_id": "processed_71024ced-3bc9-484a-bb64-88847e57eaf6",
+      "landmark_count": 13,
+      "overall": "HARD_REJECT",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f.obj",
+      "scan_id": "processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to Nipple vertical distance",
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_91eb993b-9f0d-4288-9537-0042336ce886.obj",
+      "scan_id": "processed_91eb993b-9f0d-4288-9537-0042336ce886",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_9f795e64-9729-4c97-bebf-8256a53cc365.obj",
+      "scan_id": "processed_9f795e64-9729-4c97-bebf-8256a53cc365",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6.obj",
+      "scan_id": "processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to IMF vertical distance",
+        "SN to Nipple vertical distance",
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21.obj",
+      "scan_id": "processed_ada9137a-b1c3-424a-9a61-c2b587174f21",
+      "landmark_count": 13,
+      "overall": "HARD_REJECT",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937.obj",
+      "scan_id": "processed_b7b2216f-449c-4c3b-b0cf-021d4a747937",
+      "landmark_count": 13,
+      "overall": "HARD_REJECT",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e.obj",
+      "scan_id": "processed_c216dd8b-524f-4f2d-9909-01affabbcf5e",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to IMF vertical distance",
+        "SN to Nipple vertical distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82.obj",
+      "scan_id": "processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82",
+      "landmark_count": 13,
+      "overall": "HARD_REJECT",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to Nipple vertical distance",
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e.obj",
+      "scan_id": "processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to Nipple vertical distance",
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b.obj",
+      "scan_id": "processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to IMF vertical distance",
+        "SN to Nipple vertical distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e.obj",
+      "scan_id": "processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e",
+      "landmark_count": 13,
+      "overall": "HARD_REJECT",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to Nipple vertical distance",
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    },
+    {
+      "mesh": "sample objs\\newobjs\\drive-download-20260809T125905Z-1-001\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59.obj",
+      "scan_id": "processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59",
+      "landmark_count": 13,
+      "overall": "SOFT_FLAG",
+      "missing_landmarks": [],
+      "failed_rules": [
+        "SN to IMF vertical distance",
+        "SN to Nipple vertical distance",
+        "Nipple to Nipple horizontal distance",
+        "IMF left to IMF right horizontal span"
+      ]
+    }
+  ]
+}

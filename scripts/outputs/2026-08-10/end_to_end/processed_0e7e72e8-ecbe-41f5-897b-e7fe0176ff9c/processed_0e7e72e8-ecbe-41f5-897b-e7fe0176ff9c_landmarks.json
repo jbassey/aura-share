@@ -1,0 +1,79 @@
+{
+  "scan_id": "processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c",
+  "generated": "2026-08-10T00:48:44",
+  "landmarks": {
+    "suprasternal_notch": [
+      0.1006,
+      0.5439,
+      -0.0035
+    ],
+    "imf_left": [
+      -0.1708,
+      0.415,
+      0.0104
+    ],
+    "imf_right": [
+      0.1283,
+      0.4196,
+      0.0035
+    ],
+    "imf_midpoint": [
+      0.0,
+      0.415,
+      -0.0427
+    ],
+    "nipple_left": [
+      -0.1075,
+      0.4474,
+      0.0758
+    ],
+    "nipple_right": [
+      0.052,
+      0.4474,
+      0.0757
+    ],
+    "nipple_midpoint": [
+      0.0,
+      0.4474,
+      0.0758
+    ],
+    "uPA_left": [
+      -0.1006,
+      0.4682,
+      0.0659
+    ],
+    "uPA_right": [
+      0.052,
+      0.4682,
+      0.0646
+    ],
+    "mal_left": [
+      -0.1735,
+      0.4266,
+      0.0035
+    ],
+    "mal_right": [
+      0.1283,
+      0.4266,
+      0.0035
+    ],
+    "shoulder_left": [
+      -0.0624,
+      0.5317,
+      0.0104
+    ],
+    "shoulder_right": [
+      0.0624,
+      0.5306,
+      0.0058
+    ]
+  },
+  "_meta": {
+    "mesh": "processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c.obj",
+    "vertex_count": 58959,
+    "face_count": 117939,
+    "detected_at": "2026-08-10T00:48:22",
+    "_imf_std_peak": 28.2,
+    "_imf_method": "angular_std_sweep"
+  }
+}

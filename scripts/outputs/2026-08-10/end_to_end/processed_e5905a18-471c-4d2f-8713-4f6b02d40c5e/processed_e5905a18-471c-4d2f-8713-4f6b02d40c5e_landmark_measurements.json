@@ -1,0 +1,22 @@
+{
+  "scan_id": "processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e",
+  "generated": "2026-08-10T00:56:44",
+  "measurements": {
+    "sn_to_imf_mm": 165.2,
+    "sn_to_nipple_mm": 130.5,
+    "nipple_to_imf_mm": 34.7,
+    "nipple_span_mm": 41.0,
+    "imf_width_mm": 328.1,
+    "mal_span_mm": 352.0,
+    "proj_depth_left_mm": 165.4,
+    "proj_depth_right_mm": 174.3,
+    "nipple_asym_y_mm": 3.0,
+    "nipple_asym_z_mm": 8.9,
+    "upper_pole_height_left_mm": 14.8,
+    "upper_pole_height_right_mm": 23.5,
+    "lower_pole_height_left_mm": 34.2,
+    "lower_pole_height_right_mm": 20.7,
+    "fullness_ratio_left": 0.433,
+    "fullness_ratio_right": 1.135
+  }
+}

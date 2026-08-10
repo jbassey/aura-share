@@ -1,0 +1,515 @@
+{
+  "generated_at": "2026-08-10T00:47:32",
+  "input_dir": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001",
+  "counts": {
+    "total": 28,
+    "ok": 28,
+    "error": 0
+  },
+  "scans": {
+    "processed_01044ba0-541d-4e31-8d7b-5009315870af": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_01044ba0-541d-4e31-8d7b-5009315870af.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_01044ba0-541d-4e31-8d7b-5009315870af",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01044ba0-541d-4e31-8d7b-5009315870af\\processed_01044ba0-541d-4e31-8d7b-5009315870af_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01044ba0-541d-4e31-8d7b-5009315870af\\processed_01044ba0-541d-4e31-8d7b-5009315870af_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01044ba0-541d-4e31-8d7b-5009315870af\\processed_01044ba0-541d-4e31-8d7b-5009315870af_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01044ba0-541d-4e31-8d7b-5009315870af\\processed_01044ba0-541d-4e31-8d7b-5009315870af_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01044ba0-541d-4e31-8d7b-5009315870af\\processed_01044ba0-541d-4e31-8d7b-5009315870af_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01044ba0-541d-4e31-8d7b-5009315870af\\processed_01044ba0-541d-4e31-8d7b-5009315870af_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01044ba0-541d-4e31-8d7b-5009315870af\\processed_01044ba0-541d-4e31-8d7b-5009315870af_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01044ba0-541d-4e31-8d7b-5009315870af\\processed_01044ba0-541d-4e31-8d7b-5009315870af_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "HARD_REJECT"
+    },
+    "processed_01fe9964-ac33-433c-95fd-05212f508f86": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_01fe9964-ac33-433c-95fd-05212f508f86.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_01fe9964-ac33-433c-95fd-05212f508f86",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01fe9964-ac33-433c-95fd-05212f508f86\\processed_01fe9964-ac33-433c-95fd-05212f508f86_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01fe9964-ac33-433c-95fd-05212f508f86\\processed_01fe9964-ac33-433c-95fd-05212f508f86_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01fe9964-ac33-433c-95fd-05212f508f86\\processed_01fe9964-ac33-433c-95fd-05212f508f86_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01fe9964-ac33-433c-95fd-05212f508f86\\processed_01fe9964-ac33-433c-95fd-05212f508f86_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01fe9964-ac33-433c-95fd-05212f508f86\\processed_01fe9964-ac33-433c-95fd-05212f508f86_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01fe9964-ac33-433c-95fd-05212f508f86\\processed_01fe9964-ac33-433c-95fd-05212f508f86_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01fe9964-ac33-433c-95fd-05212f508f86\\processed_01fe9964-ac33-433c-95fd-05212f508f86_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_01fe9964-ac33-433c-95fd-05212f508f86\\processed_01fe9964-ac33-433c-95fd-05212f508f86_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c\\processed_0e7e72e8-ecbe-41f5-897b-e7fe0176ff9c_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_105386a9-0ad0-41b1-8786-00807eb8fc4c": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_105386a9-0ad0-41b1-8786-00807eb8fc4c.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_105386a9-0ad0-41b1-8786-00807eb8fc4c",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c\\processed_105386a9-0ad0-41b1-8786-00807eb8fc4c_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "HARD_REJECT"
+    },
+    "processed_12809454-f641-4f7c-91df-7b9ee6587103": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_12809454-f641-4f7c-91df-7b9ee6587103.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_12809454-f641-4f7c-91df-7b9ee6587103",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_12809454-f641-4f7c-91df-7b9ee6587103\\processed_12809454-f641-4f7c-91df-7b9ee6587103_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_12809454-f641-4f7c-91df-7b9ee6587103\\processed_12809454-f641-4f7c-91df-7b9ee6587103_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_12809454-f641-4f7c-91df-7b9ee6587103\\processed_12809454-f641-4f7c-91df-7b9ee6587103_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_12809454-f641-4f7c-91df-7b9ee6587103\\processed_12809454-f641-4f7c-91df-7b9ee6587103_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_12809454-f641-4f7c-91df-7b9ee6587103\\processed_12809454-f641-4f7c-91df-7b9ee6587103_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_12809454-f641-4f7c-91df-7b9ee6587103\\processed_12809454-f641-4f7c-91df-7b9ee6587103_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_12809454-f641-4f7c-91df-7b9ee6587103\\processed_12809454-f641-4f7c-91df-7b9ee6587103_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_12809454-f641-4f7c-91df-7b9ee6587103\\processed_12809454-f641-4f7c-91df-7b9ee6587103_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_222ace26-7a7b-4d49-a615-0b42f239b7b5": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_222ace26-7a7b-4d49-a615-0b42f239b7b5.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_222ace26-7a7b-4d49-a615-0b42f239b7b5",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5\\processed_222ace26-7a7b-4d49-a615-0b42f239b7b5_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25\\processed_268ad5fd-7bd3-45bc-9018-55cdba9e6c25_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af\\processed_2df5fe27-7390-4cf7-8e47-65ac01fe25af_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_2f68ccab-6ecb-4e28-8724-cda6626e008b": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_2f68ccab-6ecb-4e28-8724-cda6626e008b.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_2f68ccab-6ecb-4e28-8724-cda6626e008b",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b\\processed_2f68ccab-6ecb-4e28-8724-cda6626e008b_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a\\processed_3eac7978-5d46-4bec-b0d7-0bd815642c6a_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_4238aba3-a207-49de-97c5-e21c63ab6947": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_4238aba3-a207-49de-97c5-e21c63ab6947.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_4238aba3-a207-49de-97c5-e21c63ab6947",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4238aba3-a207-49de-97c5-e21c63ab6947\\processed_4238aba3-a207-49de-97c5-e21c63ab6947_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4238aba3-a207-49de-97c5-e21c63ab6947\\processed_4238aba3-a207-49de-97c5-e21c63ab6947_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4238aba3-a207-49de-97c5-e21c63ab6947\\processed_4238aba3-a207-49de-97c5-e21c63ab6947_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4238aba3-a207-49de-97c5-e21c63ab6947\\processed_4238aba3-a207-49de-97c5-e21c63ab6947_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4238aba3-a207-49de-97c5-e21c63ab6947\\processed_4238aba3-a207-49de-97c5-e21c63ab6947_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4238aba3-a207-49de-97c5-e21c63ab6947\\processed_4238aba3-a207-49de-97c5-e21c63ab6947_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4238aba3-a207-49de-97c5-e21c63ab6947\\processed_4238aba3-a207-49de-97c5-e21c63ab6947_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4238aba3-a207-49de-97c5-e21c63ab6947\\processed_4238aba3-a207-49de-97c5-e21c63ab6947_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "HARD_REJECT"
+    },
+    "processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c\\processed_4ae01fa7-55f7-42cc-9831-fb9ade517a7c_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_53096169-89ab-4079-be1a-8ab6a56b376c": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_53096169-89ab-4079-be1a-8ab6a56b376c.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_53096169-89ab-4079-be1a-8ab6a56b376c",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_53096169-89ab-4079-be1a-8ab6a56b376c\\processed_53096169-89ab-4079-be1a-8ab6a56b376c_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_53096169-89ab-4079-be1a-8ab6a56b376c\\processed_53096169-89ab-4079-be1a-8ab6a56b376c_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_53096169-89ab-4079-be1a-8ab6a56b376c\\processed_53096169-89ab-4079-be1a-8ab6a56b376c_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_53096169-89ab-4079-be1a-8ab6a56b376c\\processed_53096169-89ab-4079-be1a-8ab6a56b376c_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_53096169-89ab-4079-be1a-8ab6a56b376c\\processed_53096169-89ab-4079-be1a-8ab6a56b376c_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_53096169-89ab-4079-be1a-8ab6a56b376c\\processed_53096169-89ab-4079-be1a-8ab6a56b376c_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_53096169-89ab-4079-be1a-8ab6a56b376c\\processed_53096169-89ab-4079-be1a-8ab6a56b376c_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_53096169-89ab-4079-be1a-8ab6a56b376c\\processed_53096169-89ab-4079-be1a-8ab6a56b376c_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_6844766b-8939-4477-9527-24d2c3182950": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_6844766b-8939-4477-9527-24d2c3182950.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_6844766b-8939-4477-9527-24d2c3182950",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6844766b-8939-4477-9527-24d2c3182950\\processed_6844766b-8939-4477-9527-24d2c3182950_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6844766b-8939-4477-9527-24d2c3182950\\processed_6844766b-8939-4477-9527-24d2c3182950_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6844766b-8939-4477-9527-24d2c3182950\\processed_6844766b-8939-4477-9527-24d2c3182950_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6844766b-8939-4477-9527-24d2c3182950\\processed_6844766b-8939-4477-9527-24d2c3182950_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6844766b-8939-4477-9527-24d2c3182950\\processed_6844766b-8939-4477-9527-24d2c3182950_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6844766b-8939-4477-9527-24d2c3182950\\processed_6844766b-8939-4477-9527-24d2c3182950_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6844766b-8939-4477-9527-24d2c3182950\\processed_6844766b-8939-4477-9527-24d2c3182950_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6844766b-8939-4477-9527-24d2c3182950\\processed_6844766b-8939-4477-9527-24d2c3182950_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_6e4938b2-6f36-4fee-845f-7e914d444b4e": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_6e4938b2-6f36-4fee-845f-7e914d444b4e.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_6e4938b2-6f36-4fee-845f-7e914d444b4e",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e\\processed_6e4938b2-6f36-4fee-845f-7e914d444b4e_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_71024ced-3bc9-484a-bb64-88847e57eaf6": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_71024ced-3bc9-484a-bb64-88847e57eaf6.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_71024ced-3bc9-484a-bb64-88847e57eaf6",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6\\processed_71024ced-3bc9-484a-bb64-88847e57eaf6_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "HARD_REJECT"
+    },
+    "processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f\\processed_90195e0d-ffd1-4612-b9e6-03bcc1b0855f_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_91eb993b-9f0d-4288-9537-0042336ce886": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_91eb993b-9f0d-4288-9537-0042336ce886.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_91eb993b-9f0d-4288-9537-0042336ce886",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_91eb993b-9f0d-4288-9537-0042336ce886\\processed_91eb993b-9f0d-4288-9537-0042336ce886_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_91eb993b-9f0d-4288-9537-0042336ce886\\processed_91eb993b-9f0d-4288-9537-0042336ce886_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_91eb993b-9f0d-4288-9537-0042336ce886\\processed_91eb993b-9f0d-4288-9537-0042336ce886_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_91eb993b-9f0d-4288-9537-0042336ce886\\processed_91eb993b-9f0d-4288-9537-0042336ce886_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_91eb993b-9f0d-4288-9537-0042336ce886\\processed_91eb993b-9f0d-4288-9537-0042336ce886_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_91eb993b-9f0d-4288-9537-0042336ce886\\processed_91eb993b-9f0d-4288-9537-0042336ce886_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_91eb993b-9f0d-4288-9537-0042336ce886\\processed_91eb993b-9f0d-4288-9537-0042336ce886_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_91eb993b-9f0d-4288-9537-0042336ce886\\processed_91eb993b-9f0d-4288-9537-0042336ce886_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_9f795e64-9729-4c97-bebf-8256a53cc365": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_9f795e64-9729-4c97-bebf-8256a53cc365.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_9f795e64-9729-4c97-bebf-8256a53cc365",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_9f795e64-9729-4c97-bebf-8256a53cc365\\processed_9f795e64-9729-4c97-bebf-8256a53cc365_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_9f795e64-9729-4c97-bebf-8256a53cc365\\processed_9f795e64-9729-4c97-bebf-8256a53cc365_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_9f795e64-9729-4c97-bebf-8256a53cc365\\processed_9f795e64-9729-4c97-bebf-8256a53cc365_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_9f795e64-9729-4c97-bebf-8256a53cc365\\processed_9f795e64-9729-4c97-bebf-8256a53cc365_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_9f795e64-9729-4c97-bebf-8256a53cc365\\processed_9f795e64-9729-4c97-bebf-8256a53cc365_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_9f795e64-9729-4c97-bebf-8256a53cc365\\processed_9f795e64-9729-4c97-bebf-8256a53cc365_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_9f795e64-9729-4c97-bebf-8256a53cc365\\processed_9f795e64-9729-4c97-bebf-8256a53cc365_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_9f795e64-9729-4c97-bebf-8256a53cc365\\processed_9f795e64-9729-4c97-bebf-8256a53cc365_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6",
+      "status": "FAIL",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6\\processed_a98a0eb8-5eab-4f31-bcc3-b499ba54a0e6_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_ada9137a-b1c3-424a-9a61-c2b587174f21": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_ada9137a-b1c3-424a-9a61-c2b587174f21.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_ada9137a-b1c3-424a-9a61-c2b587174f21",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21\\processed_ada9137a-b1c3-424a-9a61-c2b587174f21_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "HARD_REJECT"
+    },
+    "processed_b7b2216f-449c-4c3b-b0cf-021d4a747937": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_b7b2216f-449c-4c3b-b0cf-021d4a747937.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_b7b2216f-449c-4c3b-b0cf-021d4a747937",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937\\processed_b7b2216f-449c-4c3b-b0cf-021d4a747937_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "HARD_REJECT"
+    },
+    "processed_c216dd8b-524f-4f2d-9909-01affabbcf5e": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_c216dd8b-524f-4f2d-9909-01affabbcf5e.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_c216dd8b-524f-4f2d-9909-01affabbcf5e",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e\\processed_c216dd8b-524f-4f2d-9909-01affabbcf5e_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82\\processed_c43e7a7d-4d65-43c2-a72b-d7e4cc994c82_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "HARD_REJECT"
+    },
+    "processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e\\processed_cdbde6d8-9b95-405f-beb3-e92e7ef3b76e_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b\\processed_dbe79fb8-26ed-410d-84d7-785dd8a9fc5b_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    },
+    "processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e\\processed_e5905a18-471c-4d2f-8713-4f6b02d40c5e_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "HARD_REJECT"
+    },
+    "processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59": {
+      "mesh": "C:/Users/bassey/Documents/first genesis projects/aura/sample objs/newobjs/drive-download-20260809T125905Z-1-001/processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59.obj",
+      "out_dir": "C:/Users/bassey/Documents/first genesis projects/aura/scripts/outputs/2026-08-10/end_to_end/processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59",
+      "status": "PASS",
+      "outputs": {
+        "jsons": [
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59_landmarks.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59_landmark_measurements.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59_validation.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59_fit_graph.json",
+          "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59_comfort_spec.json"
+        ],
+        "comfort_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59_comfort_spec.xlsx",
+        "comfort_pdf": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59_comfort_spec.pdf",
+        "fit_system_xlsx": "C:\\Users\\bassey\\Documents\\first genesis projects\\aura\\scripts\\outputs\\2026-08-10\\end_to_end\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59\\processed_fcb813f5-52f3-4d67-aea8-0fd890f97b59_100pt_fit_system.xlsx"
+      },
+      "validation_verdict": "SOFT_FLAG"
+    }
+  }
+}
