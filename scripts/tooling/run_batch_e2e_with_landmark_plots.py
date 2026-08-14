@@ -282,7 +282,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--plots-out-dir",
-        default=f"my docs/copilot/{today}/Tester_Landmark_Plots",
+        default=f"scripts/outputs/{today}/landmark_plots",
         help="Output root for landmark plot PNGs",
     )
     parser.add_argument(

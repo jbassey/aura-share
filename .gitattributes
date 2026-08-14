@@ -1,5 +1,29 @@
-# Files excluded from git archive / export (e.g. when sharing repo publicly)
-# Run: git archive HEAD --worktree-attributes -o aura-public.zip
+# Files excluded from git archive / client handover export
+# To produce a clean handover zip:
+#   git archive HEAD --worktree-attributes -o aura-handover.zip
 
-# Internal strategy / IP documents - never ship
-"my docs/copilot/" export-ignore
+# ── Session / developer-only content ──────────────────────────────────────
+"my docs/"                                          export-ignore
+backups/                                            export-ignore
+"New folder/"                                       export-ignore
+regenerate_pdf.py                                   export-ignore
+run_exploration.py                                  export-ignore
+
+# ── Dev-only tooling scripts ───────────────────────────────────────────────
+scripts/tooling/dev/                                export-ignore
+
+# ── Client scan data (not reference meshes) ────────────────────────────────
+"sample objs/newobjs/"                              export-ignore
+
+# ── Dev-iteration output folders (regenerated; not part of deliverable) ───
+scripts/outputs/end_to_end_implementation_test_gate3/      export-ignore
+scripts/outputs/end_to_end_implementation_test_gate3_v2/   export-ignore
+scripts/outputs/end_to_end_implementation_test_phase2/     export-ignore
+scripts/outputs/end_to_end_implementation_test_phase2_sprint7/ export-ignore
+scripts/outputs/end_to_end_implementation_test_phase2_sprint8/ export-ignore
+scripts/outputs/end_to_end_implementation_newMVP/          export-ignore
+scripts/outputs/end_to_end_MVP_2026-06-22/                 export-ignore
+scripts/outputs/track_b_samples_2026-07-06/                export-ignore
+scripts/outputs/landmark_preflight_2026-08-09/             export-ignore
+scripts/outputs/2026-08-09/                                export-ignore
+scripts/outputs/2026-08-10/                                export-ignore
