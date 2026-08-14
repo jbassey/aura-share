@@ -44,6 +44,7 @@ from tooling.gen_end_to_end_packs import (
 )
 from tooling.detect_landmarks import detect_all_landmarks
 from tooling.batch_report import generate_batch_report
+from tooling.csv_payload_loader import load_csv_payloads
 
 LANDMARK_ORDER = [
     "suprasternal_notch",
@@ -170,6 +171,21 @@ def run_batch(input_dir: Path, e2e_out_root: Path, plots_out_root: Path, plots_o
     if max_scans and max_scans > 0:
         objs = objs[:max_scans]
 
+    # Auto-detect CSV payload in input directory
+    csv_files = list(input_dir.glob("*.csv"))
+    csv_payloads: dict = {}
+    if csv_files:
+        csv_path = csv_files[0]
+        if len(csv_files) > 1:
+            print(f"[CSV] Multiple CSVs found — using: {csv_path.name}")
+        try:
+            csv_payloads = load_csv_payloads(csv_path)
+            print(f"[CSV] Loaded {len(csv_payloads)} payloads from {csv_path.name}")
+        except Exception as csv_exc:
+            print(f"[CSV] WARNING: could not load CSV payload — {csv_exc}")
+    else:
+        print("[CSV] No CSV found in input directory — running mesh-only pipeline")
+
     e2e_out_root.mkdir(parents=True, exist_ok=True)
     plots_out_root.mkdir(parents=True, exist_ok=True)
 
@@ -215,7 +231,10 @@ def run_batch(input_dir: Path, e2e_out_root: Path, plots_out_root: Path, plots_o
                 row["status"] = "PLOTS_ONLY"
                 row["outputs"] = {"jsons": []}
             else:
-                r = run_pipeline(scan_name=scan_name, mesh_path=mesh_path)
+                # Strip 'processed_' prefix to match CSV Scan ID UUIDs
+                scan_uuid = scan_name.replace("processed_", "")
+                csv_payload = csv_payloads.get(scan_uuid)
+                r = run_pipeline(scan_name=scan_name, mesh_path=mesh_path, csv_payload=csv_payload)
                 outputs = {
                     "jsons": write_jsons(scan_dir, r),
                     "comfort_xlsx": write_comfort_spec_xlsx(scan_dir, r),

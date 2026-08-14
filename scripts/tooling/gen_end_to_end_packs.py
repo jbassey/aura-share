@@ -379,8 +379,14 @@ def resolve_feature_value(
 # PIPELINE RUNNER
 # ─────────────────────────────────────────────────────────────────────────────
 
-def run_pipeline(scan_name: str, mesh_path: Path) -> dict:
-    """Run the full detection + fit-graph + comfort-spec pipeline for one scan."""
+def run_pipeline(scan_name: str, mesh_path: Path, csv_payload: dict | None = None) -> dict:
+    """Run the full detection + fit-graph + comfort-spec pipeline for one scan.
+
+    csv_payload: optional dict from csv_payload_loader.load_csv_payloads().
+    When provided, ground-truth tape measurements override Gate3 mesh estimates
+    for bust_circ, underbust_circ, waist_circ, rib_cage geometry, and band_size.
+    New fields (hip_circ_mm, body_height_mm, subject metadata) are also injected.
+    """
     print(f"\n{'='*68}")
     print(f"  Processing: {scan_name}")
     print(f"{'='*68}")
@@ -436,6 +442,31 @@ def run_pipeline(scan_name: str, mesh_path: Path) -> dict:
             "quality": {"overall_verdict": "FAIL", "gate_diagnostics": {}},
             "_error": str(exc),
         }
+
+    # ── Step 3½: Inject CSV ground-truth measurements ───────────────────────
+    if csv_payload:
+        m = result["fit_graph"]["measurements"]
+        overrides = {
+            "bust_circ_mm":         csv_payload.get("bust_circ_mm"),
+            "underbust_circ_mm":    csv_payload.get("underbust_circ_mm"),
+            "waist_circ_mm":        csv_payload.get("waist_circ_mm"),
+            "rib_cage_ap_depth_mm": csv_payload.get("rib_cage_ap_depth_mm"),
+            "rib_cage_width_mm":    csv_payload.get("rib_cage_width_mm"),
+            "band_size_inches":     csv_payload.get("band_size_inches"),
+            # New fields not produced by any gate
+            "hip_circ_mm":          csv_payload.get("hip_circ_mm"),
+            "body_height_mm":       csv_payload.get("body_height_mm"),
+            "body_weight_lb":       csv_payload.get("body_weight_lb"),
+        }
+        injected = []
+        for k, v in overrides.items():
+            if v is not None:
+                m[k] = v
+                injected.append(k)
+        result["fit_graph"]["subject"] = csv_payload.get("subject", {})
+        live_after = sum(1 for v in m.values() if v is not None)
+        print(f"\n[3½] CSV payload injected: {injected}")
+        print(f"      → {live_after}/{len(m)} measurement fields now populated")
 
     # ── Step 4: Comfort Spec ─────────────────────────────────────────────────
     print("\n[4/4] Building Comfort Spec...")
