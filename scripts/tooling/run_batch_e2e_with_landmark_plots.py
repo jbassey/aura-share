@@ -43,6 +43,7 @@ from tooling.gen_end_to_end_packs import (
     write_jsons,
 )
 from tooling.detect_landmarks import detect_all_landmarks
+from tooling.batch_report import generate_batch_report
 
 LANDMARK_ORDER = [
     "suprasternal_notch",
@@ -302,6 +303,17 @@ def main() -> None:
     print(f"  Plots OK: {summary['counts']['plot_ok']}")
     print(f"  Plots ERROR: {summary['counts']['plot_error']}")
     print(f"  Index: {summary_path.as_posix()}")
+
+    if not args.plots_only:
+        print("\n[Report] Generating client batch report...")
+        try:
+            generate_batch_report(
+                e2e_out_root=e2e_out_dir,
+                out_dir=e2e_out_dir.parent,
+                date_str=today,
+            )
+        except Exception as exc:
+            print(f"[Report] WARNING: report generation failed — {exc}")
 
 
 if __name__ == "__main__":
