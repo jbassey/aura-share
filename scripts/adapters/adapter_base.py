@@ -288,6 +288,12 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
 
     cup_depth = m_breast.get("projection_depth_mm")  # breast_geometry.projection_depth_mm
 
+    # cs_cup_base_mm: horizontal width of the cup base at IMF level.
+    #   Primary source: Gate 2 imf_span_mm (D4).
+    #   Provisional fallback: 0.90 * average wire arc when IMF span is missing.
+
+    cup_base = m_horiz.get("imf_span_mm")  # horizontal_distances.imf_span_mm
+
     # cs_cup_neckline_mm: arc length of cup neckline edge (incl wire channel).
     #   Fallback: estimate from shoulder span at SN level.
     #   Uses landmarks if available; otherwise defaults to cup_base estimate.
@@ -314,12 +320,6 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
     elif cup_base is not None:
         # Fallback: underarm arc ≈ 0.9 × cup base (typical proportion)
         cup_underarm = round(cup_base * 0.9, 1)
-
-    # cs_cup_base_mm: horizontal width of the cup base at IMF level.
-    #   Primary source: Gate 2 imf_span_mm (D4).
-    #   Provisional fallback: 0.90 * average wire arc when IMF span is missing.
-
-    cup_base = m_horiz.get("imf_span_mm")  # horizontal_distances.imf_span_mm
 
     # cs_cup_height_mm: vertical height of the cup from IMF to apex.
     #   Sourced from Gate 1 base_height_mm (B4).

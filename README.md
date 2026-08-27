@@ -109,6 +109,8 @@ Notes:
 2. Uses sample meshes in `sample objs` plus Sarah Tester test case.
 3. Output root is controlled by `OUT_ROOT` in script.
 4. Example output (Sarah Tester): `scripts/outputs/end_to_end_implementation_test/Sarah_Tester_Jun12/` (QA Verdict: PASS, 31/33 fit graph fields live, 18/22 comfort spec fields).
+5. The 100-point workbook artifact requires `aura drive documents/OneDrive_2026-04-18/Aura MVP Phase 1 Project Delivery/Aura 100 Point Fit System_Work In Progress_v6 colored.xlsx`.
+6. Route A is an exploratory pack generator: it writes diagnostic artifacts even when landmark validation flags a scan. Route B is the stricter production-style intake path and blocks auto-detected `HARD_REJECT` landmark sets before fit graph generation.
 
 ### Route B: Single Mesh Fit Graph CLI
 Entry: [scripts/app.py](scripts/app.py)

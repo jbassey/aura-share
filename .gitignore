@@ -3,7 +3,12 @@
 my docs/pdf exports/
 my docs/plaintext versions/
 my docs/victoria secrecet tech pack/
-aura drive documents/
+aura drive documents/*
+!aura drive documents/OneDrive_2026-04-18/
+aura drive documents/OneDrive_2026-04-18/*
+!aura drive documents/OneDrive_2026-04-18/Aura MVP Phase 1 Project Delivery/
+aura drive documents/OneDrive_2026-04-18/Aura MVP Phase 1 Project Delivery/*
+!aura drive documents/OneDrive_2026-04-18/Aura MVP Phase 1 Project Delivery/Aura 100 Point Fit System_Work In Progress_v6 colored.xlsx
 
 # Working folders
 New folder/
