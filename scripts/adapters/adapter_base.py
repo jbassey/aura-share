@@ -214,6 +214,26 @@ def mm_to_inches_fraction(value_mm: float, denominator: int = 16) -> str:
 # COMFORT SPEC BUILDER — converts Fit Graph payload → canonical cs_* dict
 # ─────────────────────────────────────────────────────────────────────────────
 
+# Band elastic stretch, measured from on-body tracking sheets (2026-08-31).
+# Observed ratios: 1.057 / 1.134 / 1.134 / 1.209 (n=4). Revisit as data grows.
+BAND_STRETCH_RATIO = 1.134
+
+# Plausibility envelopes for provisional gore estimates, in mm.
+# These guard against absurd output; they must stay wide enough that normal
+# anatomy never sits on a bound, otherwise the field stops tracking the scan.
+GORE_BASE_RANGE_MM = (10.0, 120.0)
+GORE_TOP_RANGE_MM = (2.0, 60.0)
+# Cap kept at 90 mm: the cup-height fallback below overshoots against measured
+# gore heights (mean ~57 mm, n=3), and there is not yet enough ground truth to
+# retune the coefficient itself.
+GORE_HEIGHT_RANGE_MM = (15.0, 90.0)
+
+
+def _clamp(value: float, bounds: tuple[float, float]) -> float:
+    low, high = bounds
+    return max(low, min(high, value))
+
+
 def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
     """Map a Stage 2/4 Fit Graph JSON payload to the canonical Comfort Spec.
 
@@ -261,9 +281,9 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
     band_relax = m_circ.get("underbust_circ_mm")  # circumferential.underbust_circ_mm
 
     # cs_band_extend_mm: extended (stretched) band target.
-    #   Formula: relaxed × 1.25 (25% stretch allowance — industry standard
-    #   for bra band elastics). This is advisory; factory may override.
-    band_extend = (band_relax * 1.25) if band_relax else None
+    #   Ratio measured from on-body tracking sheets (2026-08-31): mean 1.134
+    #   across 4 models, replacing the previous 1.25 industry placeholder.
+    band_extend = (band_relax * BAND_STRETCH_RATIO) if band_relax else None
 
     # cs_band_height_mm: vertical height of the back band.
     #   Not yet extracted by any gate. Fallback: heuristic based on underbust circumference.
@@ -365,20 +385,21 @@ def build_comfort_spec(fit_graph_payload: dict) -> dict[str, Any]:
     gore_base = None
     if cup_base is not None:
         # Center-front base is typically a fraction of cup base width.
-        gore_base = round(max(12.0, min(45.0, cup_base * 0.30)), 1)
+        gore_base = round(_clamp(cup_base * 0.30, GORE_BASE_RANGE_MM), 1)
 
     gore_top = None
     if gore_base is not None:
         # Gore narrows toward top on most constructions.
-        gore_top = round(max(8.0, min(gore_base, gore_base * 0.70)), 1)
+        gore_top = round(_clamp(gore_base * 0.70, GORE_TOP_RANGE_MM), 1)
 
     gore_height = None
     if sn_to_imf_vertical is not None:
         # Approximate center-front height as a portion of SN->IMF vertical.
-        gore_height = round(max(18.0, min(90.0, sn_to_imf_vertical * 0.30)), 1)
+        gore_height = round(_clamp(sn_to_imf_vertical * 0.30, GORE_HEIGHT_RANGE_MM), 1)
     elif cup_height is not None:
-        # Fallback when SN landmark is unavailable in flat payload format.
-        gore_height = round(max(18.0, min(90.0, cup_height * 0.30)), 1)
+        # In practice this fallback always runs: no gate currently emits
+        # sn_to_imf_vertical_mm, so the branch above is unreachable today.
+        gore_height = round(_clamp(cup_height * 0.30, GORE_HEIGHT_RANGE_MM), 1)
 
     # ── Group E: Strap ────────────────────────────────────────────────────
     # cs_strap_slope_deg: shoulder slope angle.

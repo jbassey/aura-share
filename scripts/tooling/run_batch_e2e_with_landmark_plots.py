@@ -163,7 +163,7 @@ def generate_landmark_plots(mesh_path: Path, landmarks: dict, out_dir: Path) -> 
     return plot_count
 
 
-def run_batch(input_dir: Path, e2e_out_root: Path, plots_out_root: Path, plots_only: bool = False, max_scans: int = 0) -> Path:
+def run_batch(input_dir: Path, e2e_out_root: Path, plots_out_root: Path, plots_only: bool = False, max_scans: int = 0, skip_plots: bool = False) -> Path:
     objs = sorted(input_dir.glob("*.obj"))
     if not objs:
         raise FileNotFoundError(f"No OBJ files found in: {input_dir}")
@@ -246,10 +246,14 @@ def run_batch(input_dir: Path, e2e_out_root: Path, plots_out_root: Path, plots_o
                 index["counts"]["pipeline_ok"] += 1
 
             try:
-                plot_count = generate_landmark_plots(mesh_path, r["landmarks"], plot_dir)
-                row["plot_count"] = plot_count
-                index["counts"]["plot_ok"] += 1
-                print(f"[Plots] Generated {plot_count} plots -> {plot_dir.as_posix()}")
+                if skip_plots:
+                    row["plot_count"] = 0
+                    print("[Plots] skipped (--skip-plots)")
+                else:
+                    plot_count = generate_landmark_plots(mesh_path, r["landmarks"], plot_dir)
+                    row["plot_count"] = plot_count
+                    index["counts"]["plot_ok"] += 1
+                    print(f"[Plots] Generated {plot_count} plots -> {plot_dir.as_posix()}")
             except Exception as plot_exc:
                 row["plot_error"] = str(plot_exc)
                 index["counts"]["plot_error"] += 1
@@ -291,6 +295,11 @@ def main() -> None:
         help="Skip end-to-end pack generation and produce landmark plots only.",
     )
     parser.add_argument(
+        "--skip-plots",
+        action="store_true",
+        help="Regenerate end-to-end packs without re-rendering landmark plots.",
+    )
+    parser.add_argument(
         "--max-scans",
         type=int,
         default=0,
@@ -311,6 +320,7 @@ def main() -> None:
         plots_out_root=plots_out_dir,
         plots_only=args.plots_only,
         max_scans=args.max_scans,
+        skip_plots=args.skip_plots,
     )
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
 

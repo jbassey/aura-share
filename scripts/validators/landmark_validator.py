@@ -224,16 +224,58 @@ BIOLOGICAL_FEASIBILITY_TABLE: List[RangeRule] = [
         landmark_b="imf_right",
         axis="x",
         direction="distance",
-        hard_reject_below=0.060,   #  60mm
-        soft_flag_below=0.090,     #  90mm
-        pass_min=0.100,
-        pass_max=0.230,            # 230mm
-        soft_flag_above=0.230,
-        hard_reject_above=0.300,   # 300mm
+        hard_reject_below=0.120,   # 120mm - endpoints collapsed toward the midline
+        soft_flag_below=0.170,     # 170mm
+        pass_min=0.200,
+        pass_max=0.360,            # 360mm
+        soft_flag_above=0.360,
+        hard_reject_above=0.420,   # 420mm - wider than any plausible torso
         notes=(
-            "Checks that the left and right ends of the IMF are within a "
-            "plausible horizontal span. Too wide suggests the IMF point has "
-            "been placed on the lateral rib rather than at the breast boundary."
+            "Span between the lateral ends of the inframammary fold. These are "
+            "the underwire anchor points, so the span tracks torso width rather "
+            "than breast root width, and sits just inside the MAL-to-MAL span. "
+            "Recalibrated 2026-08-31: the previous 100-230mm band was set for a "
+            "breast-root definition and failed on 56/56 real scans, while the "
+            "same endpoints reproduce measured underwire lengths to ~10%. "
+            "Endpoint placement is checked separately by the IMF-to-MAL rules."
+        )
+    ),
+
+    # These two rules carry the check the span rule used to attempt: whether the
+    # IMF endpoint has slid outward onto the rib cage and merged with the MAL.
+    RangeRule(
+        name="IMF left endpoint clearance from MAL left",
+        landmark_a="imf_left",
+        landmark_b="mal_left",
+        axis="x",
+        direction="distance",
+        hard_reject_below=0.001,   #   1mm - the two landmarks are the same point
+        soft_flag_below=0.010,     #  10mm - suspiciously close
+        pass_min=0.015,
+        pass_max=0.090,            #  90mm
+        soft_flag_above=0.090,
+        hard_reject_above=0.140,   # 140mm - IMF far medial of the axilla
+        notes=(
+            "The IMF fold must end medial to the mid-axillary line. Near-zero "
+            "clearance means the IMF endpoint was placed on the lateral rib and "
+            "has merged with the MAL landmark."
+        )
+    ),
+
+    RangeRule(
+        name="IMF right endpoint clearance from MAL right",
+        landmark_a="imf_right",
+        landmark_b="mal_right",
+        axis="x",
+        direction="distance",
+        hard_reject_below=0.001,   #   1mm
+        soft_flag_below=0.010,     #  10mm
+        pass_min=0.015,
+        pass_max=0.090,
+        soft_flag_above=0.090,
+        hard_reject_above=0.140,
+        notes=(
+            "Mirror of the left-side clearance check."
         )
     ),
 

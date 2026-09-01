@@ -136,13 +136,23 @@ def body_frame(verts: np.ndarray) -> dict:
     # Torso half-width: shoulder span ≈ 23% of height, half ≈ 11.5%; cap at 0.22 m
     torso_hw = min(0.105 * h, 0.220)
 
+    y_imf = y_min + _FRAC_IMF * h
+
+    # Scans are not exported centred on the origin (observed offsets ~-18 mm),
+    # so every lateral search must be measured from the torso midline, not x=0.
+    torso_band = verts[(verts[:, 1] >= y_imf - 0.06) & (verts[:, 1] <= y_imf + 0.06)]
+    if len(torso_band) >= 20:
+        x_center = float(torso_band[:, 0].min() + torso_band[:, 0].max()) / 2.0
+    else:
+        x_center = 0.0
+
     return {
         "y_min":       y_min,
         "y_max":       y_max,
         "height":      h,
         "y_sn":        y_min + _FRAC_SN       * h,
         "y_nipple":    y_min + _FRAC_NIPPLE   * h,
-        "y_imf":       y_min + _FRAC_IMF      * h,
+        "y_imf":       y_imf,
         "y_mal":       y_min + _FRAC_MAL      * h,
         "y_shoulder":  y_min + _FRAC_SHOULDER * h,
         # Search half-windows
@@ -152,6 +162,7 @@ def body_frame(verts: np.ndarray) -> dict:
         "tol_mal":       0.040 * h,
         "tol_shoulder":  0.025 * h,
         "torso_hw":      torso_hw,
+        "x_center":      x_center,
     }
 
 
@@ -191,11 +202,12 @@ def detect_sn(verts: np.ndarray, bf: dict) -> list:
     """
     y_c, tol = bf["y_sn"], bf["tol_sn"]  # proportion-estimated Y centre and tolerance
     hw = bf["torso_hw"]                   # proportion-estimated torso half-width
+    xc = bf["x_center"]                   # torso midline
 
     # PRIMARY SEARCH: Tight midline band (X±120 mm)
     x_tol_primary = 0.120
     mask = (
-        (np.abs(verts[:, 0]) < x_tol_primary) &
+        (np.abs(verts[:, 0] - xc) < x_tol_primary) &
         (verts[:, 1] >= y_c - tol) &
         (verts[:, 1] <  y_c + tol) &
         (verts[:, 2] > -0.06)  # anterior surface only
@@ -220,7 +232,7 @@ def detect_sn(verts: np.ndarray, bf: dict) -> list:
     # FALLBACK 1: Progressive X band widening (60 mm, 90 mm, 120+ mm)
     for x_tol in [0.060, 0.090, 0.120]:
         mask = (
-            (np.abs(verts[:, 0]) < x_tol) &
+            (np.abs(verts[:, 0] - xc) < x_tol) &
             (verts[:, 1] >= y_c - tol) &
             (verts[:, 1] <  y_c + tol) &
             (verts[:, 2] > -0.06)
@@ -239,7 +251,7 @@ def detect_sn(verts: np.ndarray, bf: dict) -> list:
     # FALLBACK 2: Return proportion-based estimate
     # At this point, either the mesh has very few vertices or the neck geometry
     # is severely anomalous.  Fall back to the body_frame proportional estimate.
-    return [0.0, round(y_c, 4), 0.01]
+    return [round(bf["x_center"], 4), round(y_c, 4), 0.01]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -282,7 +294,7 @@ def detect_imf(mesh: trimesh.Trimesh, bf: dict) -> dict:
     face_norms = mesh.face_normals     # (F, 3) per-face unit normal vectors
 
     # Restrict to anterior torso: Z > -0.05 m and within lateral torso bounds
-    front = (face_cents[:, 2] > -0.05) & (np.abs(face_cents[:, 0]) <= bf["torso_hw"] * 1.4)
+    front = (face_cents[:, 2] > -0.05) & (np.abs(face_cents[:, 0] - bf["x_center"]) <= bf["torso_hw"] * 1.4)
 
     y_c, tol = bf["y_imf"], bf["tol_imf"]  # proportion-estimated IMF Y and search tolerance
     y_lo = y_c - tol
@@ -322,19 +334,20 @@ def detect_imf(mesh: trimesh.Trimesh, bf: dict) -> dict:
 
     # ── Find the lateral IMF endpoints in a ±18 mm band around imf_y ────────
     hw = bf["torso_hw"]
+    xc = bf["x_center"]
     band_mask = (
         (verts[:, 1] >= imf_y - 0.018) &  # 18 mm below IMF
         (verts[:, 1] <  imf_y + 0.018) &  # 18 mm above IMF
-        (np.abs(verts[:, 0]) <= hw)        # within torso lateral bounds
+        (np.abs(verts[:, 0] - xc) <= hw)   # within torso lateral bounds
     )
     band_v = verts[band_mask]
 
     if len(band_v) < 6:
         # No vertices in band — return proportion-estimated fallback positions
         return {
-            "imf_left":      [-hw,  imf_y, 0.06],
-            "imf_right":     [ hw,  imf_y, 0.06],
-            "imf_midpoint":  [0.0,  imf_y, 0.07],
+            "imf_left":      [xc - hw,  imf_y, 0.06],
+            "imf_right":     [xc + hw,  imf_y, 0.06],
+            "imf_midpoint":  [xc,       imf_y, 0.07],
             "_imf_std_peak": confidence,
             "_imf_method":   "fallback_no_vertices",
         }
@@ -373,14 +386,14 @@ def detect_imf(mesh: trimesh.Trimesh, bf: dict) -> dict:
             round(float(np.median(lat[:, 2])), 4),
         ]
 
-    # Split band vertices into left (X < -15 mm) and right (X > +15 mm) halves
-    left_v  = band_v[band_v[:, 0] < -0.015]
-    right_v = band_v[band_v[:, 0] >  0.015]
+    # Split band vertices into left / right halves about the torso midline
+    left_v  = band_v[band_v[:, 0] < xc - 0.015]
+    right_v = band_v[band_v[:, 0] > xc + 0.015]
 
     return {
         "imf_left":      lateral_point(left_v,  "L"),
         "imf_right":     lateral_point(right_v, "R"),
-        "imf_midpoint":  [0.0, round(imf_y, 4), mid_z],  # midpoint at X=0 (midline)
+        "imf_midpoint":  [round(xc, 4), round(imf_y, 4), mid_z],
         "_imf_std_peak": confidence,                      # fold sharpness score
         "_imf_method":   "angular_std_sweep",
     }
@@ -409,23 +422,24 @@ def detect_mal(verts: np.ndarray, bf: dict, imf_y: float) -> dict:
     """
     y_c, tol = bf["y_mal"], bf["tol_mal"]
     hw = bf["torso_hw"]
+    xc = bf["x_center"]
 
     # Filter to the MAL Y band, within torso width, anterior/side surface only
     band_mask = (
         (verts[:, 1] >= y_c - tol) &
         (verts[:, 1] <  y_c + tol) &
-        (np.abs(verts[:, 0]) <= hw) &
+        (np.abs(verts[:, 0] - xc) <= hw) &
         (verts[:, 2] > -0.01)    # Z > -10 mm: exclude posterior surface
     )
     band_v = verts[band_mask]
 
     if len(band_v) < 10:
         # Too few vertices — return estimated positions from torso half-width
-        return {"mal_left": [-hw, round(y_c, 4), 0.00],
-                "mal_right": [ hw, round(y_c, 4), 0.00]}
+        return {"mal_left": [xc - hw, round(y_c, 4), 0.00],
+                "mal_right": [xc + hw, round(y_c, 4), 0.00]}
 
-    left_v  = band_v[band_v[:, 0] < 0]  # left half: negative X
-    right_v = band_v[band_v[:, 0] > 0]  # right half: positive X
+    left_v  = band_v[band_v[:, 0] < xc]  # left half
+    right_v = band_v[band_v[:, 0] > xc]  # right half
 
     def mal_point(pts, side):
         """
@@ -436,7 +450,7 @@ def detect_mal(verts: np.ndarray, bf: dict, imf_y: float) -> dict:
         Median is more outlier-robust than mean for noisy vertex clouds.
         """
         if len(pts) < 3:
-            return [-hw if side == "L" else hw, round(y_c, 4), 0.00]
+            return [xc - hw if side == "L" else xc + hw, round(y_c, 4), 0.00]
         n = min(15, len(pts))  # use at most 15 most-lateral vertices
         sorted_x = np.sort(pts[:, 0])
         # For right side: threshold = the n-th most-positive X value
@@ -496,17 +510,20 @@ def detect_nipple(verts: np.ndarray, bf: dict, imf_y: float, sn_y: float, mal_x:
     y_c   = bf["y_nipple"]   # proportion-estimated nipple Y centre
     tol   = bf["tol_nipple"] # search tolerance
     hw    = bf["torso_hw"]
-    lat_b = min(abs(mal_x) * 1.05, hw)  # lateral bound: just past the MAL
+    xc    = bf["x_center"]
+    lat_b = min(abs(mal_x - xc) * 1.05, hw)  # lateral bound: just past the MAL
 
-    # Lower Y bound: pinned to IMF + 25 mm to exclude fold geometry
-    y_lo = max(imf_y + 0.025, y_c - tol)
+    # Lower Y bound: clears the fold itself without clamping the apex. At the
+    # previous +25 mm the apex landed on this boundary in 9 of 12 test scans,
+    # so the detector was returning the window edge rather than a real apex.
+    y_lo = max(imf_y + 0.005, y_c - tol)
     y_hi = y_c + tol
 
     # Primary search: strict Z > 25 mm (clearly projecting forward)
     breast_mask = (
         (verts[:, 1] >= y_lo) &
         (verts[:, 1] <  y_hi) &
-        (np.abs(verts[:, 0]) <= lat_b) &
+        (np.abs(verts[:, 0] - xc) <= lat_b) &
         (verts[:, 2] > 0.025)           # must project clearly forward
     )
     breast_v = verts[breast_mask]
@@ -516,7 +533,7 @@ def detect_nipple(verts: np.ndarray, bf: dict, imf_y: float, sn_y: float, mal_x:
         breast_mask = (
             (verts[:, 1] >= y_lo) &
             (verts[:, 1] <  y_hi) &
-            (np.abs(verts[:, 0]) <= lat_b) &
+            (np.abs(verts[:, 0] - xc) <= lat_b) &
             (verts[:, 2] > 0.0)
         )
         breast_v = verts[breast_mask]
@@ -525,14 +542,14 @@ def detect_nipple(verts: np.ndarray, bf: dict, imf_y: float, sn_y: float, mal_x:
         # No usable vertices at all — return anatomical estimate
         fallback_y = round(y_c, 4)
         return {
-            "nipple_left":     [-0.09, fallback_y, 0.10],
-            "nipple_right":    [ 0.09, fallback_y, 0.10],
-            "nipple_midpoint": [ 0.00, fallback_y, 0.10],
+            "nipple_left":     [xc - 0.09, fallback_y, 0.10],
+            "nipple_right":    [xc + 0.09, fallback_y, 0.10],
+            "nipple_midpoint": [xc,        fallback_y, 0.10],
         }
 
-    # Split by side: left (X < -5 mm), right (X > +5 mm)
-    left_v  = breast_v[breast_v[:, 0] < -0.005]
-    right_v = breast_v[breast_v[:, 0] >  0.005]
+    # Split by side about the torso midline
+    left_v  = breast_v[breast_v[:, 0] < xc - 0.005]
+    right_v = breast_v[breast_v[:, 0] > xc + 0.005]
 
     def apex_point(pts, fallback_x):
         """
@@ -557,10 +574,10 @@ def detect_nipple(verts: np.ndarray, bf: dict, imf_y: float, sn_y: float, mal_x:
             round(float(np.median(neighbourhood[:, 2])), 4),
         ]
 
-    nl = apex_point(left_v,  -0.09)  # left nipple
-    nr = apex_point(right_v,  0.09)  # right nipple
-    # Midpoint: same X as midline, Y and Z averaged between the two sides
-    mid = [0.0, round((nl[1] + nr[1]) / 2, 4), round((nl[2] + nr[2]) / 2, 4)]
+    nl = apex_point(left_v,  xc - 0.09)  # left nipple
+    nr = apex_point(right_v, xc + 0.09)  # right nipple
+    # Midpoint: torso midline in X, Y and Z averaged between the two sides
+    mid = [round(xc, 4), round((nl[1] + nr[1]) / 2, 4), round((nl[2] + nr[2]) / 2, 4)]
 
     return {"nipple_left": nl, "nipple_right": nr, "nipple_midpoint": mid}
 
@@ -606,7 +623,8 @@ def detect_upa(
       ID 50/51 — Breast Fullness Ratio (UP:LP)
     """
     hw    = bf["torso_hw"]
-    lat_b = min(abs(mal_x) * 1.05, hw)  # same lateral bound as nipple
+    xc    = bf["x_center"]
+    lat_b = min(abs(mal_x - xc) * 1.05, hw)  # same lateral bound as nipple
 
     # Upper breast zone: just above nipple level to 50 mm below the SN
     y_lo = nipple_y + 0.010  # 10 mm above the nipple Y level
@@ -616,8 +634,8 @@ def detect_upa(
     if y_lo >= y_hi:
         # Upper zone is degenerate (e.g. nipple and SN are too close) — fallback
         return {
-            "uPA_left":  [-0.060, fallback_y, 0.080],
-            "uPA_right": [ 0.060, fallback_y, 0.080],
+            "uPA_left":  [xc - 0.060, fallback_y, 0.080],
+            "uPA_right": [xc + 0.060, fallback_y, 0.080],
         }
 
     # Apply the same max-Z + neighbourhood median algorithm as nipple detection,
@@ -625,7 +643,7 @@ def detect_upa(
     upper_mask = (
         (verts[:, 1] >= y_lo) &
         (verts[:, 1] <  y_hi) &
-        (np.abs(verts[:, 0]) <= lat_b) &
+        (np.abs(verts[:, 0] - xc) <= lat_b) &
         (verts[:, 2] > 0.010)  # Z > 10 mm: must project forward
     )
     upper_v = verts[upper_mask]
@@ -633,13 +651,13 @@ def detect_upa(
     if len(upper_v) < 6:
         # Too few vertices in upper pole zone — return anatomical estimate
         return {
-            "uPA_left":  [-0.060, fallback_y, 0.080],
-            "uPA_right": [ 0.060, fallback_y, 0.080],
+            "uPA_left":  [xc - 0.060, fallback_y, 0.080],
+            "uPA_right": [xc + 0.060, fallback_y, 0.080],
         }
 
-    # Split by side: negative X = left, positive X = right
-    left_v  = upper_v[upper_v[:, 0] < -0.005]
-    right_v = upper_v[upper_v[:, 0] >  0.005]
+    # Split by side about the torso midline
+    left_v  = upper_v[upper_v[:, 0] < xc - 0.005]
+    right_v = upper_v[upper_v[:, 0] > xc + 0.005]
 
     def apex_point(pts, fallback_x):
         """Max-Z + 20mm neighbourhood median (same as nipple apex_point)."""
@@ -658,8 +676,8 @@ def detect_upa(
         ]
 
     return {
-        "uPA_left":  apex_point(left_v,  -0.060),
-        "uPA_right": apex_point(right_v,  0.060),
+        "uPA_left":  apex_point(left_v,  xc - 0.060),
+        "uPA_right": apex_point(right_v, xc + 0.060),
     }
 
 
@@ -692,18 +710,19 @@ def detect_shoulder(verts: np.ndarray, bf: dict, sn_y: float) -> dict:
     y_c  = bf["y_shoulder"]
     tol  = bf["tol_shoulder"]
     hw   = bf["torso_hw"]
+    xc   = bf["x_center"]
     y_hi = min(y_c + tol, sn_y - 0.010)   # never above the sternal notch
     y_lo = y_c - tol
 
-    # Left shoulder: X in [-torso_hw, -30mm]
+    # Left shoulder: X in [midline - torso_hw, midline - 30mm]
     left_mask = (
-        (verts[:, 0] < -0.030) & (verts[:, 0] >= -hw) &  # left lateral zone
+        (verts[:, 0] < xc - 0.030) & (verts[:, 0] >= xc - hw) &
         (verts[:, 1] >= y_lo)  & (verts[:, 1] <  y_hi) & # shoulder Y band
         (verts[:, 2] > -0.06)                             # anterior hemisphere
     )
-    # Right shoulder: X in [+30mm, +torso_hw]
+    # Right shoulder: X in [midline + 30mm, midline + torso_hw]
     right_mask = (
-        (verts[:, 0] >  0.030) & (verts[:, 0] <= hw) &
+        (verts[:, 0] > xc + 0.030) & (verts[:, 0] <= xc + hw) &
         (verts[:, 1] >= y_lo)  & (verts[:, 1] <  y_hi) &
         (verts[:, 2] > -0.06)
     )
